@@ -2,6 +2,15 @@
 
 Rungbrandt is a Windows desktop environment for programming, testing, and monitoring PLCs with ladder logic. Write routines, define global and private tags, and test programs in a local simulator. Build and flash the same project for supported Arduino AVR and ESP32 boards, then monitor and write live tag values from the editor.
 
+[Download the Windows beta](https://github.com/nobyess/Rungbrandt/releases/tag/v0.1.0-beta.1) · [Quick Start](docs/quick-start.md) · [Example projects](samples/)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/supply-fan-dark.png">
+  <img alt="Supply Fan running in the simulator. The fan command is on and the five-second timer has triggered Fan_Proof_Alarm." src="docs/screenshots/supply-fan-light.png" width="100%">
+</picture>
+
+*The Supply Fan example raises an alarm if the fan doesn't report back within five seconds of the start command.*
+
 ## Install or update on Windows x64
 
 Both packages include the .NET runtime. Save projects outside the application folder.
@@ -24,7 +33,44 @@ dotnet run --project src/LadderEditor
 3. When the download finishes, choose **OK** to start the simulator. Open **Main** to watch green, amber and red repeat every ten seconds.
 4. Try **Car Wash Sequencer**, **Batch Counter**, or **Supply Fan** from **Help → Examples**. Choose **File → Save As** to keep an editable copy.
 
+### Edit a rung
+
+Open **Help → Examples → Batch Counter** while offline. Click a wire to choose where the next instruction goes. The blue **+** marks the spot between the part sensor and the contact that stops the count at three.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/batch-counter-dark.png">
+  <img alt="Batch Counter open in the ladder editor with a wire selected, the Logic toolbar visible and the part counter preset to three." src="docs/screenshots/batch-counter-light.png" width="100%">
+</picture>
+
+### Follow a signal through a running program
+
+Run **Supply Fan** in the simulator. Right-click `Fan_Request` and choose **Toggle**. Wait five seconds for the alarm. In **Global Tags**, toggle `Input.Fan_Proven` to simulate the fan starting. The alarm clears and bit 0 of `Fans[0].Status.StatusWord` turns on.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/live-tags-dark.png">
+  <img alt="Global Tags shows fan feedback on, the alarm cleared and StatusWord under Fans[0].Status set to 1." src="docs/screenshots/live-tags-light.png" width="100%">
+</picture>
+
+<details>
+<summary>See the six-routine Air Handler Simulator in action</summary>
+
+Download the [Air Handler Simulator project](samples/Air%20Handler%20Simulator.ladder.json), open it and run it in the simulator. In **Operator**, click **Hold** on `Auto_PB`, then open **Feedback**. The virtual damper takes one second to open. Once the fan starts, its run feedback arrives 800 ms later.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/air-handler-dark.png">
+  <img alt="The Air Handler Feedback routine running with damper and fan timers complete and both proof outputs on." src="docs/screenshots/air-handler-light.png" width="100%">
+</picture>
+
+</details>
+
 ## Targets
+
+Open [Nano Supply Fan](samples/Nano%20Supply%20Fan.ladder.json) and choose **Arduino Nano → I/O Mapping → Configure**. Select D2 on the pin map to see the pull-up and debounce settings for `Input.Fan_Request`. D3 reads fan feedback and D13 carries the fan command.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/nano-pin-map-dark.png">
+  <img alt="Arduino Nano pin map with Fan_Request selected on D2, Fan_Proven on D3 and Fan_Command on D13." src="docs/screenshots/nano-pin-map-light.png" width="100%">
+</picture>
 
 | Target | Environment | Connection |
 | --- | --- | --- |
