@@ -2,6 +2,13 @@
 
 Rungbrandt is a Windows desktop environment for programming, testing, and monitoring PLCs with ladder logic. Write routines, define global and private tags, and test programs in a local simulator. Build and flash the same project for supported Arduino AVR and ESP32 boards, then monitor and write live tag values from the editor.
 
+## Install or update on Windows x64
+
+Both packages include the .NET runtime. Save projects outside the application folder.
+
+- **Installer** — Run `Rungbrandt-<version>-win-x64-Setup.exe` to install for your Windows account. To update, close Rungbrandt and run the newer installer. The installer is unsigned and updates are manual.
+- **Portable ZIP** — Extract the entire ZIP to an empty folder and open `Rungbrandt.exe` there.
+
 ## Run from source
 
 Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) on Windows. From the repository root, run the editor in PowerShell.
@@ -9,8 +16,6 @@ Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) on 
 ```powershell
 dotnet run --project src/LadderEditor
 ```
-
-The distribution format is a portable, self-contained Windows x64 ZIP. To use a packaged build, extract the ZIP and open `Rungbrandt.exe` from the extracted folder. The package includes the .NET runtime.
 
 ## Try the simulator
 
@@ -58,9 +63,9 @@ dotnet run --project tests/LadderEditor.ToolchainTests
 - [Example projects](samples/) include the built-in simulator examples and Nano bench project.
 - [Regression checks](tests/README.md) describes optional host-built firmware tests.
 - [Controller protocol](docs/controller-protocol.md) documents simulator and native monitoring messages.
-- [Release packaging](docs/releasing.md) explains how to produce the portable Windows build.
+- [Release packaging](docs/releasing.md) explains how to build the Windows installer and portable ZIP.
 - [Roadmap](docs/roadmap.md) tracks ideas for future versions.
 
 ## License
 
-Rungbrandt is available under the [MIT License](LICENSE). Third-party components retain their own licenses. The Windows ZIP includes their notices in `ThirdParty/`.
+Rungbrandt is available under the [MIT License](LICENSE). Third-party components retain their own licenses. Both Windows packages include their notices in `ThirdParty/`.

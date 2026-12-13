@@ -14,6 +14,7 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
     <EmbeddedResource Include="$(ApplicationIcon)" LogicalName="LadderEditor.XicContact.ico" />
     <Content Include="../../firmware/artifacts/esp32-devkitc-32-flash-setup.bin"
              Condition="'$(BundleLegacyFirmware)' != 'false' And Exists('../../firmware/artifacts/esp32-devkitc-32-flash-setup.bin')"
