@@ -1,0 +1,454 @@
+<div id="operand-cross-reference-preview" aria-label="Rungbrandt cross reference mockup">
+  <header class="ox-titlebar">
+    <span><i data-lucide="circuit-board" aria-hidden="true"></i>Rungbrandt — Air Handler Simulator</span>
+    <span class="ox-window-buttons" aria-hidden="true"><i data-lucide="minus"></i><i data-lucide="square"></i><i data-lucide="x"></i></span>
+  </header>
+  <div class="ox-menu"><span>File</span><span>Edit</span></div>
+  <div class="ox-shell">
+    <aside aria-label="Project navigation">
+      <div class="ox-band ox-controller"><i data-lucide="panel-top" aria-hidden="true"></i>Offline</div>
+      <ul class="ox-tree">
+        <li><button type="button" class="ox-nav" data-return aria-current="page"><i data-lucide="list-tree" aria-hidden="true"></i>Cross Reference</button></li>
+        <li class="ox-tree-rule" aria-hidden="true"></li>
+        <li><i data-lucide="folder" aria-hidden="true"></i>Project</li>
+        <li><i data-lucide="tag" aria-hidden="true"></i>Global Tags</li>
+        <li><i data-lucide="folder" aria-hidden="true"></i>Routines</li>
+        <li class="ox-routine" data-routine="Operator"><i data-lucide="rows-3" aria-hidden="true"></i>Operator</li>
+        <li class="ox-routine" data-routine="Feedback"><i data-lucide="rows-3" aria-hidden="true"></i>Feedback</li>
+        <li class="ox-routine" data-routine="Interlocks"><i data-lucide="rows-3" aria-hidden="true"></i>Interlocks</li>
+        <li class="ox-routine" data-routine="Airflow"><i data-lucide="rows-3" aria-hidden="true"></i>Airflow</li>
+        <li class="ox-routine" data-routine="Temperature"><i data-lucide="rows-3" aria-hidden="true"></i>Temperature</li>
+        <li class="ox-routine" data-routine="Outputs"><i data-lucide="rows-3" aria-hidden="true"></i>Outputs</li>
+        <li><i data-lucide="layout-grid" aria-hidden="true"></i>Data Types</li>
+        <li class="ox-tree-rule" aria-hidden="true"></li>
+        <li><i data-lucide="cpu" aria-hidden="true"></i>Build and Connect</li>
+        <li class="ox-routine"><i data-lucide="monitor" aria-hidden="true"></i>Simulator</li>
+      </ul>
+    </aside>
+    <section class="ox-page" data-results aria-labelledby="ox-heading">
+      <header class="ox-band"><h2 id="ox-heading">Operand Cross Reference</h2></header>
+      <div class="ox-filter">
+        <div class="ox-operand-field">
+          <label for="ox-operand">Operand</label>
+          <input id="ox-operand" value="Output.Supply_Fan" autocomplete="off" spellcheck="false"
+            role="combobox" aria-autocomplete="list" aria-controls="ox-tag-picker" aria-expanded="false">
+          <div class="ox-picker" data-picker hidden>
+            <div id="ox-tag-picker" class="ox-picker-options" role="listbox" aria-label="Matching tags"></div>
+            <p data-picker-empty hidden>No matching tags</p>
+          </div>
+        </div>
+        <label>Access
+          <select id="ox-access">
+            <option value="all">All references</option>
+            <option value="read">Reads</option>
+            <option value="write">Writes</option>
+          </select>
+        </label>
+      </div>
+      <div class="ox-summary" aria-live="polite"><span data-type>Global · BOOL</span><span data-count></span></div>
+      <table aria-label="Operand references">
+        <thead>
+          <tr><th scope="col">Routine</th><th scope="col">Rung</th><th scope="col">Instruction</th><th scope="col">Operand</th><th scope="col">Access</th></tr>
+        </thead>
+        <tbody data-rows></tbody>
+      </table>
+      <p class="ox-empty" data-empty hidden></p>
+    </section>
+    <section class="ox-page ox-ladder" data-ladder aria-labelledby="ox-routine-title" hidden>
+      <header class="ox-band ox-ladder-header">
+        <button type="button" class="ox-command" data-return><i data-lucide="arrow-left" aria-hidden="true"></i>Cross Reference</button>
+        <h2 id="ox-routine-title"></h2>
+      </header>
+      <div class="ox-canvas">
+        <span class="ox-rung-number" data-rung-number></span>
+        <div class="ox-rung">
+          <p data-rung-comment></p>
+          <ul class="ox-wire" data-instructions aria-label="Rung instructions"></ul>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer><span data-status>Ready</span><span>No diagnostics</span></footer>
+  <div class="ox-context" id="ox-operand-menu" role="menu" aria-label="Operand actions" hidden>
+    <button type="button" role="menuitem" data-cross-reference><i data-lucide="list-tree" aria-hidden="true"></i>Cross Reference</button>
+  </div>
+</div>
+
+<style>
+  #operand-cross-reference-preview {
+    --ox-title: light-dark(#e8ecf1, #1b2030);
+    --ox-band: light-dark(#f1f2f5, #1b1d22);
+    --ox-side: light-dark(#e8ecf1, #292b30);
+    --ox-work: light-dark(#fafbfd, #23262b);
+    --ox-field: light-dark(#ffffff, #181b20);
+    --ox-button: light-dark(#ffffff, #2c3037);
+    --ox-table: light-dark(#e2e6ed, #303238);
+    --ox-table-text: light-dark(#394454, #dce1ea);
+    --ox-rule: light-dark(#cbd0d8, #3a3e47);
+    --ox-soft-rule: light-dark(#e3e7ed, #343840);
+    --ox-hover: light-dark(#e5e8ee, #333740);
+    --ox-text: light-dark(#21252b, #f2f4f8);
+    --ox-muted: light-dark(#536275, #aab6c6);
+    --ox-selected: light-dark(#246294, #155581);
+    --ox-selected-text: #ffffff;
+    --ox-link: light-dark(#195e8b, #91c9f1);
+    --ox-output: light-dark(#693e00, #ffd075);
+    --ox-canvas: light-dark(#ffffff, #05080a);
+    --ox-wire: light-dark(#556675, #9faab4);
+    --ox-focus: light-dark(#e3f0fa, #102737);
+    --ox-mono: Consolas, "Cascadia Mono", monospace;
+    background: var(--ox-work);
+    color: var(--ox-text);
+    font: 13px/1.35 "Segoe UI", system-ui, sans-serif;
+    position: relative;
+    border: 1px solid var(--ox-rule);
+    border-radius: 7px;
+    overflow: hidden;
+  }
+  #operand-cross-reference-preview * { box-sizing: border-box; }
+  #operand-cross-reference-preview [hidden] { display: none !important; }
+  #operand-cross-reference-preview :is(h2, ul, p) { margin: 0; }
+  #operand-cross-reference-preview :is(svg, i[data-lucide]) { width: 15px; height: 15px; flex: none; }
+  #operand-cross-reference-preview :is(button, input, select) { font: inherit; color: inherit; }
+  #operand-cross-reference-preview :is(.ox-titlebar, .ox-menu, footer) { display: flex; align-items: center; padding-inline: 11px; min-height: 32px; background: var(--ox-band); }
+  #operand-cross-reference-preview .ox-titlebar { justify-content: space-between; background: var(--ox-title); gap: 8px; }
+  #operand-cross-reference-preview .ox-titlebar span { display: flex; align-items: center; gap: 7px; }
+  #operand-cross-reference-preview .ox-titlebar .ox-window-buttons { gap: 15px; }
+  #operand-cross-reference-preview .ox-window-buttons :is(svg, i) { width: 12px; height: 12px; }
+  #operand-cross-reference-preview .ox-menu { gap: 16px; border-bottom: 1px solid var(--ox-rule); }
+  #operand-cross-reference-preview .ox-shell { display: grid; grid-template-columns: clamp(166px, 20.5%, 214px) minmax(0, 1fr); min-height: 398px; }
+  #operand-cross-reference-preview aside { background: var(--ox-side); border-inline-end: 1px solid var(--ox-rule); }
+  #operand-cross-reference-preview .ox-band { min-height: 38px; display: grid; align-items: center; background: var(--ox-band); border-bottom: 1px solid var(--ox-rule); padding-inline: 10px; }
+  #operand-cross-reference-preview .ox-band h2 { font-size: 15px; font-weight: 600; text-align: center; }
+  #operand-cross-reference-preview .ox-controller { display: flex; gap: 7px; font-weight: 600; }
+  #operand-cross-reference-preview .ox-tree { list-style: none; padding: 4px 5px 8px; }
+  #operand-cross-reference-preview :is(.ox-tree li, .ox-nav) { display: flex; align-items: center; min-height: 26px; gap: 7px; }
+  #operand-cross-reference-preview .ox-tree li { padding-inline: 6px; }
+  #operand-cross-reference-preview .ox-tree .ox-tree-rule { min-height: 0; margin: 4px 6px; padding: 0; border-top: 1px solid var(--ox-rule); }
+  #operand-cross-reference-preview .ox-tree li:has(.ox-nav) { padding: 0; }
+  #operand-cross-reference-preview .ox-nav { width: 100%; padding: 0 6px; border: 0; background: transparent; border-radius: 4px; text-align: start; }
+  #operand-cross-reference-preview .ox-tree .ox-routine { padding-inline-start: 22px; }
+  #operand-cross-reference-preview .ox-tree [aria-current="page"] { background: var(--ox-selected); color: var(--ox-selected-text); border-radius: 4px; }
+  #operand-cross-reference-preview .ox-page { min-width: 0; }
+  #operand-cross-reference-preview .ox-filter { display: grid; grid-template-columns: minmax(0, 420px) 142px; justify-content: center; align-items: end; gap: 10px; padding: 10px 12px 0; }
+  #operand-cross-reference-preview .ox-filter label,
+  #operand-cross-reference-preview .ox-operand-field { display: grid; gap: 4px; }
+  #operand-cross-reference-preview .ox-operand-field { position: relative; min-width: 0; }
+  #operand-cross-reference-preview :is(input, select) { width: 100%; min-width: 0; min-height: 32px; padding: 4px 7px; background: var(--ox-field); border: 1px solid var(--ox-rule); border-radius: 4px; }
+  #operand-cross-reference-preview #ox-operand { font-family: var(--ox-mono); }
+  #operand-cross-reference-preview :is(.ox-picker, .ox-context) { position: absolute; z-index: 2; padding: 3px; background: var(--ox-band); border: 1px solid var(--ox-rule); border-radius: 4px; }
+  #operand-cross-reference-preview .ox-picker { inset: calc(100% + 3px) 0 auto; }
+  #operand-cross-reference-preview .ox-picker-options { max-height: 150px; overflow: auto; }
+  #operand-cross-reference-preview .ox-picker p { padding: 5px; color: var(--ox-muted); }
+  #operand-cross-reference-preview .ox-option { display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) auto; padding: 5px 6px; gap: 4px; border-radius: 3px; }
+  #operand-cross-reference-preview .ox-option:hover { background: var(--ox-hover); }
+  #operand-cross-reference-preview .ox-option[aria-selected="true"] { color: var(--ox-selected-text); background: var(--ox-selected); }
+  #operand-cross-reference-preview .ox-option[aria-selected="true"] .ox-output { color: inherit; }
+  #operand-cross-reference-preview .ox-option span { font-size: 11px; }
+  #operand-cross-reference-preview .ox-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; min-height: 32px; padding: 6px 12px; align-items: center; color: var(--ox-muted); font-size: 12px; }
+  #operand-cross-reference-preview table { width: 100%; border-collapse: collapse; text-align: start; }
+  #operand-cross-reference-preview th { padding: 6px 9px; text-align: start; background: var(--ox-table); color: var(--ox-table-text); font-size: 12px; font-weight: 600; }
+  #operand-cross-reference-preview td { padding: 0 9px; height: 36px; border-bottom: 1px solid var(--ox-soft-rule); }
+  #operand-cross-reference-preview :is(th, td):first-child { padding-inline-start: 12px; }
+  #operand-cross-reference-preview :is(th, td):last-child { padding-inline-end: 12px; }
+  #operand-cross-reference-preview tr:has(button:hover) td { background: var(--ox-hover); }
+  #operand-cross-reference-preview :is(code, .ox-rung-number, .ox-reference) { font-family: var(--ox-mono); font-size: inherit; overflow-wrap: anywhere; }
+  #operand-cross-reference-preview .ox-reference { display: inline-flex; align-items: center; gap: 5px; padding: 4px 0; border: 0; text-decoration: underline; text-underline-offset: 3px; background: transparent; color: var(--ox-link); }
+  #operand-cross-reference-preview .ox-write { color: var(--ox-link); font-weight: 600; }
+  #operand-cross-reference-preview .ox-output { color: var(--ox-output); }
+  #operand-cross-reference-preview .ox-empty { padding: 12px; color: var(--ox-muted); }
+  #operand-cross-reference-preview .ox-ladder-header { grid-template-columns: 1fr auto 1fr; gap: 8px; }
+  #operand-cross-reference-preview .ox-command { justify-self: start; display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; background: var(--ox-button); border: 1px solid var(--ox-rule); border-radius: 4px; }
+  #operand-cross-reference-preview .ox-command:hover { background: var(--ox-hover); }
+  #operand-cross-reference-preview .ox-ladder { background: var(--ox-canvas); }
+  #operand-cross-reference-preview .ox-canvas { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 14px 12px; }
+  #operand-cross-reference-preview .ox-rung-number { align-self: center; background: var(--ox-focus); padding: 5px 7px; color: var(--ox-link); border-radius: 4px; }
+  #operand-cross-reference-preview .ox-rung { border-inline: 2px solid var(--ox-wire); }
+  #operand-cross-reference-preview .ox-rung p { text-align: center; padding: 4px 8px; color: var(--ox-muted); }
+  #operand-cross-reference-preview .ox-wire { position: relative; display: flex; justify-content: space-around; gap: 5px; list-style: none; padding: 9px 6px 10px; }
+  #operand-cross-reference-preview .ox-wire::before { content: ""; position: absolute; left: 0; right: 0; bottom: 27px; height: 1px; background: var(--ox-wire); }
+  #operand-cross-reference-preview .ox-wire li { position: relative; display: flex; flex: 0 1 auto; min-width: 0; flex-direction: column; align-items: center; justify-content: space-between; gap: 5px; padding: 4px; border: 1px solid transparent; }
+  #operand-cross-reference-preview .ox-operand-label { max-width: 100%; padding: 0; border: 0; background: transparent; text-align: center; }
+  #operand-cross-reference-preview .ox-operand-label:focus-visible { outline-offset: 2px; }
+  #operand-cross-reference-preview .ox-context button { width: 100%; display: flex; align-items: center; gap: 7px; padding: 6px 9px; border: 0; border-radius: 3px; color: var(--ox-text); background: transparent; white-space: nowrap; }
+  #operand-cross-reference-preview .ox-context button:is(:hover, :focus-visible) { background: var(--ox-hover); }
+  #operand-cross-reference-preview .ox-wire li[aria-current="true"] { border-color: var(--ox-link); background: var(--ox-focus); border-radius: 4px; }
+  #operand-cross-reference-preview .ox-symbol { height: 25px; min-width: 26px; padding-inline: 3px; display: grid; place-items: center; background: var(--ox-canvas); color: var(--ox-wire); font: 15px/1 var(--ox-mono); white-space: nowrap; }
+  #operand-cross-reference-preview .ox-wire li[aria-current="true"] .ox-symbol { background: var(--ox-focus); color: var(--ox-link); }
+  #operand-cross-reference-preview footer { justify-content: space-between; gap: 8px; color: var(--ox-muted); border-top: 1px solid var(--ox-rule); font-size: 12px; }
+  @media (max-width: 670px) {
+    #operand-cross-reference-preview .ox-shell { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    #operand-cross-reference-preview aside { display: none; }
+    #operand-cross-reference-preview .ox-page { min-height: 285px; }
+  }
+  @media (max-width: 410px) {
+    #operand-cross-reference-preview .ox-titlebar .ox-window-buttons { display: none; }
+    #operand-cross-reference-preview .ox-band h2 { font-size: 14px; }
+    #operand-cross-reference-preview :is(td, th) { padding-inline: 4px; }
+    #operand-cross-reference-preview :is(td, th):is(:first-child, :last-child) { padding-inline: 5px; }
+    #operand-cross-reference-preview .ox-ladder-header { grid-template-columns: auto 1fr; }
+    #operand-cross-reference-preview .ox-wire { flex-wrap: wrap; gap: 4px; justify-content: start; }
+    #operand-cross-reference-preview .ox-wire::before { display: none; }
+  }
+  @media (pointer: coarse) {
+    #operand-cross-reference-preview :is(.ox-command, .ox-reference, .ox-nav, .ox-option, .ox-context button, input, select) { min-height: 44px; }
+    #operand-cross-reference-preview input { font-size: 16px; }
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.getElementById('operand-cross-reference-preview');
+    const element = selector => root.querySelector(selector);
+    const operand = element('#ox-operand');
+    const access = element('#ox-access');
+    const results = element('[data-results]');
+    const ladder = element('[data-ladder]');
+    const rows = element('[data-rows]');
+    const empty = element('[data-empty]');
+    const status = element('[data-status]');
+    const picker = element('[data-picker]');
+    const options = element('#ox-tag-picker');
+    const contextMenu = element('#ox-operand-menu');
+    const crossReference = element('[data-cross-reference]');
+    const rungs = [
+      {
+        routine: 'Feedback', number: '002',
+        comment: 'Virtual fan proof arrives 800 ms after the fan is commanded with the virtual damper open.',
+        instructions: [['XIC', 'Virtual_Proof'], ['XIC', 'Output.Supply_Fan'], ['XIC', 'Damper_Travel.DN'], ['XIO', 'Test_Fan_Fail'], ['TON', 'Fan_Acceleration']]
+      },
+      {
+        routine: 'Interlocks', number: '007',
+        comment: 'Allow 3.5 seconds for fan proof with the damper proven. If the damper loses proof, diagnose it first.',
+        instructions: [['XIC', 'Auto_Enable'], ['XIC', 'Output.Supply_Fan'], ['XIC', 'Damper_Proven'], ['XIO', 'Fan_Proven'], ['TON', 'Fan_Timeout']]
+      },
+      {
+        routine: 'Airflow', number: '003',
+        comment: 'Start the supply fan only while the damper is proven open.',
+        instructions: [['XIC', 'Run_Request'], ['XIC', 'Damper_Proven'], ['OTE', 'Output.Supply_Fan']]
+      },
+      {
+        routine: 'Airflow', number: '004',
+        comment: 'Heating and both stages of cooling depend on commanded fan operation and both proof signals.',
+        instructions: [['XIC', 'Output.Supply_Fan'], ['XIC', 'Damper_Proven'], ['XIC', 'Fan_Proven'], ['OTE', 'Airflow_OK']]
+      },
+      {
+        routine: 'Outputs', number: '002',
+        comment: 'Heat only with airflow and no cooling demand.',
+        instructions: [['XIC', 'Airflow_OK'], ['XIC', 'Heat_Demand'], ['XIO', 'Cool_Demand'], ['OTE', 'Output.Heating']]
+      }
+    ];
+    const references = rungs.flatMap(rung => rung.instructions.map(([instruction, tag], index) =>
+      ({ rung, instruction, tag, index, access: instruction === 'OTE' ? 'write' : instruction === 'TON' ? 'instance' : 'read' })));
+    const tags = [...new Set(references.map(reference => reference.tag))].sort();
+    const localTags = {
+      'Damper_Travel.DN': ['Private · Feedback', 'BOOL'],
+      Fan_Acceleration: ['Private · Feedback', 'TIMER'],
+      Fan_Timeout: ['Private · Interlocks', 'TIMER'],
+      Run_Request: ['Private · Airflow', 'BOOL']
+    };
+    const describe = tag => localTags[tag] || ['Global', 'BOOL'];
+    const tagClass = tag => tag.startsWith('Output.') ? 'ox-output' : '';
+    const navigation = Array.from(root.querySelectorAll('[data-routine], .ox-nav'));
+    let lastRungLink;
+    let selectedOption = 0;
+    let matches = [];
+    let contextTarget;
+
+    function node(name, content, className) {
+      const result = document.createElement(name);
+      if (content !== undefined) result.textContent = content;
+      if (className) result.className = className;
+      return result;
+    }
+
+    function highlightNavigation(active) {
+      navigation.forEach(item => item.removeAttribute('aria-current'));
+      active.setAttribute('aria-current', 'page');
+    }
+
+    function closePicker() {
+      picker.hidden = true;
+      operand.setAttribute('aria-expanded', 'false');
+      operand.removeAttribute('aria-activedescendant');
+    }
+
+    function highlightOption(index) {
+      if (!matches.length) return;
+      selectedOption = Math.min(matches.length - 1, Math.max(0, index));
+      Array.from(options.children).forEach((item, i) => item.setAttribute('aria-selected', String(i === selectedOption)));
+      const current = options.children[selectedOption];
+      operand.setAttribute('aria-activedescendant', current.id);
+      if (current.offsetTop < options.scrollTop) options.scrollTop = current.offsetTop;
+      else if (current.offsetTop + current.offsetHeight > options.scrollTop + options.clientHeight)
+        options.scrollTop = current.offsetTop + current.offsetHeight - options.clientHeight;
+    }
+
+    function showPicker() {
+      const query = operand.value.trim().toLowerCase();
+      matches = tags.filter(tag => tag.toLowerCase().includes(query));
+      options.replaceChildren(...matches.map((tag, index) => {
+        const option = node('div', undefined, 'ox-option cursor-interaction');
+        option.id = 'ox-option-' + index;
+        option.setAttribute('role', 'option');
+        option.append(node('code', tag, tagClass(tag)), node('span', describe(tag).join(' · ')));
+        option.addEventListener('pointerdown', event => event.preventDefault());
+        option.addEventListener('click', () => selectOperand(tag));
+        return option;
+      }));
+      element('[data-picker-empty]').hidden = matches.length > 0;
+      picker.hidden = false;
+      operand.setAttribute('aria-expanded', 'true');
+      operand.removeAttribute('aria-activedescendant');
+      options.scrollTop = 0;
+      highlightOption(0);
+    }
+
+    function selectOperand(tag) {
+      operand.value = tag;
+      closePicker();
+      render();
+      operand.focus();
+    }
+
+    function closeContext(restoreFocus = false) {
+      contextMenu.hidden = true;
+      contextTarget?.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) contextTarget?.focus();
+      contextTarget = undefined;
+    }
+
+    function showContext(button, event) {
+      closeContext();
+      contextTarget = button;
+      button.setAttribute('aria-expanded', 'true');
+      contextMenu.hidden = false;
+      const frame = root.getBoundingClientRect();
+      const target = button.getBoundingClientRect();
+      const left = event?.clientX ?? target.left;
+      const top = event?.clientY ?? target.bottom;
+      contextMenu.style.left = Math.max(4, Math.min(left - frame.left, frame.width - contextMenu.offsetWidth - 4)) + 'px';
+      contextMenu.style.top = Math.max(4, Math.min(top - frame.top, frame.height - contextMenu.offsetHeight - 4)) + 'px';
+      crossReference.focus();
+    }
+
+    function showRung(reference, link) {
+      const { rung, index, instruction, tag } = reference;
+      closePicker();
+      lastRungLink = link;
+      element('#ox-routine-title').textContent = 'Routine · ' + rung.routine;
+      element('[data-rung-number]').textContent = rung.number;
+      element('[data-rung-comment]').textContent = rung.comment;
+      const symbols = { XIC: '| |', XIO: '|/|', OTE: '( )', TON: '[TON]' };
+      element('[data-instructions]').replaceChildren(...rung.instructions.map(([kind, name], position) => {
+        const block = node('li');
+        if (position === index) block.setAttribute('aria-current', 'true');
+        const button = node('button', undefined, 'ox-operand-label cursor-interaction');
+        button.type = 'button';
+        button.dataset.operand = name;
+        button.setAttribute('aria-label', kind + ' ' + name);
+        button.setAttribute('aria-haspopup', 'menu');
+        button.setAttribute('aria-controls', contextMenu.id);
+        button.setAttribute('aria-expanded', 'false');
+        button.append(node('code', name));
+        button.addEventListener('contextmenu', event => {
+          event.preventDefault();
+          showContext(button, event.clientX !== 0 || event.clientY !== 0 ? event : undefined);
+        });
+        button.addEventListener('click', () => showContext(button));
+        block.append(button, node('span', symbols[kind], 'ox-symbol'));
+        return block;
+      }));
+      highlightNavigation(navigation.find(item => item.dataset.routine === rung.routine));
+      status.textContent = rung.routine + ' · Rung ' + rung.number + ' · ' + instruction + ' ' + tag;
+      results.hidden = true;
+      ladder.hidden = false;
+      element('[data-ladder] [data-return]').focus();
+    }
+
+    function showResults() {
+      if (ladder.hidden) return;
+      closeContext();
+      ladder.hidden = true;
+      results.hidden = false;
+      highlightNavigation(element('.ox-nav'));
+      status.textContent = 'Ready';
+      (lastRungLink?.isConnected ? lastRungLink : operand).focus();
+    }
+
+    function render() {
+      const query = operand.value.trim().toLowerCase();
+      const tag = tags.find(name => name.toLowerCase() === query);
+      const all = references.filter(item => item.tag === tag);
+      const visible = all.filter(item => access.value === 'all' || item.access === access.value);
+      const reads = all.filter(item => item.access === 'read').length;
+      const writes = all.filter(item => item.access === 'write').length;
+      const instances = all.length - reads - writes;
+      element('[data-type]').textContent = tag ? describe(tag).join(' · ') : '';
+      element('[data-count]').textContent = tag
+        ? (access.value === 'all'
+          ? reads + (reads === 1 ? ' read' : ' reads') + ' · ' + writes + (writes === 1 ? ' write' : ' writes') +
+            (instances ? ' · ' + instances + (instances === 1 ? ' instance' : ' instances') : '')
+          : visible.length + ' of ' + all.length + ' references')
+        : '';
+      empty.hidden = visible.length > 0;
+      empty.textContent = tag ? 'No matching references.' : 'Select a tag to show its references.';
+      rows.replaceChildren(...visible.map(reference => {
+        const { rung, instruction, access } = reference;
+        const row = node('tr');
+        const link = node('button', rung.number, 'ox-reference');
+        link.type = 'button';
+        link.setAttribute('aria-label', 'Go to ' + rung.routine + ' rung ' + rung.number + ', ' + instruction);
+        link.addEventListener('click', () => showRung(reference, link));
+        row.addEventListener('dblclick', event => {
+          if (!event.target.closest('button')) showRung(reference, link);
+        });
+        const rungCell = node('td');
+        rungCell.append(link);
+        const instructionCell = node('td');
+        instructionCell.append(node('code', instruction));
+        const operandCell = node('td');
+        operandCell.append(node('code', reference.tag, tagClass(reference.tag)));
+        row.append(node('td', rung.routine), rungCell, instructionCell, operandCell,
+          node('td', { read: 'Read', write: 'Write', instance: 'Instance' }[access], access === 'write' ? 'ox-write' : ''));
+        return row;
+      }));
+    }
+
+    root.querySelectorAll('[data-return]').forEach(button => button.addEventListener('click', showResults));
+    operand.addEventListener('input', () => {
+      render();
+      showPicker();
+    });
+    operand.addEventListener('blur', closePicker);
+    operand.addEventListener('keydown', event => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (picker.hidden) showPicker();
+        else highlightOption(selectedOption + (event.key === 'ArrowDown' ? 1 : -1));
+      } else if (!picker.hidden && event.key === 'Escape') {
+        event.preventDefault();
+        closePicker();
+      } else if (!picker.hidden && event.key === 'Enter' && matches.length) {
+        event.preventDefault();
+        selectOperand(matches[selectedOption]);
+      }
+    });
+    crossReference.addEventListener('click', () => {
+      const tag = contextTarget.dataset.operand;
+      showResults();
+      selectOperand(tag);
+    });
+    contextMenu.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeContext(true);
+      } else if (event.key === 'Tab') closeContext(true);
+    });
+    root.addEventListener('pointerdown', event => {
+      if (!contextMenu.hidden && !contextMenu.contains(event.target)) closeContext();
+    });
+    access.addEventListener('change', render);
+    render();
+  })();
+</script>

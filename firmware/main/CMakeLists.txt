@@ -1,0 +1,26 @@
+idf_component_register(SRCS "plc_app.c" "plc_network.c" "plc_numeric.c" "plc_package.c" "plc_vm.c" "plc_wire.c"
+    INCLUDE_DIRS "." PRIV_REQUIRES esp_driver_gpio esp_driver_uart esp_event
+    esp_netif esp_rom esp_timer esp_wifi lwip nvs_flash)
+
+if(NOT PLC_EMPTY_FIRMWARE)
+    if(NOT EXISTS "${PLC_SEED_IMAGE}")
+        message(FATAL_ERROR "Set PLC_SEED_IMAGE to a packed project. Use firmware/Build-Firmware.ps1 to pack and build.")
+    endif()
+    configure_file("${PLC_SEED_IMAGE}" "${CMAKE_CURRENT_BINARY_DIR}/plc_seed.bin" COPYONLY)
+    target_add_binary_data(${COMPONENT_LIB} "${CMAKE_CURRENT_BINARY_DIR}/plc_seed.bin" BINARY)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE PLC_EMBEDDED_PROJECT=1)
+endif()
+
+if(PLC_PROVISION_DIR)
+    if(NOT EXISTS "${PLC_PROVISION_DIR}/wifi.txt")
+        message(FATAL_ERROR "Missing provision file wifi.txt")
+    endif()
+    configure_file("${PLC_PROVISION_DIR}/wifi.txt" "${CMAKE_CURRENT_BINARY_DIR}/plc_wifi.txt" COPYONLY)
+    target_add_binary_data(${COMPONENT_LIB} "${CMAKE_CURRENT_BINARY_DIR}/plc_wifi.txt" TEXT)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE PLC_LINKED_PROVISION=1)
+    if(EXISTS "${PLC_PROVISION_DIR}/port.txt")
+        configure_file("${PLC_PROVISION_DIR}/port.txt" "${CMAKE_CURRENT_BINARY_DIR}/plc_port.txt" COPYONLY)
+        target_add_binary_data(${COMPONENT_LIB} "${CMAKE_CURRENT_BINARY_DIR}/plc_port.txt" TEXT)
+        target_compile_definitions(${COMPONENT_LIB} PRIVATE PLC_LINKED_PORT=1)
+    endif()
+endif()

@@ -1,0 +1,200 @@
+{
+  "formatVersion": 2,
+  "id": "777d000b-c675-4531-9cda-83c4283a2ca3",
+  "revision": "53f90405-92bf-4b66-abaa-31ebc8f5c5fb",
+  "name": "Batch Counter",
+  "description": "Count three parts in the simulator. In Run, open Main and switch Part_Sensor on and off for each part. Watch Parts.ACC reach the preset of 3 and Batch_Complete turn on. Press Reset_Batch to start again.",
+  "arithmetic": "nearestEven",
+  "customTypes": [],
+  "globalTags": [
+    {
+      "id": "e1b81e5a-8159-4c91-a934-61c49ff30ca3",
+      "name": "Part_Sensor",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Switch on as a part arrives and off as it passes.",
+      "value": {}
+    },
+    {
+      "id": "fcdf93b6-7542-44d2-8cde-a44bd110707d",
+      "name": "Parts",
+      "type": {
+        "typeId": "00000018-0000-0000-0000-000000000000"
+      },
+      "description": "ACC is the part count. PRE is the batch size.",
+      "value": {
+        "members": {
+          "00000028-0000-0000-0000-000000000000": {
+            "scalar": "3"
+          }
+        }
+      }
+    },
+    {
+      "id": "314fdcf8-5b14-4af7-8a9f-eb31a0300476",
+      "name": "Reset_Batch",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Press to clear the batch and turn off the simulated sensor.",
+      "value": {}
+    },
+    {
+      "id": "c4793278-bad0-4f6d-a5b8-e429795bd74d",
+      "name": "Batch_Complete",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "On when the batch reaches its preset size.",
+      "value": {}
+    }
+  ],
+  "routines": [
+    {
+      "id": "6f2d46aa-bdce-4064-9f20-939bee1e5644",
+      "name": "Main",
+      "privateTags": [],
+      "rungs": [
+        {
+          "id": "ef278dc2-1787-491e-a535-29bd24a852ee",
+          "comment": "Switch Part_Sensor on and off for each part. The count stops at 3.",
+          "body": {
+            "id": "833e2206-ec5c-4910-8f6d-e6251fa22fbb",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "SW",
+                "operands": {
+                  "Tag": {
+                    "tagId": "e1b81e5a-8159-4c91-a934-61c49ff30ca3",
+                    "steps": []
+                  }
+                },
+                "id": "f8b77299-395f-44c3-b01a-080502a20ef1"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIO",
+                "operands": {
+                  "Tag": {
+                    "tagId": "fcdf93b6-7542-44d2-8cde-a44bd110707d",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "0000002c-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "0505b45e-457a-4e74-97ce-caed99fe12b0"
+              },
+              {
+                "kind": "instruction",
+                "definition": "CTU",
+                "operands": {
+                  "Counter": {
+                    "tagId": "fcdf93b6-7542-44d2-8cde-a44bd110707d",
+                    "steps": []
+                  }
+                },
+                "id": "af66c6b5-c694-4cef-968d-fc25951574ac"
+              }
+            ]
+          }
+        },
+        {
+          "id": "eab4421a-13fd-4d59-8106-edd462c4874b",
+          "comment": "Press Reset_Batch to clear the count and switch the sensor off.",
+          "body": {
+            "id": "4df3a44e-c7a0-46bd-8c50-fdcac08a6aeb",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "BTN",
+                "operands": {
+                  "Tag": {
+                    "tagId": "314fdcf8-5b14-4af7-8a9f-eb31a0300476",
+                    "steps": []
+                  }
+                },
+                "id": "04c965a7-0c34-4726-8c0a-482b9a0b76bc"
+              },
+              {
+                "kind": "instruction",
+                "definition": "RES",
+                "operands": {
+                  "Instance": {
+                    "tagId": "fcdf93b6-7542-44d2-8cde-a44bd110707d",
+                    "steps": []
+                  }
+                },
+                "id": "0a3eb295-1dd1-4109-b46d-6288b3276c45"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTU",
+                "operands": {
+                  "Tag": {
+                    "tagId": "e1b81e5a-8159-4c91-a934-61c49ff30ca3",
+                    "steps": []
+                  }
+                },
+                "id": "a7e69430-a9fd-4a25-848d-3d70a8a371af"
+              }
+            ]
+          }
+        },
+        {
+          "id": "11fa4e9b-99a2-4c0e-97e8-f22461e53350",
+          "comment": "When the count reaches the preset, the done bit lights Batch_Complete.",
+          "body": {
+            "id": "6f23bb13-ca81-4b23-b494-bce487737bd5",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "fcdf93b6-7542-44d2-8cde-a44bd110707d",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "0000002c-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "1de234e9-8b86-421b-9141-c330567cf68e"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c4793278-bad0-4f6d-a5b8-e429795bd74d",
+                    "steps": []
+                  }
+                },
+                "id": "a9b1e07b-69a0-44b6-8dda-274bc5b7b2e3"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ioBindings": [],
+  "controllerPath": "localhost",
+  "activeBuildTargetId": "d4b61eb1-6e21-4c55-88ed-40731df32c56",
+  "buildTargets": [
+    {
+      "id": "d4b61eb1-6e21-4c55-88ed-40731df32c56",
+      "name": "Simulator",
+      "description": "Use the switch and momentary button in Main to simulate a batch of parts.",
+      "system": "vmAdvanced",
+      "ioBindings": [],
+      "controllerPath": "localhost"
+    }
+  ]
+}

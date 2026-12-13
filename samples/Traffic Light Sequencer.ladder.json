@@ -1,0 +1,242 @@
+{
+  "formatVersion": 2,
+  "id": "4dd27794-6809-4546-8717-344e277a7c88",
+  "revision": "962656cd-9f8f-47d8-b9de-88b170a75b50",
+  "name": "Traffic Light Sequencer",
+  "description": "Run the simulator and watch the three lights in Main. A single timer repeats the sequence of green for four seconds, amber for two and red for four. Try changing Cycle.PRE from 10000 to 12000 ms to lengthen the red phase.",
+  "arithmetic": "nearestEven",
+  "customTypes": [],
+  "globalTags": [
+    {
+      "id": "8171bdb9-0fa9-4f1a-a40a-d9c357e6b20f",
+      "name": "Green",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "ioScope": "output",
+      "description": "On for the first four seconds of the cycle.",
+      "value": {}
+    },
+    {
+      "id": "cc5c3e62-67c5-4fee-94d9-0b139467dd0d",
+      "name": "Amber",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "ioScope": "output",
+      "description": "On from four seconds until six seconds.",
+      "value": {}
+    },
+    {
+      "id": "1675f22f-856f-4640-8a24-7d2ea86f5401",
+      "name": "Red",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "ioScope": "output",
+      "description": "On from six seconds until the timer resets.",
+      "value": {}
+    },
+    {
+      "id": "9cd0e21b-c364-448b-b034-395a87e77277",
+      "name": "Cycle",
+      "type": {
+        "typeId": "00000014-0000-0000-0000-000000000000"
+      },
+      "description": "Elapsed time in the current cycle, in milliseconds.",
+      "value": {
+        "members": {
+          "0000001e-0000-0000-0000-000000000000": {
+            "scalar": "10000"
+          }
+        }
+      }
+    }
+  ],
+  "routines": [
+    {
+      "id": "f3265855-c0ec-4e31-a31a-38b9b41c2d40",
+      "name": "Main",
+      "privateTags": [],
+      "rungs": [
+        {
+          "id": "aa0a6da1-5e15-4169-974a-6f1748e0e940",
+          "comment": "At 10 seconds, Cycle.DN opens the contact for one scan and resets the timer.",
+          "body": {
+            "id": "2e80f2ae-5b9d-49ef-afef-eed5dafe9d0c",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIO",
+                "operands": {
+                  "Tag": {
+                    "tagId": "9cd0e21b-c364-448b-b034-395a87e77277",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "00000022-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "d6ebf7fa-2c19-4406-9458-a156981fa328"
+              },
+              {
+                "kind": "instruction",
+                "definition": "TON",
+                "operands": {
+                  "Timer": {
+                    "tagId": "9cd0e21b-c364-448b-b034-395a87e77277",
+                    "steps": []
+                  }
+                },
+                "id": "476db551-425f-4ac2-a13e-2f9b6223c540"
+              }
+            ]
+          }
+        },
+        {
+          "id": "f8bd11d0-e870-4977-b42a-088cf5967854",
+          "comment": "Green lights first, while Cycle.ACC is below 4,000 ms.",
+          "body": {
+            "id": "a9e23188-d074-46e7-8065-e620593893b8",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "LES",
+                "operands": {
+                  "Source A": {
+                    "tagId": "9cd0e21b-c364-448b-b034-395a87e77277",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "0000001f-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  },
+                  "Source B": {
+                    "tagId": "00000000-0000-0000-0000-000000000000",
+                    "steps": [],
+                    "literal": "4000"
+                  }
+                },
+                "id": "28c812d1-f52f-4f3b-816b-8398b5fa9a6e"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "8171bdb9-0fa9-4f1a-a40a-d9c357e6b20f",
+                    "steps": []
+                  }
+                },
+                "id": "f57f5e29-359b-4f81-88d3-ac929c1da246"
+              }
+            ]
+          }
+        },
+        {
+          "id": "92f9ba0c-cc82-4e02-816e-baa4e82793eb",
+          "comment": "Amber lasts two seconds. LIM includes both endpoints, so it ends at 5,999 ms.",
+          "body": {
+            "id": "017ec872-4419-4b05-8797-5e7d004d4614",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "LIM",
+                "operands": {
+                  "Low Limit": {
+                    "tagId": "00000000-0000-0000-0000-000000000000",
+                    "steps": [],
+                    "literal": "4000"
+                  },
+                  "Test": {
+                    "tagId": "9cd0e21b-c364-448b-b034-395a87e77277",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "0000001f-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  },
+                  "High Limit": {
+                    "tagId": "00000000-0000-0000-0000-000000000000",
+                    "steps": [],
+                    "literal": "5999"
+                  }
+                },
+                "id": "2c848ccd-fc70-4eaf-bd5a-80a67c3650ef"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "cc5c3e62-67c5-4fee-94d9-0b139467dd0d",
+                    "steps": []
+                  }
+                },
+                "id": "725f4fae-b7b2-4edf-9517-4624662ed0be"
+              }
+            ]
+          }
+        },
+        {
+          "id": "de8ea9b4-6903-44c9-b1a5-fd83de46bc03",
+          "comment": "Red lights at 6,000 ms and stays on until the timer resets.",
+          "body": {
+            "id": "a0410559-c460-47ec-921d-75cd912cf44c",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "GEQ",
+                "operands": {
+                  "Source A": {
+                    "tagId": "9cd0e21b-c364-448b-b034-395a87e77277",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "0000001f-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  },
+                  "Source B": {
+                    "tagId": "00000000-0000-0000-0000-000000000000",
+                    "steps": [],
+                    "literal": "6000"
+                  }
+                },
+                "id": "2730069b-8040-4186-b6b2-cc7006d743f1"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1675f22f-856f-4640-8a24-7d2ea86f5401",
+                    "steps": []
+                  }
+                },
+                "id": "9063ecc0-56c2-4686-a401-de7c6b753a8a"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ioBindings": [],
+  "controllerPath": "localhost",
+  "activeBuildTargetId": "60afaf78-2f92-4436-8128-6e2d7561a2c6",
+  "buildTargets": [
+    {
+      "id": "60afaf78-2f92-4436-8128-6e2d7561a2c6",
+      "name": "Simulator",
+      "description": "",
+      "system": "vmAdvanced",
+      "ioBindings": [],
+      "controllerPath": "localhost"
+    }
+  ]
+}

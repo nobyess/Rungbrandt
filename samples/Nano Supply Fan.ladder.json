@@ -1,0 +1,309 @@
+{
+  "formatVersion": 2,
+  "id": "5db8fed8-178e-54e8-b13b-e9bebdccf1ee",
+  "revision": "ba72ec66-4971-4a9e-b5fe-52e5500f06ba",
+  "name": "Nano Supply Fan",
+  "target": {
+    "profileId": "arduino-nano",
+    "revision": 1
+  },
+  "customTypes": [],
+  "globalTags": [
+    {
+      "id": "00000078-0000-0000-0000-000000000000",
+      "name": "Fan_Request",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "D2 pushbutton or switch. An active-low pull-up makes a closed contact a run request.",
+      "value": {},
+      "ioScope": "input"
+    },
+    {
+      "id": "00000079-0000-0000-0000-000000000000",
+      "name": "Fan_Proven",
+      "ioScope": "input",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "D3 run proof. Pull low to prove the fan before the timer is done.",
+      "value": {}
+    },
+    {
+      "id": "0000007a-0000-0000-0000-000000000000",
+      "name": "Fan_Command",
+      "ioScope": "output",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "D13 built-in LED indicates the fan command.",
+      "value": {}
+    },
+    {
+      "id": "0000007b-0000-0000-0000-000000000000",
+      "name": "Fan_Proof_Alarm",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Reports five seconds without fan proof while a fan run is requested.",
+      "value": {}
+    },
+    {
+      "id": "00000091-0000-0000-0000-000000000000",
+      "name": "Manual_Request",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Toggle this live to test the fan command when the D2 switch is open.",
+      "value": {}
+    }
+  ],
+  "routines": [
+    {
+      "id": "00000082-0000-0000-0000-000000000000",
+      "name": "Main",
+      "privateTags": [
+        {
+          "id": "00000083-0000-0000-0000-000000000000",
+          "name": "ProofTimer",
+          "type": {
+            "typeId": "00000014-0000-0000-0000-000000000000"
+          },
+          "description": "Time allowed for run feedback",
+          "value": {
+            "members": {
+              "0000001e-0000-0000-0000-000000000000": {
+                "scalar": "5000"
+              }
+            }
+          }
+        }
+      ],
+      "rungs": [
+        {
+          "id": "00000084-0000-0000-0000-000000000000",
+          "comment": "D2 or Manual_Request commands the D13 LED. The proof timer counts while D3 is inactive.",
+          "body": {
+            "id": "00000085-0000-0000-0000-000000000000",
+            "elements": [
+              {
+                "kind": "branch",
+                "paths": [
+                  {
+                    "id": "00000093-0000-0000-0000-000000000000",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIC",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "00000078-0000-0000-0000-000000000000",
+                            "steps": []
+                          }
+                        },
+                        "id": "00000086-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "00000094-0000-0000-0000-000000000000",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIC",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "00000091-0000-0000-0000-000000000000",
+                            "steps": []
+                          }
+                        },
+                        "id": "00000095-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                ],
+                "id": "00000092-0000-0000-0000-000000000000"
+              },
+              {
+                "kind": "branch",
+                "paths": [
+                  {
+                    "id": "00000088-0000-0000-0000-000000000000",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "OTE",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "0000007a-0000-0000-0000-000000000000",
+                            "steps": []
+                          }
+                        },
+                        "id": "00000089-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "0000008a-0000-0000-0000-000000000000",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIO",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "00000079-0000-0000-0000-000000000000",
+                            "steps": []
+                          }
+                        },
+                        "id": "0000008b-0000-0000-0000-000000000000"
+                      },
+                      {
+                        "kind": "instruction",
+                        "definition": "TON",
+                        "operands": {
+                          "Timer": {
+                            "tagId": "00000083-0000-0000-0000-000000000000",
+                            "steps": []
+                          }
+                        },
+                        "id": "0000008c-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                ],
+                "id": "00000087-0000-0000-0000-000000000000"
+              }
+            ]
+          }
+        },
+        {
+          "id": "0000008d-0000-0000-0000-000000000000",
+          "comment": "Show the proof alarm after five seconds with a fan command and no run feedback.",
+          "body": {
+            "id": "0000008e-0000-0000-0000-000000000000",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "00000083-0000-0000-0000-000000000000",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "00000022-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "0000008f-0000-0000-0000-000000000000"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "0000007b-0000-0000-0000-000000000000",
+                    "steps": []
+                  }
+                },
+                "id": "00000090-0000-0000-0000-000000000000"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ioBindings": [
+    {
+      "globalTagId": "00000078-0000-0000-0000-000000000000",
+      "direction": "input",
+      "channel": "D2",
+      "function": "digitalInput",
+      "pin": 2,
+      "settings": {
+        "activeLow": true,
+        "pull": "up",
+        "onDebounceMs": 15,
+        "offDebounceMs": 15
+      }
+    },
+    {
+      "globalTagId": "00000079-0000-0000-0000-000000000000",
+      "direction": "input",
+      "channel": "D3",
+      "function": "digitalInput",
+      "pin": 3,
+      "settings": {
+        "activeLow": true,
+        "pull": "up",
+        "onDebounceMs": 15,
+        "offDebounceMs": 15
+      }
+    },
+    {
+      "globalTagId": "0000007a-0000-0000-0000-000000000000",
+      "direction": "output",
+      "channel": "D13",
+      "function": "digitalOutput",
+      "pin": 13
+    }
+  ],
+  "activeBuildTargetId": "96654c58-7cbb-5804-bcd8-dc57cf7c8e97",
+  "buildTargets": [
+    {
+      "id": "96654c58-7cbb-5804-bcd8-dc57cf7c8e97",
+      "name": "Arduino Nano",
+      "system": "nativeCode",
+      "board": {
+        "profileId": "arduino-nano",
+        "revision": 1
+      },
+      "ioBindings": [
+        {
+          "globalTagId": "00000078-0000-0000-0000-000000000000",
+          "direction": "input",
+          "channel": "D2",
+          "function": "digitalInput",
+          "pin": 2,
+          "settings": {
+            "activeLow": true,
+            "pull": "up",
+            "onDebounceMs": 15,
+            "offDebounceMs": 15
+          }
+        },
+        {
+          "globalTagId": "00000079-0000-0000-0000-000000000000",
+          "direction": "input",
+          "channel": "D3",
+          "function": "digitalInput",
+          "pin": 3,
+          "settings": {
+            "activeLow": true,
+            "pull": "up",
+            "onDebounceMs": 15,
+            "offDebounceMs": 15
+          }
+        },
+        {
+          "globalTagId": "0000007a-0000-0000-0000-000000000000",
+          "direction": "output",
+          "channel": "D13",
+          "function": "digitalOutput",
+          "pin": 13
+        }
+      ],
+      "description": "Bench demo. D2 is fan request, D3 is run proof, and D13 is the onboard fan LED. Select the Nano COM port and bootloader in Deployment."
+    },
+    {
+      "id": "12792c66-6af8-5a1e-8b0c-688d87bd7e05",
+      "name": "Simulator",
+      "system": "vmAdvanced",
+      "controllerPath": "localhost",
+      "ioBindings": [],
+      "description": "Use the simulator for the same two rungs. Toggle the request and run proof in Global Tags."
+    }
+  ]
+}

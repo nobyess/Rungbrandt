@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LadderEditor.Core/LadderEditor.Core.csproj" />
+    <Project Path="src/LadderEditor/LadderEditor.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LadderEditor.RegressionTests/LadderEditor.RegressionTests.csproj" />
+    <Project Path="tests/LadderEditor.ToolchainTests/LadderEditor.ToolchainTests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/PlcImagePack/PlcImagePack.csproj" />
+  </Folder>
+</Solution>

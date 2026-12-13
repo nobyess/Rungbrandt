@@ -1,0 +1,496 @@
+<div id="ladder-build-and-connect">
+  <article class="bc-window" aria-label="Rungbrandt preview">
+    <header class="bc-titlebar">
+      <div class="bc-inline"><i data-lucide="circuit-board" aria-hidden="true"></i>Rungbrandt — Supply Fan</div>
+      <div class="bc-window-actions" aria-hidden="true"><i data-lucide="minus"></i><i data-lucide="square"></i><i data-lucide="x"></i></div>
+    </header>
+    <div class="bc-menubar"><span>File</span><span>Edit</span></div>
+    <div class="bc-shell">
+      <aside class="bc-sidebar" aria-label="Project navigation">
+        <button class="bc-controller bc-inline cursor-interaction" type="button" data-action="controller"></button>
+        <nav class="bc-tree" aria-label="Project pages">
+          <span class="bc-node"><i data-lucide="tag" aria-hidden="true"></i>Global Tags</span>
+          <span class="bc-node"><i data-lucide="folder" aria-hidden="true"></i>Routines</span>
+          <span class="bc-node bc-child"><i data-lucide="workflow" aria-hidden="true"></i>Main</span>
+          <span class="bc-node bc-child"><i data-lucide="workflow" aria-hidden="true"></i>Status</span>
+          <span class="bc-node"><i data-lucide="layout-grid" aria-hidden="true"></i>Data Types</span>
+          <button class="bc-node cursor-interaction" type="button" data-page="targets"><i data-lucide="settings-2" aria-hidden="true"></i>Build and Connect</button>
+          <div data-nav-targets></div>
+        </nav>
+      </aside>
+      <main class="bc-workspace" aria-label="Build and Connect workspace">
+        <header class="bc-page-header">
+          <h2 data-title>ESP32-DevKitC-32</h2>
+          <button type="button" class="bc-button cursor-interaction" data-action="new" aria-label="Add Target" hidden>+ Target</button>
+        </header>
+        <div class="bc-content" data-content></div>
+      </main>
+    </div>
+    <footer class="bc-status" role="status" data-status>Connected to ESP32-DevKitC-32.</footer>
+  </article>
+  <dialog class="bc-modal" data-modal aria-labelledby="bc-dialog-title"></dialog>
+</div>
+
+<style>
+  #ladder-build-and-connect {
+    color-scheme: light dark;
+    color: light-dark(#21252b,#edf1f7);
+    --bc-frame: light-dark(#dce3ee,#1a202d);
+    --bc-band: light-dark(#f1f2f5,#1b1d22);
+    --bc-work: light-dark(#fafbfd,#23262b);
+    --bc-sidebar: light-dark(#e8ecf1,#292b30);
+    --bc-control: light-dark(#fff,#2c3037);
+    --bc-outline: light-dark(#cbd0d8,#3a3e47);
+    --bc-hover: light-dark(#e5e8ee,#333740);
+    --bc-primary: light-dark(#246294,#205d89);
+    --bc-primary-hover: light-dark(#184b77,#2b709e);
+    --bc-selected: light-dark(#cce5f9,#155782);
+    --bc-muted: light-dark(#536275,#aeb9c7);
+    --bc-run: light-dark(#176649,#8ad5ae);
+    --bc-run-fill: light-dark(#d6eedc,#20563c);
+    --bc-stop: light-dark(#8b5206,#e9bd6a);
+    --bc-stop-fill: light-dark(#d7dae0,#cfd3da);
+    --bc-error: light-dark(#a4263f,#f49b9b);
+    --bc-input: light-dark(#005346,#68ded6);
+    --bc-output: light-dark(#693e00,#ffd075);
+    font: 13px/1.4 "Segoe UI", system-ui, sans-serif;
+  }
+  #ladder-build-and-connect * { box-sizing: border-box; }
+  #ladder-build-and-connect [hidden] { display: none !important; }
+  #ladder-build-and-connect :is(h2,h3,p,dl,dd) { margin: 0; }
+  #ladder-build-and-connect h2 { font-size: 15px; font-weight: 600; }
+  #ladder-build-and-connect h3 { font-size: 13px; font-weight: 600; }
+  #ladder-build-and-connect :is(button,input,select,textarea) { font: inherit; color: inherit; }
+  #ladder-build-and-connect :is(button,input,select,textarea,summary):focus-visible { outline: 2px solid light-dark(#246294,#68baff); outline-offset: 2px; }
+  #ladder-build-and-connect i[data-lucide], #ladder-build-and-connect svg.lucide { width: 15px; height: 15px; flex: 0 0 15px; }
+  #ladder-build-and-connect .bc-inline { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  #ladder-build-and-connect .bc-window { overflow: hidden; border: 1px solid var(--bc-outline); border-radius: 7px; background: var(--bc-work); }
+  #ladder-build-and-connect .bc-titlebar { display: flex; justify-content: space-between; align-items: center; min-height: 30px; padding: 3px 10px; background: var(--bc-frame); font-size: 12px; }
+  #ladder-build-and-connect .bc-window-actions { display: flex; gap: 17px; align-items: center; color: var(--bc-muted); }
+  #ladder-build-and-connect .bc-window-actions svg.lucide { width: 12px; height: 12px; }
+  #ladder-build-and-connect .bc-menubar { display: flex; gap: 14px; padding: 8px 11px; background: var(--bc-band); border-bottom: 1px solid var(--bc-outline); }
+  #ladder-build-and-connect .bc-shell { display: grid; grid-template-columns: 207px minmax(0,1fr); }
+  #ladder-build-and-connect .bc-sidebar { background: var(--bc-sidebar); border-right: 1px solid var(--bc-outline); }
+  #ladder-build-and-connect .bc-controller { width: 100%; min-height: 37px; border: 0; border-bottom: 1px solid var(--bc-outline); padding: 6px 10px; text-align: left; background: var(--bc-band); font-weight: 600; }
+  #ladder-build-and-connect .bc-controller[data-mode="Stop"] { color: #21252b; background: var(--bc-stop-fill); }
+  #ladder-build-and-connect .bc-controller[data-mode="Run"] { color: var(--bc-run); background: var(--bc-run-fill); }
+  #ladder-build-and-connect .bc-controller .bc-name { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+  #ladder-build-and-connect .bc-controller .bc-mode { margin-inline-start: auto; }
+  #ladder-build-and-connect .bc-tree { padding: 4px; }
+  #ladder-build-and-connect .bc-node { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 25px; text-align: left; padding: 3px 6px; border: 0; border-radius: 4px; background: transparent; }
+  #ladder-build-and-connect .bc-child { padding-inline-start: 21px; }
+  #ladder-build-and-connect button.bc-node:hover { background: var(--bc-hover); }
+  #ladder-build-and-connect button.bc-node[aria-current="page"] { color: light-dark(#16283d,#fff); background: var(--bc-selected); }
+  #ladder-build-and-connect .bc-node span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #ladder-build-and-connect .bc-page-header { display: grid; grid-template-columns: 90px minmax(0,1fr) 90px; align-items: center; gap: 6px; min-height: 37px; padding: 3px 10px; border-bottom: 1px solid var(--bc-outline); background: var(--bc-band); }
+  #ladder-build-and-connect .bc-page-header h2 { grid-column: 2; text-align: center; overflow-wrap: anywhere; }
+  #ladder-build-and-connect .bc-page-header button { justify-self: end; }
+  #ladder-build-and-connect .bc-content { display: grid; gap: 8px; align-content: start; min-height: 385px; padding: 10px 11px 12px; }
+  #ladder-build-and-connect .bc-panel { min-width: 0; padding: 10px; border: 1px solid var(--bc-outline); border-radius: 4px; background: var(--bc-band); }
+  #ladder-build-and-connect .bc-between { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; }
+  #ladder-build-and-connect .bc-between + :is(.bc-controls,.bc-data,.bc-fields,.bc-description,details),
+  #ladder-build-and-connect .bc-controls + .bc-data, #ladder-build-and-connect .bc-data + .bc-description { margin-top: 8px; }
+  #ladder-build-and-connect h3 + .bc-description { margin-top: 6px; }
+  #ladder-build-and-connect .bc-actions, #ladder-build-and-connect .bc-controls { display: flex; align-items: end; gap: 5px; flex-wrap: wrap; }
+  #ladder-build-and-connect .bc-button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 28px; padding: 3px 8px; border: 1px solid var(--bc-outline); border-radius: 4px; background: var(--bc-control); white-space: nowrap; }
+  #ladder-build-and-connect .bc-button:not(:disabled):hover { background: var(--bc-hover); }
+  #ladder-build-and-connect .bc-button.bc-primary { color: #fff; background: var(--bc-primary); border-color: var(--bc-primary); }
+  #ladder-build-and-connect .bc-button.bc-primary:not(:disabled):hover { background: var(--bc-primary-hover); }
+  #ladder-build-and-connect .bc-button:disabled { color: var(--bc-muted); opacity: .58; }
+  #ladder-build-and-connect .bc-button svg.lucide { width: 14px; height: 14px; }
+  #ladder-build-and-connect .bc-field { display: grid; gap: 3px; min-width: 0; }
+  #ladder-build-and-connect .bc-path { flex: 1 1 150px; }
+  #ladder-build-and-connect :is(input:not([type="checkbox"]),select,textarea) { min-width: 0; width: 100%; min-height: 28px; padding: 3px 7px; border: 1px solid var(--bc-outline); border-radius: 4px; background: var(--bc-work); }
+  #ladder-build-and-connect select { color-scheme: light dark; }
+  #ladder-build-and-connect .bc-muted, #ladder-build-and-connect dt { color: var(--bc-muted); }
+  #ladder-build-and-connect .bc-live { color: var(--bc-run); }
+  #ladder-build-and-connect .bc-stopped { color: var(--bc-stop); }
+  #ladder-build-and-connect .bc-error { color: var(--bc-error); }
+  #ladder-build-and-connect .bc-status-dot { width: 7px; height: 7px; background: currentColor; border-radius: 50%; }
+  #ladder-build-and-connect .bc-data { display: flex; flex-wrap: wrap; gap: 6px 24px; padding-top: 7px; border-top: 1px solid var(--bc-outline); }
+  #ladder-build-and-connect .bc-data > div { display: grid; gap: 2px; }
+  #ladder-build-and-connect .bc-data dd { font-weight: 600; }
+  #ladder-build-and-connect .bc-data dd code { font-size: 12px; font-weight: 400; }
+  #ladder-build-and-connect .bc-description textarea { resize: vertical; }
+  #ladder-build-and-connect .bc-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 12px; }
+  #ladder-build-and-connect .bc-fields-wide { grid-column: 1/-1; }
+  #ladder-build-and-connect .bc-program-step { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--bc-outline); }
+  #ladder-build-and-connect .bc-program-step > h3 + .bc-controls { margin-top: 7px; }
+  #ladder-build-and-connect .bc-wifi-check { width: fit-content; min-height: 25px; font-weight: 600; }
+  #ladder-build-and-connect .bc-wifi-check input { width: 15px; height: 15px; margin: 0; accent-color: var(--bc-primary); }
+  #ladder-build-and-connect .bc-wifi-fields { margin-top: 6px; }
+  #ladder-build-and-connect summary { border-radius: 4px; }
+  #ladder-build-and-connect summary:hover { background: var(--bc-hover); }
+  #ladder-build-and-connect details[open] > summary { margin-bottom: 8px; }
+  #ladder-build-and-connect .bc-rows { border: 1px solid var(--bc-outline); border-radius: 4px; overflow: hidden; }
+  #ladder-build-and-connect .bc-row { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1.1fr) minmax(0,.85fr); gap: 6px 12px; align-items: center; width: 100%; min-height: 32px; padding: 5px 8px; background: var(--bc-band); border: 0; text-align: left; overflow-wrap: anywhere; }
+  #ladder-build-and-connect .bc-row + .bc-row { border-top: 1px solid var(--bc-outline); }
+  #ladder-build-and-connect .bc-row-head { font-weight: 600; background: var(--bc-control); }
+  #ladder-build-and-connect button.bc-row:hover { background: var(--bc-hover); }
+  #ladder-build-and-connect button.bc-row[aria-pressed="true"] { color: light-dark(#16283d,#fff); background: var(--bc-selected); }
+  #ladder-build-and-connect .bc-status { min-height: 32px; padding: 7px 11px; color: var(--bc-muted); background: var(--bc-band); border-top: 1px solid var(--bc-outline); }
+  #ladder-build-and-connect .bc-map { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); margin: 6px auto 0; max-width: 490px; font: 11px/1.4 Consolas, monospace; }
+  #ladder-build-and-connect .bc-map-rows { display: grid; grid-template-columns: subgrid; grid-column: 1/-1; }
+  #ladder-build-and-connect .bc-pinrow { display: grid; grid-template-columns: subgrid; grid-column: 1/-1; min-height: 17px; }
+  #ladder-build-and-connect .bc-chiprow { display: grid; grid-template-columns: repeat(2,42px); align-items: center; gap: 7px; padding: 0 3px; background: var(--bc-work); border-inline: 1px solid var(--bc-outline); }
+  #ladder-build-and-connect .bc-pinrow:first-child .bc-chiprow { border-top: 1px solid var(--bc-outline); border-radius: 4px 4px 0 0; }
+  #ladder-build-and-connect .bc-pinrow:last-child .bc-chiprow { border-bottom: 1px solid var(--bc-outline); border-radius: 0 0 4px 4px; }
+  #ladder-build-and-connect .bc-pinrow span { white-space: nowrap; }
+  #ladder-build-and-connect .bc-pinrow .bc-rightpin { text-align: right; }
+  #ladder-build-and-connect .bc-pinrow .bc-wire-left { text-align: right; padding-inline-end: 4px; }
+  #ladder-build-and-connect .bc-pinrow .bc-wire-right { padding-inline-start: 4px; }
+  #ladder-build-and-connect .bc-pinrow :is(.bc-wire-left,.bc-wire-right) { align-self: center; white-space: normal; overflow-wrap: anywhere; }
+  #ladder-build-and-connect .bc-in { color: var(--bc-input); }
+  #ladder-build-and-connect .bc-out { color: var(--bc-output); }
+  #ladder-build-and-connect .bc-usb { display: grid; grid-column: 2; justify-items: center; font-weight: 600; }
+  #ladder-build-and-connect .bc-usb b { display: block; width: 27px; height: 6px; border: 1px solid var(--bc-outline); border-radius: 2px; background: var(--bc-control); }
+  #ladder-build-and-connect .bc-modal { color: inherit; background: var(--bc-work); border: 1px solid var(--bc-outline); border-radius: 6px; padding: 14px; width: min(390px,calc(100% - 24px)); }
+  #ladder-build-and-connect .bc-modal::backdrop { background: light-dark(#26375060,#090d1590); }
+  #ladder-build-and-connect .bc-modal form { display: grid; gap: 9px; }
+  #ladder-build-and-connect .bc-modal .bc-actions { justify-content: flex-end; }
+  @media(max-width:720px) {
+    #ladder-build-and-connect .bc-shell { grid-template-columns: 170px minmax(0,1fr); }
+    #ladder-build-and-connect .bc-controls > .bc-path { flex-basis: 100%; }
+  }
+  @media(max-width:565px) {
+    #ladder-build-and-connect .bc-shell { grid-template-columns: minmax(0,1fr); }
+    #ladder-build-and-connect .bc-sidebar { border-right: 0; border-bottom: 1px solid var(--bc-outline); }
+    #ladder-build-and-connect .bc-tree { display: flex; flex-wrap: wrap; }
+    #ladder-build-and-connect .bc-tree > span { display: none; }
+    #ladder-build-and-connect .bc-tree [data-nav-targets] { display: flex; flex-wrap: wrap; }
+    #ladder-build-and-connect .bc-node { width: auto; min-width: 0; padding-inline: 6px; }
+    #ladder-build-and-connect .bc-page-header { grid-template-columns: 56px minmax(0,1fr) 56px; padding-inline: 7px; }
+    #ladder-build-and-connect .bc-fields { grid-template-columns: minmax(0,1fr); }
+    #ladder-build-and-connect .bc-row { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr) minmax(0,.8fr); gap: 5px; }
+  }
+  @media(pointer:coarse) {
+    #ladder-build-and-connect :is(button,input:not([type="checkbox"]),select,summary,.bc-wifi-check) { min-height: 44px; }
+    #ladder-build-and-connect :is(input,select,textarea) { font-size: 16px; }
+  }
+</style>
+
+<script>
+(() => {
+  const root = document.getElementById("ladder-build-and-connect");
+  const content = root.querySelector("[data-content]");
+  const nav = root.querySelector("[data-nav-targets]");
+  const modal = root.querySelector("[data-modal]");
+  const status = root.querySelector("[data-status]");
+  const title = root.querySelector("[data-title]");
+  const icon = name => `<i data-lucide="${name}" aria-hidden="true"></i>`;
+  const icons = () => globalThis.lucide?.createIcons({ attrs: { width: 15, height: 15 } });
+  const escape = value => String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+  const button = (action, label, { glyph, primary, disabled, hidden } = {}) =>
+    `<button type="button" class="bc-button ${primary ? "bc-primary " : ""}cursor-interaction" data-action="${action}" ${disabled ? "disabled" : ""} ${hidden ? "hidden" : ""}>${glyph ? icon(glyph) : ""}${label}</button>`;
+  const field = (label, markup, extra = "") => `<label class="bc-field ${extra}"><span>${label}</span>${markup}</label>`;
+  const info = (name, value) => `<div><dt>${name}</dt><dd>${value}</dd></div>`;
+  const profiles = {
+    esp: { name: "ESP32-DevKitC-32", short: "ESP32-DevKitC-32", systems: ["VM Limited", "Native Code"], path: "192.168.1.77", chip: "ESP32", glyph: "cpu" },
+    nano: { name: "Arduino Nano (ATmega328P)", short: "Arduino Nano", systems: ["Native Code"], path: "COM7", chip: "ATmega328P", glyph: "cpu" },
+    sim: { name: "Simulator", short: "Simulator", systems: ["VM Advanced"], path: "127.0.0.1", chip: "Local runtime", glyph: "monitor" }
+  };
+  const target = (id, board, name = profiles[board].short, system = profiles[board].systems[0]) =>
+    ({ id, board, name, system, path: profiles[board].path, mode: "Stop", description: "", wifiEnabled: board === "esp" });
+  const targets = [target("esp", "esp"), target("esp-native", "esp", "ESP32 Native", "Native Code"), target("nano", "nano"), target("sim", "sim")];
+  targets[0].description = "Supply fan controller with run feedback and proof alarm.";
+  let online = "esp";
+  let page = "esp";
+  let selected = "esp";
+  let nextId = 0;
+  const current = id => targets.find(item => item.id === id);
+  const notes = value => { status.textContent = value; };
+  const code = value => `<code>${value}</code>`;
+  const pinLayouts = {
+    nano: ["D13 3V3 AREF A0 A1 A2 A3 A4 A5 A6 A7 5V RST GND VIN", "D12 D11 D10 D9 D8 D7 D6 D5 D4 D3 D2 GND RST D0/RX D1/TX"],
+    esp: ["3V3 EN VP VN IO34 IO35 IO32 IO33 IO25 IO26 IO27 IO14 IO12 GND IO13 D2 D3 CMD 5V", "GND IO23 IO22 TX RX IO21 GND IO19 IO18 IO5 IO17 IO16 IO4 IO0 IO2 IO15 D1 D0 CLK"]
+  };
+  const espTags = { VP: "Input.Fan_Proven", IO18: "Output.Fan_Command" };
+  const pinTags = { nano: { D13: "Output.Fan_Command", D3: "Input.Fan_Proven", D2: "Input.Fan_Request" }, esp: espTags, "esp-native": espTags };
+  const reservedPins = {
+    nano: new Set("3V3 AREF A6 A7 5V RST GND VIN D0/RX D1/TX".split(" ")),
+    esp: new Set("3V3 EN GND 5V TX RX IO5 IO17 IO16 IO0 IO2 IO15 D0 D1 D2 D3 CMD CLK".split(" "))
+  };
+
+  function map(item) {
+    if (!pinLayouts[item.board]) return "";
+    const assignments = pinTags[item.id] ?? {};
+    const [left, right] = pinLayouts[item.board].map(column => column.split(" "));
+    const tint = tag => tag?.startsWith("Input.") ? "bc-in" : tag ? "bc-out" : "bc-muted";
+    const mark = (pin, tag) => tag ? "●" : reservedPins[item.board].has(pin) ? "▪" : "◦";
+    const usbTop = item.board === "nano";
+    const usb = `<span class="bc-usb">${usbTop ? "USB<b></b>" : "<b></b>USB"}</span>`;
+    const rows = left.map((name, index) => {
+      const pair = right[index], west = assignments[name], east = assignments[pair];
+      return `<div class="bc-pinrow">
+        <span class="bc-wire-left ${tint(west)}">${west ? `${west} ─` : ""}</span>
+        <span class="bc-chiprow"><span class="${tint(west)}">${mark(name, west)} ${name}</span><span class="bc-rightpin ${tint(east)}">${pair} ${mark(pair, east)}</span></span>
+        <span class="bc-wire-right ${tint(east)}">${east ? `─ ${east}` : ""}</span></div>`;
+    }).join("");
+    return `<section class="bc-panel" aria-label="I/O Mapping">
+      <div class="bc-between"><h3>I/O Mapping</h3><div class="bc-inline"><span class="bc-muted">${Object.keys(assignments).length} assigned</span>${button("mapping","Configure…",{glyph:"settings-2"})}</div></div>
+      <div class="bc-map" aria-label="Read-only ${profiles[item.board].short} pin map, USB at the ${usbTop ? "top" : "bottom"}">
+        ${usbTop ? usb : ""}<div class="bc-map-rows">${rows}</div>${usbTop ? "" : usb}
+      </div><small class="bc-muted">◦ Available &nbsp; ▪ Reserved / system</small></section>`;
+  }
+
+  function deploymentSetup(item) {
+    if (item.board === "sim") return "";
+
+    const nano = item.board === "nano";
+    const optionalWifi = item.system === "Native Code";
+    const wifiEnabled = !optionalWifi || item.wifiEnabled;
+    const serial = field("USB port", `<select data-value="flash-port"><option>COM3</option><option ${nano ? "selected" : ""}>COM7</option></select>`);
+    const boot = nano ? field("Bootloader", '<select><option>Standard</option><option>Old Bootloader</option></select>') : "";
+    const wifi = item.board === "esp" ? `<section class="bc-program-step" aria-label="Wi-Fi setup">
+        ${optionalWifi ? `<label class="bc-inline bc-wifi-check cursor-interaction">
+          <input type="checkbox" data-wifi-toggle aria-controls="bc-wifi-fields" ${item.wifiEnabled ? "checked" : ""}>Enable Wi-Fi
+        </label>` : "<h3>Wi-Fi setup</h3>"}
+        <div id="bc-wifi-fields" class="bc-fields bc-wifi-fields" ${wifiEnabled ? "" : "hidden"}>
+          ${field("Wi-Fi access point",'<input type="text" placeholder="Network name" autocomplete="off">')}
+          ${field("Wi-Fi password",'<input type="password" placeholder="Enter password" autocomplete="new-password">')}
+          ${field("IP assignment",'<select data-value="ip-mode"><option>DHCP (automatic)</option><option>Manual IPv4</option></select>')}
+          ${field("TCP port",'<input type="number" min="1" max="65535" value="47632">')}
+          <div data-manual-ip hidden class="bc-fields bc-fields-wide">
+            ${field("IP address",'<input type="text" placeholder="192.168.1.77">')}
+            ${field("Subnet mask",'<input type="text" placeholder="255.255.255.0">')}
+            ${field("Gateway",'<input type="text" placeholder="192.168.1.1">')}
+          </div>
+          <div class="bc-fields-wide">${button("network","Apply Network Settings")}</div>
+        </div></section>` : "";
+    return `${wifi}<section class="bc-program-step" aria-label="Flash &amp; Set Up">
+      <h3>Flash &amp; Set Up</h3>
+      <div class="bc-controls">${serial}${boot}
+        ${optionalWifi ? button("flash","Flash…",{glyph:"usb"}) : ""}
+        ${!nano ? button("flash-setup","Flash &amp; Set Up…",{glyph:"usb",hidden:!wifiEnabled}) : ""}
+      </div>
+    </section>`;
+  }
+
+  function detail(item) {
+    const isOnline = item.id === online;
+    const simulator = item.board === "sim";
+    const profile = profiles[item.board];
+    const native = item.system === "Native Code";
+    const vm = !native;
+    const details = [
+      info("Mode", isOnline ? `<span class="${item.mode === "Run" ? "bc-live" : "bc-stopped"}">${item.mode}</span>` : "—"),
+      info(native ? "Monitor version" : "Runtime version", isOnline ? code(native ? "1" : "0.9.0") : "—"),
+      vm ? info("Bytecode version", isOnline ? code(item.board === "sim" ? "6" : "3") : "—") : "",
+      info("Diagnostic code", isOnline ? code("0x0000") : "—")
+    ].join("");
+    return `<div class="bc-muted">${escape(profile.chip)} · ${item.system}</div>
+      <section class="bc-panel" aria-label="Connect">
+        <div class="bc-between"><h3>Connect</h3><span class="bc-inline ${isOnline ? "bc-live" : "bc-muted"}"><span class="bc-status-dot"></span>${isOnline ? "Connected" : "Disconnected"}</span></div>
+        <div class="bc-controls">
+          ${field("Path", `<input type="text" data-value="path" value="${escape(item.path)}" spellcheck="false" autocomplete="off" ${isOnline ? "readonly" : ""}>`, "bc-path")}
+          <div class="bc-actions">
+            ${button("connect",isOnline ? "Disconnect" : "Connect",{glyph:isOnline ? "unlink" : "link"})}
+            ${button("mode",isOnline && item.mode === "Run" ? "Stop" : "Run",{glyph:isOnline && item.mode === "Run" ? "square" : "play",disabled:!isOnline})}
+          </div>
+          ${vm && !simulator ? `<div class="bc-actions">
+            ${button("download","Download",{glyph:"download",disabled:!isOnline || item.mode === "Run"})}
+            ${button("upload","Upload",{glyph:"upload",disabled:!isOnline})}
+          </div>` : ""}
+        </div>
+        <dl class="bc-data">${details}</dl>
+      </section>
+      <section class="bc-panel" aria-label="Description">
+        <h3>Description</h3>
+        <div class="bc-description"><textarea data-value="description" aria-label="Description" rows="2" placeholder="Add a target description">${escape(item.description)}</textarea></div>
+      </section>
+      <section class="bc-panel" aria-label="Program &amp; Deploy">
+        ${simulator ? `<h3>Program &amp; Deploy</h3><div class="bc-actions">
+          ${button("upload","Upload",{glyph:"upload",disabled:!isOnline})}
+          ${button("download","Build & Download",{glyph:"download",primary:true,disabled:!item.path.trim() || (online && !isOnline) || item.mode === "Run"})}
+        </div>` : `<div class="bc-between"><h3>Program &amp; Deploy</h3>${button("build","Build",{glyph:"hammer",primary:true})}</div>
+        <dl class="bc-data">${info("Artifact",vm ? "ESP32 program package" : "Arduino firmware")}${info("Last built","—")}</dl>`}
+        ${deploymentSetup(item)}
+      </section>
+      ${map(item)}
+      <section class="bc-panel"><details><summary class="cursor-interaction"><strong>Platform details</strong></summary>
+        <dl class="bc-data">${info("Platform",escape(profile.name))}${info("Build system",item.system)}</dl>
+        <div class="bc-description">${field("Instructions", '<textarea readonly rows="2">XIC XIO OTE OTL OTU ONS TOG BTN MOV EQU NEQ GRT LES GEQ LEQ ADD SUB MUL DIV TON TOFF SRO</textarea>')}</div>
+      </details></section>`;
+  }
+
+  function landing() {
+    return `<div class="bc-rows" role="group" aria-label="Targets">
+      <div class="bc-row bc-row-head"><span>Target</span><span>Platform</span><span>Build system</span></div>
+      ${targets.map(item => `<button type="button" class="bc-row cursor-interaction" data-target-row="${item.id}" aria-pressed="${item.id === selected}">
+        <span class="bc-inline">${icon(profiles[item.board].glyph)}${escape(item.name)}</span>
+        <span>${escape(profiles[item.board].name)}</span><span>${item.system}</span></button>`).join("")}
+      ${targets.length ? "" : '<div class="bc-row"><span>No targets configured</span></div>'}</div>
+      <div class="bc-actions" aria-label="Selected target actions">
+        ${button("open","Open Target",{disabled:!current(selected)})}
+        ${button("remove","Remove Target…",{disabled:!current(selected) || selected === online})}
+      </div>`;
+  }
+
+  function render() {
+    const item = current(page);
+    const connected = current(online);
+    const header = root.querySelector("[data-action=controller]");
+    header.dataset.mode = connected?.mode ?? "";
+    header.innerHTML = `${icon("circuit-board")}<span class="bc-name">${connected ? escape(connected.name) : "Offline"}</span>${connected ? `<span class="bc-mode">${connected.mode}</span>` : ""}`;
+    header.setAttribute("aria-label", connected ? `Open ${connected.name}, ${connected.mode}` : "Open Build and Connect");
+    root.querySelector("[data-page=targets]").setAttribute("aria-current", item ? "false" : "page");
+    nav.innerHTML = targets.map(entry => `<button type="button" class="bc-node bc-child cursor-interaction" data-page="${entry.id}" aria-current="${entry.id === page ? "page" : "false"}">${icon(profiles[entry.board].glyph)}<span>${escape(entry.name)}</span></button>`).join("");
+    title.textContent = item?.name ?? "Build and Connect";
+    root.querySelector("[data-action=new]").hidden = !!item;
+    content.innerHTML = item ? detail(item) : landing();
+    icons();
+  }
+
+  function open(id, remember = true) {
+    page = current(id) ? id : "targets";
+    if (page !== "targets") selected = page;
+    render();
+    if (remember) window.openai?.setWidgetState?.({ modelContent: { page: current(page)?.name ?? "Build and Connect" }, privateContent: { page } })?.catch(() => {});
+  }
+
+  function showDialog(remove) {
+    const item = current(selected);
+    modal.innerHTML = remove
+      ? `<form method="dialog"><h2 id="bc-dialog-title">Remove Target</h2><p>Remove ${escape(item.name)} from Supply Fan?</p>
+        <div class="bc-actions">${button("cancel","Cancel")}${button("confirm-remove","Remove",{primary:true})}</div></form>`
+      : `<form method="dialog"><h2 id="bc-dialog-title">Add Target</h2>
+        ${field("Name",'<input data-new-name required maxlength="40">')}
+        ${field("Platform",`<select data-new-board>${Object.entries(profiles).map(([key, profile]) => `<option value="${key}">${profile.name}</option>`).join("")}</select>`)}
+        ${field("Build system",'<select data-new-system></select>')}
+        <div class="bc-actions">${button("cancel","Cancel")}<button type="submit" class="bc-button bc-primary cursor-interaction">Add Target</button></div></form>`;
+    if (!remove) populateBuildSystems();
+    modal.showModal();
+    icons();
+  }
+
+  function populateBuildSystems() {
+    const board = modal.querySelector("[data-new-board]").value;
+    const base = profiles[board].short;
+    let candidate = base, suffix = 2;
+    while (targets.some(entry => entry.name === candidate)) candidate = `${base} ${suffix++}`;
+    const name = modal.querySelector("[data-new-name]");
+    name.value = candidate;
+    name.setCustomValidity("");
+    modal.querySelector("[data-new-system]").innerHTML = profiles[board].systems.map(system => `<option>${system}</option>`).join("");
+  }
+
+  root.addEventListener("input", event => {
+    const item = current(page);
+    const fieldName = event.target.dataset.value;
+    if (item && (fieldName === "path" || fieldName === "description")) item[fieldName] = event.target.value;
+    if (event.target.matches("[data-new-name]")) event.target.setCustomValidity("");
+  });
+  root.addEventListener("change", event => {
+    if (event.target.matches("[data-new-board]")) populateBuildSystems();
+    if (event.target.matches("[data-wifi-toggle]")) {
+      const enabled = event.target.checked;
+      current(page).wifiEnabled = enabled;
+      content.querySelector("#bc-wifi-fields").hidden = !enabled;
+      content.querySelector("[data-action=flash-setup]").hidden = !enabled;
+    }
+    if (event.target.matches('[data-value="ip-mode"]'))
+      content.querySelector("[data-manual-ip]").hidden = event.target.value !== "Manual IPv4";
+  });
+  root.addEventListener("submit", event => {
+    if (!modal.contains(event.target) || !modal.querySelector("[data-new-name]")) return;
+    event.preventDefault();
+    const nameField = modal.querySelector("[data-new-name]");
+    const name = nameField.value.trim();
+    if (!name || targets.some(entry => entry.name.toLowerCase() === name.toLowerCase())) {
+      nameField.setCustomValidity(name ? "A target with that name already exists." : "Enter a target name.");
+      nameField.reportValidity();
+      return;
+    }
+    const board = modal.querySelector("[data-new-board]").value;
+    const system = modal.querySelector("[data-new-system]").value;
+    const id = `target-${++nextId}`;
+    targets.push(target(id, board, name, system));
+    modal.close();
+    selected = id;
+    open("targets");
+    notes(`${name} added in preview.`);
+  });
+  root.addEventListener("dblclick", event => {
+    const row = event.target.closest("[data-target-row]");
+    if (row) open(row.dataset.targetRow);
+  });
+  root.addEventListener("click", event => {
+    const control = event.target.closest("button");
+    if (!control || control.disabled) return;
+    if (control.dataset.page) {
+      const id = control.dataset.page;
+      open(id);
+      root.querySelector(`[data-page="${id}"]`)?.focus();
+      return;
+    }
+    if (control.dataset.targetRow) {
+      selected = control.dataset.targetRow;
+      content.querySelectorAll("[data-target-row]").forEach(row => row.setAttribute("aria-pressed", String(row === control)));
+      content.querySelector("[data-action=remove]").disabled = selected === online;
+      return;
+    }
+    const item = current(page);
+    const action = control.dataset.action;
+    switch (action) {
+      case "controller": open(online ?? "targets"); break;
+      case "new": showDialog(false); break;
+      case "remove": showDialog(true); break;
+      case "open": open(selected); break;
+      case "cancel": modal.close(); break;
+      case "confirm-remove": {
+        if (selected === online) return;
+        const removed = targets.findIndex(entry => entry.id === selected);
+        const [entry] = targets.splice(removed, 1);
+        selected = targets[Math.max(0, removed - 1)]?.id ?? "";
+        modal.close();
+        render();
+        notes(`${entry.name} removed in preview.`);
+        break;
+      }
+      case "connect":
+        if (online === item.id) {
+          online = null;
+          if (item.board === "sim") item.mode = "Stop";
+          notes(`Disconnected from ${item.name}.`);
+        } else if (online) {
+          notes(`Disconnect from ${current(online).name} before connecting to ${item.name}.`);
+        } else if (!item.path.trim()) {
+          notes("Enter a path to connect.");
+        } else {
+          online = item.id;
+          notes(`Connected to ${item.name} in preview.`);
+        }
+        render();
+        content.querySelector("[data-action=connect]")?.focus();
+        break;
+      case "mode":
+        item.mode = item.mode === "Run" ? "Stop" : "Run";
+        notes(`${item.name} is in ${item.mode} in preview.`);
+        render();
+        content.querySelector("[data-action=mode]")?.focus();
+        break;
+      case "build": notes("Build selected. Measurements appear after an actual build."); break;
+      case "upload": notes("Upload selected for preview."); break;
+      case "download":
+        if (item.board === "sim") {
+          online = item.id;
+          render();
+        }
+        notes("Download selected for preview.");
+        break;
+      case "network": notes("Network setup action selected for preview."); break;
+      case "flash": notes("USB flash action selected for preview."); break;
+      case "flash-setup": notes("USB flash and setup selected for preview."); break;
+      case "mapping": notes("Configure opens the existing I/O Mapping dialog."); break;
+    }
+  });
+
+  const restore = state => {
+    const saved = state?.privateContent?.page;
+    if (saved === "targets" || current(saved)) open(saved, false);
+  };
+  render();
+  restore(window.openai?.widgetState);
+  window.addEventListener("openai:set_globals", event => restore(event.detail?.globals?.widgetState));
+})();
+</script>

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quick Start</title>
+  <style>
+    #quick-start {
+      color-scheme: light dark;
+      --workspace: light-dark(#fafbfd, #23262b);
+      --band: light-dark(#f1f2f5, #1b1d22);
+      --section: light-dark(#eceef2, #25272b);
+      --outline: light-dark(#cbd0d8, #3a3e47);
+      --button: light-dark(#fff, #2c3037);
+      --hover: light-dark(#e5e8ee, #333740);
+      --pressed: light-dark(#d7dce5, #40454f);
+      --muted: light-dark(#536275, #a1abba);
+      --link: light-dark(#2370a2, #84c9fa);
+      --ink: light-dark(#17191d, #fff);
+      color: var(--ink);
+      background: var(--workspace);
+      font: 14px/19px "Segoe UI", system-ui, sans-serif;
+      max-width: 550px;
+      height: min(100dvh, 700px);
+      margin: 0 auto;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+    #quick-start * { box-sizing: border-box; }
+    #quick-start :is(h2, p, ul) { margin: 0; }
+    #quick-start button {
+      background: var(--button);
+      color: var(--ink);
+      font: inherit;
+      padding: 4px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--outline);
+    }
+    #quick-start [role="tablist"] { display: flex; }
+    #quick-start [role="tab"] {
+      background: transparent;
+      border: none;
+      padding: 7px 11px;
+      min-height: 35px;
+      position: relative;
+      color: var(--muted);
+    }
+    #quick-start [role="tab"][aria-selected="true"] { color: inherit; }
+    #quick-start [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 11px 11px;
+      height: 2px;
+      background: #0078d4;
+      border-radius: 2px;
+    }
+    #quick-start button:hover { background: var(--hover); }
+    #quick-start button:active { background: var(--pressed); }
+    #quick-start :focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+    #quick-start [role="tabpanel"] { overflow: auto; margin-inline: 12px; padding: 10px; }
+    #quick-start [role="tabpanel"]::-webkit-scrollbar { width: 2px; }
+    #quick-start [role="tabpanel"]::-webkit-scrollbar-thumb { background: #808080; }
+    @supports not selector(::-webkit-scrollbar) {
+      #quick-start [role="tabpanel"] { scrollbar-width: thin; padding-right: 4px; }
+    }
+    #quick-start [role="tabpanel"] > * + * { margin-top: 10px; }
+    #quick-start section {
+      background: var(--band);
+      border: 1px solid var(--outline);
+      border-radius: 4px;
+      padding: 0 10px 10px;
+    }
+    #quick-start h2 {
+      font-size: inherit;
+      text-align: center;
+      padding: 6px 0;
+      line-height: 28px;
+      border-bottom: 1px solid var(--outline);
+      margin-bottom: 7px;
+    }
+    #quick-start ul { list-style: none; background: var(--section); padding: 0 10px; border-radius: 4px; }
+    #quick-start li { display: flex; align-items: center; gap: 8px; padding: 6px 0; color: var(--muted); }
+    #quick-start li + li { border-top: 1px solid var(--outline); }
+    #quick-start li div { flex: 1; }
+    #quick-start strong { display: block; font-weight: 600; margin-bottom: 2px; color: var(--ink); }
+    #quick-start nav { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; padding: 1px; }
+    #quick-start a { color: var(--link); }
+    #quick-start footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-top: 1px solid var(--outline);
+      background: var(--section);
+    }
+  </style>
+</head>
+<body id="quick-start">
+  <div role="tablist" aria-label="Quick Start">
+    <button role="tab" id="sim-tab" aria-controls="sim" aria-selected="true">Simulator</button>
+    <button role="tab" id="rung-tab" aria-controls="rung" aria-selected="false" tabindex="-1">First rung</button>
+    <button role="tab" id="hardware-tab" aria-controls="hardware" aria-selected="false" tabindex="-1">Hardware</button>
+  </div>
+  <div role="tabpanel" id="sim" aria-labelledby="sim-tab" tabindex="0">
+    <p>Run a project locally without a board or Arduino tools.</p>
+    <section>
+      <h2>Help → Examples</h2>
+      <ul>
+        <li>
+          <div><strong>Traffic Light Sequencer</strong>Watch the lights cycle through green for 4 seconds, amber for 2 and red for 4.</div>
+          <button aria-label="Open Traffic Light Sequencer">Open</button>
+        </li>
+        <li>
+          <div><strong>Car Wash Sequencer</strong>Press Next or Back to move through six wash stages. Watch the green dot on SEQ. Press Reset to return to Ready.</div>
+          <button aria-label="Open Car Wash Sequencer">Open</button>
+        </li>
+        <li>
+          <div><strong>Batch Counter</strong>Switch Part_Sensor on and off three times. When Batch_Complete lights up, press Reset_Batch.</div>
+          <button aria-label="Open Batch Counter">Open</button>
+        </li>
+        <li>
+          <div><strong>Supply Fan</strong>Right-click Fan_Request and choose Toggle. Wait five seconds for the alarm, then toggle Input.Fan_Proven to clear it.</div>
+          <button aria-label="Open Supply Fan">Open</button>
+        </li>
+      </ul>
+    </section>
+    <section class="run-steps">
+      <h2>Run in the simulator</h2>
+      <ul>
+        <li><div><strong>1. Select Simulator</strong>Open Build and Connect → Simulator. Keep the localhost address.</div></li>
+        <li><div><strong>2. Load the project</strong>Choose Build &amp; Download, then Download. Confirm to replace the simulator’s program and tag values.</div></li>
+        <li><div><strong>3. Watch the ladder</strong>After a successful download, choose OK to run the project. Open Main under Routines to watch live values. Choose Stop to pause.</div></li>
+      </ul>
+    </section>
+  </div>
+  <div role="tabpanel" id="rung" aria-labelledby="rung-tab" tabindex="0" hidden>
+    <p>Make a switch control a lamp. Both use Boolean tags that hold an on or off value.</p>
+    <section>
+      <h2>Build the rung offline</h2>
+      <ul>
+        <li><div><strong>Start in Main</strong>Choose File → New Project for a blank ladder. Click the wire on the empty rung.</div></li>
+        <li><div><strong>Add a switch</strong>Choose Logic → SW. Double-click Select operand, type Enable and choose Create Global.</div></li>
+        <li><div><strong>Add a coil</strong>Click the wire to the right of SW and choose Logic → OTE. Create a global tag named Lamp the same way.</div></li>
+        <li><div><strong>Save your work</strong>Under Project, give the project a name and choose Apply. Press Ctrl+S to save it.</div></li>
+      </ul>
+    </section>
+    <p>Click the Enable switch in Main. The Lamp coil should turn on and off with it. Disconnect before editing the rung.</p>
+  </div>
+  <div role="tabpanel" id="hardware" aria-labelledby="hardware-tab" tabindex="0" hidden>
+    <p>Hardware is optional. You can test the ladder in the simulator first.</p>
+    <section>
+      <h2>Set up Arduino</h2>
+      <p>Install Arduino IDE 2 or the standalone Arduino CLI. In the IDE’s Boards Manager, install Arduino AVR Boards for the classic Nano or esp32 by Espressif Systems for ESP32-DevKitC-32.</p>
+      <nav aria-label="Installation guides">
+        <a href="https://www.arduino.cc/en/software/">Arduino IDE 2</a>
+        <a href="https://docs.arduino.cc/arduino-cli/installation/">Arduino CLI</a>
+        <a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html">ESP32 setup</a>
+      </nav>
+    </section>
+    <section>
+      <h2>Build for a board</h2>
+      <ul>
+        <li><div><strong>Arduino Setup</strong>Rungbrandt detects Arduino IDE 2 and installed platforms at startup. After installing a platform, choose Edit → Arduino Setup → Recheck or build directly.</div></li>
+        <li><div><strong>Add a target</strong>While offline, open Build and Connect → + Target. Search for your board, choose Add and open the new target. The build environment is selected automatically.</div></li>
+        <li><div><strong>Check the mapping</strong>In I/O Mapping, choose Configure to assign the project's Input and Output tags to compatible pins.</div></li>
+        <li><div><strong>Build</strong>Choose Build to compile without a USB connection. Build &amp; Download also transfers firmware to the selected board on Windows.</div></li>
+      </ul>
+    </section>
+  </div>
+  <footer>Press F1 in the editor to reopen this guide.<button>Close</button></footer>
+  <script>
+    const guide = document.getElementById('quick-start');
+    guide.querySelector('#rung section').after(guide.querySelector('.run-steps').cloneNode(true));
+    const tabs = [...guide.querySelectorAll('[role="tab"]')];
+    function showTab(selected) {
+      for (const tab of tabs) {
+        tab.setAttribute('aria-selected', tab === selected);
+        tab.tabIndex = tab === selected ? 0 : -1;
+        document.getElementById(tab.getAttribute('aria-controls')).hidden = tab !== selected;
+      }
+      selected.focus();
+    }
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => showTab(tab));
+      tab.addEventListener('keydown', event => {
+        const next = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: tabs.length - 1 }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        showTab(tabs[(next + tabs.length) % tabs.length]);
+      });
+    });
+  </script>
+</body>
+</html>

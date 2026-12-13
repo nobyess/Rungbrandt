@@ -1,0 +1,3888 @@
+{
+  "formatVersion": 2,
+  "id": "f30b4190-585a-4bd9-8e1b-2d5bea924e79",
+  "revision": "8962b04a-bad2-4394-a09e-dca05aac6c6e",
+  "name": "ESP32 Capacity Bench",
+  "customTypes": [],
+  "globalTags": [
+    {
+      "id": "d7c57f2a-1ad8-43ec-9c20-25c3faa27a67",
+      "name": "Permit_01",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "a3e989c3-da42-4715-bd40-22dbc6b1e226",
+      "name": "Permit_02",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "bf1ac6d3-c9e2-45af-8ee4-f9a144d178bb",
+      "name": "Permit_03",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "2e0aa685-9325-49c4-9876-de7e039b221e",
+      "name": "Permit_04",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "cca182f1-c2c3-4117-83da-01f648eb2f5b",
+      "name": "Permit_05",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "ec4c1c9b-5f3b-4d63-93c0-d994a4622d2c",
+      "name": "Permit_06",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "f2bce1e5-c571-4fe5-b30c-3561400fe42c",
+      "name": "Permit_07",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "e6f116b7-2e1e-46d2-8b68-e82e5b0dc8a1",
+      "name": "Permit_08",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "473a240b-cd9c-41f6-8eab-75529c43055d",
+      "name": "Permit_09",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "c3f8d0ce-02d8-4d83-aaff-32b5f46f2bba",
+      "name": "Permit_10",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "7b343647-2682-4d15-b79f-c5c33d6302cf",
+      "name": "Permit_11",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "456c7d60-f642-4f20-a2e8-44837c882008",
+      "name": "Permit_12",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "8aada18c-f4eb-4352-b0db-eda3e7f81bd6",
+      "name": "Permit_13",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "63049857-18aa-4665-818b-9a33067ff503",
+      "name": "Permit_14",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "1c701db3-32a3-40ea-a01c-282b5a49e4eb",
+      "name": "Permit_15",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "aed03f35-b936-4ca7-b701-e10fc489b858",
+      "name": "Permit_16",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "4cdfd4c2-e17a-4e53-ba8d-9c19f8d8ddd7",
+      "name": "Permit_17",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "c9d857e8-177e-441c-b1ce-8026082c88cb",
+      "name": "Permit_18",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "22aaa7ad-1b24-424e-9968-cb9377c302a0",
+      "name": "Permit_19",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "a4d68dfa-fc6e-4a2b-b332-414ff350b97b",
+      "name": "Permit_20",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "c9d90ca4-4056-45a7-9dd9-949688244f5a",
+      "name": "Permit_21",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "296ae971-eda1-4a4f-b1f2-3caf029b52a7",
+      "name": "Permit_22",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "369cc4ce-bbd4-4b1d-a1b3-a416a1fecd80",
+      "name": "Permit_23",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "9d1b42c1-6b00-479d-898a-9c22fe7932e8",
+      "name": "Permit_24",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "1792c0ff-6568-41a3-96b3-890b70a8a712",
+      "name": "Permit_25",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "127b4a44-2d30-4f8c-9cb9-509a475abfdf",
+      "name": "Permit_26",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "f7d5f9b0-1801-4add-8e76-6b449c5f7b10",
+      "name": "Permit_27",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "8a6f5fcd-928e-43e0-ba4f-f8299c524d74",
+      "name": "Permit_28",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "9badc748-2aa5-423d-8304-f5db01a246e2",
+      "name": "Permit_29",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "63ce6f53-3791-43ab-bd6d-d678da89f78a",
+      "name": "Permit_30",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "60cd7a00-4bbd-4da1-a063-9dab2ff6d3f9",
+      "name": "Permit_31",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "bb11fafd-2798-4b45-b583-e34bb9c47979",
+      "name": "Permit_32",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "a2455a19-4bfc-484d-99e9-cccd86d85fb3",
+      "name": "Command_01",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "b4fb25c1-23b6-4a3f-817f-f42e625bf237",
+      "name": "Command_02",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "dad05ed6-bf36-4290-b7bd-fd3f990c7a66",
+      "name": "Command_03",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "8dc9724f-8c91-4dea-bdd1-32b725d47a98",
+      "name": "Command_04",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "f2a4814e-c676-4b8d-b3f3-d6adc498fdab",
+      "name": "Command_05",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "02d77a75-601d-4175-8f6a-62f14d98ad4f",
+      "name": "Command_06",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "7db1669e-d6e7-485f-8f4e-d36ba7c2d80e",
+      "name": "Command_07",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "ad165e20-c43e-43a7-b434-c0e8f747836f",
+      "name": "Command_08",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "cfce89f3-3819-450d-81e1-6394135b1c50",
+      "name": "Command_09",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "def23df2-578b-4bcd-a3c1-95f69c588a66",
+      "name": "Command_10",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "1a2fb3a5-71eb-4a66-803e-59050daf4c01",
+      "name": "Command_11",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "7d1b307d-1b81-4a9a-abda-1bee0cb4dd43",
+      "name": "Command_12",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "10319c50-343b-4b04-84c8-1c0fd49010a6",
+      "name": "Command_13",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "b8311249-17e5-4083-b4a9-bbea25210b7e",
+      "name": "Command_14",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "9b8c581e-2d5f-451f-b025-55f8c656b821",
+      "name": "Command_15",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "12e6e003-3d70-4ed0-8820-4c0e6ea5ed3a",
+      "name": "Command_16",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "eaf1c424-ebea-4b9c-97d7-e350854c4dac",
+      "name": "Command_17",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "aca98623-dfb8-4329-80e4-80ca9335afad",
+      "name": "Command_18",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "9d6511be-25be-48e7-b9a0-3a64d883762d",
+      "name": "Command_19",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "73d5ee3b-5d30-4fc8-a7b8-6d0d33f1d513",
+      "name": "Command_20",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "bcb09a7b-2853-475d-8e2a-7284dd6081fe",
+      "name": "Command_21",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "4135edcd-41da-48c9-a651-481e1b0d6b33",
+      "name": "Command_22",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "426b7c38-a1a9-429a-bb1d-a4eac77098c5",
+      "name": "Command_23",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "ba78d021-d872-4e01-b703-af5d1b1d36b5",
+      "name": "Command_24",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "f1352f03-e82e-4d34-84a7-a44c067ac41a",
+      "name": "ProofAlarm_01",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "58579a4f-0144-4faf-860b-ac3804b6e7a8",
+      "name": "ProofAlarm_02",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "73074342-00bd-42a6-813d-5008bb12fcfd",
+      "name": "ProofAlarm_03",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "ac2d81fb-c545-4a27-9fe8-5c04a912412a",
+      "name": "ProofAlarm_04",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "958028b7-a882-49e4-a225-01f3c9e8618f",
+      "name": "ProofAlarm_05",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "63776dbb-9e27-4408-969a-8614edad97c4",
+      "name": "ProofAlarm_06",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "4b1f4507-f9c5-4f50-84c3-f6a294234b91",
+      "name": "ProofAlarm_07",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "6fca9889-e6b2-4a60-be6a-0e4d26bbd52c",
+      "name": "ProofAlarm_08",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "2ba4d7a9-1773-46e7-8f63-7d9823689e2e",
+      "name": "Reading_01",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "10"
+      }
+    },
+    {
+      "id": "3d11a9a3-2a4a-4e99-9760-b0dd395fe9b7",
+      "name": "Reading_02",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "20"
+      }
+    },
+    {
+      "id": "16808167-3e58-4d8c-a6dd-e82bd0e36e3d",
+      "name": "Reading_03",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "30"
+      }
+    },
+    {
+      "id": "9657dbcc-d101-4d27-9a30-c2104ac68ef6",
+      "name": "Reading_04",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "40"
+      }
+    },
+    {
+      "id": "ca5a60ec-4559-49e6-b7d3-30445af65a9c",
+      "name": "Reading_05",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "50"
+      }
+    },
+    {
+      "id": "b8e983de-a022-4266-b57c-a619c184b0ca",
+      "name": "Reading_06",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "60"
+      }
+    },
+    {
+      "id": "79691811-9061-46a9-92b5-5c763f6a4cbe",
+      "name": "Reading_07",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "70"
+      }
+    },
+    {
+      "id": "b043a8e0-c1b1-4b46-8d16-d94be5a646e2",
+      "name": "Reading_08",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "80"
+      }
+    },
+    {
+      "id": "d9193bbb-ef38-48a8-9d16-713a5d14b593",
+      "name": "Reading_09",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "90"
+      }
+    },
+    {
+      "id": "19999a87-1572-442f-9123-c3e267301e6b",
+      "name": "Reading_10",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "100"
+      }
+    },
+    {
+      "id": "dec02dd8-d53b-4dc4-8613-f61d6feb8423",
+      "name": "Reading_11",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "110"
+      }
+    },
+    {
+      "id": "3b4955e3-2a7b-46ac-a4db-08932792166a",
+      "name": "Reading_12",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "120"
+      }
+    },
+    {
+      "id": "55685e83-157f-432c-8fca-c580047e48c6",
+      "name": "Reading_13",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "130"
+      }
+    },
+    {
+      "id": "4d2b363a-e61d-4da1-8268-0aaadb4a3331",
+      "name": "Reading_14",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "140"
+      }
+    },
+    {
+      "id": "0ea7f99a-bf12-4ae9-9baa-92111b4a6362",
+      "name": "Reading_15",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "150"
+      }
+    },
+    {
+      "id": "6a15f3f6-f10d-408e-bbc7-45e685088de4",
+      "name": "Reading_16",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "160"
+      }
+    },
+    {
+      "id": "ae291415-b268-4ddb-8234-3107117d649c",
+      "name": "Total_01",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "e09005dd-8c72-4bbe-bbdb-98a2ba937b29",
+      "name": "Total_02",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "402986ea-b2c5-4e83-9192-ce7a74d4cde7",
+      "name": "Total_03",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "d60effe5-dbcc-41ce-bc47-9c3d7cba55ff",
+      "name": "Total_04",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "924009c9-d126-497c-8989-495720eec901",
+      "name": "Total_05",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "ab44f633-a162-4e47-bac0-a50b27103b40",
+      "name": "Total_06",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "f068156f-ce1f-4882-bc1b-56ebfe62ddc5",
+      "name": "Total_07",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "0c196364-0455-496b-ac92-3d098c22a543",
+      "name": "Total_08",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "f9a431fe-d608-4010-9fed-2ceb49238151",
+      "name": "ProofTimer_01",
+      "type": {
+        "typeId": "00000014-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "members": {
+          "0000001e-0000-0000-0000-000000000000": {
+            "scalar": "100"
+          }
+        }
+      }
+    },
+    {
+      "id": "835bedca-b1f2-4b35-833a-dae2f6bde030",
+      "name": "ProofTimer_02",
+      "type": {
+        "typeId": "00000014-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "members": {
+          "0000001e-0000-0000-0000-000000000000": {
+            "scalar": "200"
+          }
+        }
+      }
+    },
+    {
+      "id": "b002f427-4ca7-4001-884e-c8c57d202918",
+      "name": "ProofTimer_03",
+      "type": {
+        "typeId": "00000014-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "members": {
+          "0000001e-0000-0000-0000-000000000000": {
+            "scalar": "300"
+          }
+        }
+      }
+    },
+    {
+      "id": "ea13c505-6e09-46f8-8e79-bad88c4edbc2",
+      "name": "ProofTimer_04",
+      "type": {
+        "typeId": "00000014-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "members": {
+          "0000001e-0000-0000-0000-000000000000": {
+            "scalar": "400"
+          }
+        }
+      }
+    },
+    {
+      "id": "b85ede00-2d53-4ed6-b5bb-34898045752a",
+      "name": "ProofTimer_05",
+      "type": {
+        "typeId": "00000014-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "members": {
+          "0000001e-0000-0000-0000-000000000000": {
+            "scalar": "500"
+          }
+        }
+      }
+    },
+    {
+      "id": "344008e3-b51d-4adf-850a-e004cf9e66a1",
+      "name": "ProofTimer_06",
+      "type": {
+        "typeId": "00000014-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "members": {
+          "0000001e-0000-0000-0000-000000000000": {
+            "scalar": "600"
+          }
+        }
+      }
+    },
+    {
+      "id": "3304051e-d16f-4611-9db2-3a27fef7f9d7",
+      "name": "ProofTimer_07",
+      "type": {
+        "typeId": "00000014-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "members": {
+          "0000001e-0000-0000-0000-000000000000": {
+            "scalar": "700"
+          }
+        }
+      }
+    },
+    {
+      "id": "c47c42bb-ef0e-4eba-a6fb-e2e4d7b847ad",
+      "name": "ProofTimer_08",
+      "type": {
+        "typeId": "00000014-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "members": {
+          "0000001e-0000-0000-0000-000000000000": {
+            "scalar": "800"
+          }
+        }
+      }
+    }
+  ],
+  "routines": [
+    {
+      "id": "76ab9c0a-0a69-4c54-885d-9161e9bce51c",
+      "name": "Commands",
+      "privateTags": [],
+      "rungs": [
+        {
+          "id": "e34f5436-8999-4c54-bc33-97064fdab480",
+          "comment": "Check the permissives for Command_01.",
+          "body": {
+            "id": "11c2b45b-aad9-476f-a1d4-02b75db36108",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "d7c57f2a-1ad8-43ec-9c20-25c3faa27a67",
+                    "steps": []
+                  }
+                },
+                "id": "3ca66210-5abf-48ad-96eb-5e0fdb78cf4f"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "a3e989c3-da42-4715-bd40-22dbc6b1e226",
+                    "steps": []
+                  }
+                },
+                "id": "edd3bcce-b126-4798-826b-3aaf3329d63f"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "cca182f1-c2c3-4117-83da-01f648eb2f5b",
+                    "steps": []
+                  }
+                },
+                "id": "c67d78a8-2826-4b1b-802e-c64aba97c8f0"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "473a240b-cd9c-41f6-8eab-75529c43055d",
+                    "steps": []
+                  }
+                },
+                "id": "de610927-9c87-435e-b1c0-0de92cd7b855"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "e6f116b7-2e1e-46d2-8b68-e82e5b0dc8a1",
+                    "steps": []
+                  }
+                },
+                "id": "3ddad97c-8bee-40be-a4e7-0752bfe5199b"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "a2455a19-4bfc-484d-99e9-cccd86d85fb3",
+                    "steps": []
+                  }
+                },
+                "id": "fb3053ad-9e14-4854-8e31-31baa98f2e63"
+              }
+            ]
+          }
+        },
+        {
+          "id": "c0c9898d-eb8d-493c-a6ca-eae295febb6c",
+          "comment": "Check the permissives for Command_02.",
+          "body": {
+            "id": "3a91baea-226f-4c51-89dd-66da7f09ebad",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "a3e989c3-da42-4715-bd40-22dbc6b1e226",
+                    "steps": []
+                  }
+                },
+                "id": "1cc56480-ab11-4c81-9e7c-6e6c1eaae419"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "bf1ac6d3-c9e2-45af-8ee4-f9a144d178bb",
+                    "steps": []
+                  }
+                },
+                "id": "89e9d8c3-7f77-4342-864a-3c845c04a535"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "ec4c1c9b-5f3b-4d63-93c0-d994a4622d2c",
+                    "steps": []
+                  }
+                },
+                "id": "f4e224d9-c08a-4a7f-83bd-a7c9f265a539"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c3f8d0ce-02d8-4d83-aaff-32b5f46f2bba",
+                    "steps": []
+                  }
+                },
+                "id": "a747614b-47e8-4ae9-8cba-c97d01de6ddf"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "473a240b-cd9c-41f6-8eab-75529c43055d",
+                    "steps": []
+                  }
+                },
+                "id": "c658c8d4-e11a-4ad9-b74f-2129d088e8fd"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "b4fb25c1-23b6-4a3f-817f-f42e625bf237",
+                    "steps": []
+                  }
+                },
+                "id": "e2361caa-3385-4bd0-ac52-78df777a6e48"
+              }
+            ]
+          }
+        },
+        {
+          "id": "277e97ea-be59-4afa-a316-466c208f7fec",
+          "comment": "Check the permissives for Command_03.",
+          "body": {
+            "id": "cbdb766f-1962-4d9f-80a5-08094d7ced73",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "bf1ac6d3-c9e2-45af-8ee4-f9a144d178bb",
+                    "steps": []
+                  }
+                },
+                "id": "b5adb26c-d23e-4c50-af25-116aa3ea5153"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "2e0aa685-9325-49c4-9876-de7e039b221e",
+                    "steps": []
+                  }
+                },
+                "id": "1bd3d54c-af25-4821-8bbf-34013a50004f"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "f2bce1e5-c571-4fe5-b30c-3561400fe42c",
+                    "steps": []
+                  }
+                },
+                "id": "b867c500-3d66-47e5-82da-6a3e965b2906"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "7b343647-2682-4d15-b79f-c5c33d6302cf",
+                    "steps": []
+                  }
+                },
+                "id": "23427a4a-a0b0-4272-860e-850e264b0fa6"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c3f8d0ce-02d8-4d83-aaff-32b5f46f2bba",
+                    "steps": []
+                  }
+                },
+                "id": "854b8e0c-7c49-4835-9179-50287bb6b93d"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "dad05ed6-bf36-4290-b7bd-fd3f990c7a66",
+                    "steps": []
+                  }
+                },
+                "id": "9377aba6-c1b7-4abd-b9a0-74ab00f8c764"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ebb1127b-3e1c-4e2a-a82a-e4b7882beb0c",
+          "comment": "Check the permissives for Command_04.",
+          "body": {
+            "id": "2da52c92-3e89-4bf9-a906-41fccbe49a36",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "2e0aa685-9325-49c4-9876-de7e039b221e",
+                    "steps": []
+                  }
+                },
+                "id": "62e1c855-9999-4592-9da2-11a463b70273"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "cca182f1-c2c3-4117-83da-01f648eb2f5b",
+                    "steps": []
+                  }
+                },
+                "id": "df407ff3-e6cb-4a15-8d8f-b03d5947c3aa"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "e6f116b7-2e1e-46d2-8b68-e82e5b0dc8a1",
+                    "steps": []
+                  }
+                },
+                "id": "7362e486-dbe5-426a-acd9-d17ee9eff135"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "456c7d60-f642-4f20-a2e8-44837c882008",
+                    "steps": []
+                  }
+                },
+                "id": "1a197fbd-8d8e-42f3-a52d-aaa889955176"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "7b343647-2682-4d15-b79f-c5c33d6302cf",
+                    "steps": []
+                  }
+                },
+                "id": "269dc6ae-256f-4cba-b941-886e84fe6ae6"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "8dc9724f-8c91-4dea-bdd1-32b725d47a98",
+                    "steps": []
+                  }
+                },
+                "id": "58c86035-d36d-4897-89cd-8433fe4dd3ad"
+              }
+            ]
+          }
+        },
+        {
+          "id": "7f46219f-d4f9-4f3d-8d0b-1e32ab2d2acd",
+          "comment": "Check the permissives for Command_05.",
+          "body": {
+            "id": "826fcb9d-a914-468b-9faa-4ee9364c6783",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "cca182f1-c2c3-4117-83da-01f648eb2f5b",
+                    "steps": []
+                  }
+                },
+                "id": "43202346-6c02-4c06-b3fd-78ab267834d4"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "ec4c1c9b-5f3b-4d63-93c0-d994a4622d2c",
+                    "steps": []
+                  }
+                },
+                "id": "dd6f22ae-e4fe-4d50-b1e8-92c48d7ca19c"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "473a240b-cd9c-41f6-8eab-75529c43055d",
+                    "steps": []
+                  }
+                },
+                "id": "afaabc3a-2053-45bf-9cef-5aefb209b4d6"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "8aada18c-f4eb-4352-b0db-eda3e7f81bd6",
+                    "steps": []
+                  }
+                },
+                "id": "b6c83554-402b-44b5-9508-70839db2ee7c"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "f2a4814e-c676-4b8d-b3f3-d6adc498fdab",
+                    "steps": []
+                  }
+                },
+                "id": "e5efbf1a-2958-4abe-9a26-b18f17368d70"
+              }
+            ]
+          }
+        },
+        {
+          "id": "40b78221-e025-4545-ba94-f0d39c55c2e6",
+          "comment": "Check the permissives for Command_06.",
+          "body": {
+            "id": "72a70ea1-7515-4d77-b85c-92c79ddc66ad",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "ec4c1c9b-5f3b-4d63-93c0-d994a4622d2c",
+                    "steps": []
+                  }
+                },
+                "id": "71e4f584-b487-4bb7-98e8-54c2e57ec301"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "f2bce1e5-c571-4fe5-b30c-3561400fe42c",
+                    "steps": []
+                  }
+                },
+                "id": "306da162-e8fb-4598-b86a-253c18c87eb5"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c3f8d0ce-02d8-4d83-aaff-32b5f46f2bba",
+                    "steps": []
+                  }
+                },
+                "id": "98c3c573-9ab8-4ae3-8665-e3675f8b91fe"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "63049857-18aa-4665-818b-9a33067ff503",
+                    "steps": []
+                  }
+                },
+                "id": "459ad6aa-8090-471a-8c83-53c756f66088"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "02d77a75-601d-4175-8f6a-62f14d98ad4f",
+                    "steps": []
+                  }
+                },
+                "id": "6e441ccd-0b3c-4261-98f8-c518daac1d8f"
+              }
+            ]
+          }
+        },
+        {
+          "id": "1c5a1b62-d52c-4daa-9d51-de131f5e8fda",
+          "comment": "Check the permissives for Command_07.",
+          "body": {
+            "id": "4d556093-ec09-4c86-a89b-07c36a43aba2",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "f2bce1e5-c571-4fe5-b30c-3561400fe42c",
+                    "steps": []
+                  }
+                },
+                "id": "aec9c947-da45-42aa-b022-5c7e0f575304"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "e6f116b7-2e1e-46d2-8b68-e82e5b0dc8a1",
+                    "steps": []
+                  }
+                },
+                "id": "cae06f97-7d7e-4770-a74e-a9f41475cdca"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "7b343647-2682-4d15-b79f-c5c33d6302cf",
+                    "steps": []
+                  }
+                },
+                "id": "dfa4bb01-ec14-46fb-8832-93ffffbe3232"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1c701db3-32a3-40ea-a01c-282b5a49e4eb",
+                    "steps": []
+                  }
+                },
+                "id": "f361c644-55cd-4d48-9433-f1fd54fd1319"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "7db1669e-d6e7-485f-8f4e-d36ba7c2d80e",
+                    "steps": []
+                  }
+                },
+                "id": "80bbd2a4-e9d6-4c89-9c92-d95b6364a431"
+              }
+            ]
+          }
+        },
+        {
+          "id": "791e7ab7-1d67-4661-a3fb-8c7e3841b31e",
+          "comment": "Check the permissives for Command_08.",
+          "body": {
+            "id": "7fd31218-3dcd-4a1c-84dc-165d6e8424d4",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "e6f116b7-2e1e-46d2-8b68-e82e5b0dc8a1",
+                    "steps": []
+                  }
+                },
+                "id": "e44d7898-089f-479d-9be6-5a13ff1002f9"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "473a240b-cd9c-41f6-8eab-75529c43055d",
+                    "steps": []
+                  }
+                },
+                "id": "1819546b-c68b-4537-ab12-0ada3d2cc48b"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "456c7d60-f642-4f20-a2e8-44837c882008",
+                    "steps": []
+                  }
+                },
+                "id": "7aae22d6-fa9b-4834-9132-56f7f7655da8"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "aed03f35-b936-4ca7-b701-e10fc489b858",
+                    "steps": []
+                  }
+                },
+                "id": "6d30ea3f-c95b-4e23-8e67-aadb4a6982a6"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "ad165e20-c43e-43a7-b434-c0e8f747836f",
+                    "steps": []
+                  }
+                },
+                "id": "d4de1cab-e993-422a-8398-e32a2d3ff804"
+              }
+            ]
+          }
+        },
+        {
+          "id": "893b761d-a9f9-49cd-8cd8-2115971a6018",
+          "comment": "Check the permissives for Command_09.",
+          "body": {
+            "id": "ee7fb0ea-fb50-4add-9e6b-752c67fc77c4",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "473a240b-cd9c-41f6-8eab-75529c43055d",
+                    "steps": []
+                  }
+                },
+                "id": "cd0a19d7-9d79-44f6-b47f-836ac5989606"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c3f8d0ce-02d8-4d83-aaff-32b5f46f2bba",
+                    "steps": []
+                  }
+                },
+                "id": "92491e4a-d31c-4e6a-b435-dd90fa225f2d"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "8aada18c-f4eb-4352-b0db-eda3e7f81bd6",
+                    "steps": []
+                  }
+                },
+                "id": "0ca2512a-c5b3-41c7-9ba5-2c363cd8b74b"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "4cdfd4c2-e17a-4e53-ba8d-9c19f8d8ddd7",
+                    "steps": []
+                  }
+                },
+                "id": "68533c37-915e-4c08-88a0-b23902e09a93"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "cfce89f3-3819-450d-81e1-6394135b1c50",
+                    "steps": []
+                  }
+                },
+                "id": "46dbb670-f7bf-4997-8763-bb52e488663e"
+              }
+            ]
+          }
+        },
+        {
+          "id": "4a6fd305-5769-47e9-a657-d5f195079747",
+          "comment": "Check the permissives for Command_10.",
+          "body": {
+            "id": "abfefa7a-ca8f-473e-9b96-76474ef3f68d",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c3f8d0ce-02d8-4d83-aaff-32b5f46f2bba",
+                    "steps": []
+                  }
+                },
+                "id": "d17ce6b6-d3d4-4121-b005-ea70f1451d4b"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "7b343647-2682-4d15-b79f-c5c33d6302cf",
+                    "steps": []
+                  }
+                },
+                "id": "788e5789-36df-4b3d-be08-372aad0ee742"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "63049857-18aa-4665-818b-9a33067ff503",
+                    "steps": []
+                  }
+                },
+                "id": "8fdb6421-936a-4e84-a8e6-ccfc9a4c5e6e"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c9d857e8-177e-441c-b1ce-8026082c88cb",
+                    "steps": []
+                  }
+                },
+                "id": "753ddfeb-45af-423f-8013-919ef88773f9"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "def23df2-578b-4bcd-a3c1-95f69c588a66",
+                    "steps": []
+                  }
+                },
+                "id": "79dfbfee-580d-480e-838a-310a8c71509f"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cc8c2229-0861-4295-b4a5-17786110a1f6",
+          "comment": "Check the permissives for Command_11.",
+          "body": {
+            "id": "c154f788-6e5d-4d0c-9702-01a442fb14ba",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "7b343647-2682-4d15-b79f-c5c33d6302cf",
+                    "steps": []
+                  }
+                },
+                "id": "5bf0ee75-e7b5-4204-8dac-cc8a97b3cc49"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "456c7d60-f642-4f20-a2e8-44837c882008",
+                    "steps": []
+                  }
+                },
+                "id": "cc111c6b-5280-4e9b-ac1d-4dc39b2a1678"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1c701db3-32a3-40ea-a01c-282b5a49e4eb",
+                    "steps": []
+                  }
+                },
+                "id": "1fbd4d83-72f4-423b-8441-09d8af84ec69"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "22aaa7ad-1b24-424e-9968-cb9377c302a0",
+                    "steps": []
+                  }
+                },
+                "id": "9c64d63a-d636-43cc-938c-9ea569d9c3f9"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1a2fb3a5-71eb-4a66-803e-59050daf4c01",
+                    "steps": []
+                  }
+                },
+                "id": "ee230e49-7640-4cc1-9d50-f46c0bb9c495"
+              }
+            ]
+          }
+        },
+        {
+          "id": "5408b3bd-4f04-44a0-bf40-78268607f21a",
+          "comment": "Check the permissives for Command_12.",
+          "body": {
+            "id": "cecbe9e9-f972-4c47-9cb2-a52bcfe7c56e",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "456c7d60-f642-4f20-a2e8-44837c882008",
+                    "steps": []
+                  }
+                },
+                "id": "e97998c4-adeb-4c59-87e8-2296804b277a"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "8aada18c-f4eb-4352-b0db-eda3e7f81bd6",
+                    "steps": []
+                  }
+                },
+                "id": "ad73b797-ddf9-43fc-8b59-c537c3183cd5"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "aed03f35-b936-4ca7-b701-e10fc489b858",
+                    "steps": []
+                  }
+                },
+                "id": "0b0167f2-43e3-4727-94e3-0f3ce055e1cf"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "a4d68dfa-fc6e-4a2b-b332-414ff350b97b",
+                    "steps": []
+                  }
+                },
+                "id": "0cfbee79-af64-4e6e-a134-3ef4f90f13ba"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "7d1b307d-1b81-4a9a-abda-1bee0cb4dd43",
+                    "steps": []
+                  }
+                },
+                "id": "44708614-8441-47c7-99c3-f1ebe16235a3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "88e1ea87-fa12-42fb-9881-1826b8cdf602",
+          "comment": "Check the permissives for Command_13.",
+          "body": {
+            "id": "56b474fb-dc78-4256-8834-d8c207b61ad7",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "8aada18c-f4eb-4352-b0db-eda3e7f81bd6",
+                    "steps": []
+                  }
+                },
+                "id": "fc6bcbf9-dfb6-4a8e-944a-bac550b7b9a9"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "63049857-18aa-4665-818b-9a33067ff503",
+                    "steps": []
+                  }
+                },
+                "id": "1b664bb1-97b2-419a-abac-97af5f2c8989"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "4cdfd4c2-e17a-4e53-ba8d-9c19f8d8ddd7",
+                    "steps": []
+                  }
+                },
+                "id": "285c4a8f-7a65-4baa-a086-6f53e4f8d683"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c9d90ca4-4056-45a7-9dd9-949688244f5a",
+                    "steps": []
+                  }
+                },
+                "id": "2f1f1a84-51cd-4914-b0dd-15668b32d9a9"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "10319c50-343b-4b04-84c8-1c0fd49010a6",
+                    "steps": []
+                  }
+                },
+                "id": "a370e7c3-482d-4c1c-870d-d8a5b0d2205a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "c25fd349-7aa5-4320-b926-08b0f2c88d14",
+          "comment": "Check the permissives for Command_14.",
+          "body": {
+            "id": "4c02a9fc-3aeb-43eb-984e-bcd66fca7334",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "63049857-18aa-4665-818b-9a33067ff503",
+                    "steps": []
+                  }
+                },
+                "id": "a985c0c6-e88f-4248-acbc-d66f3e2c93ab"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1c701db3-32a3-40ea-a01c-282b5a49e4eb",
+                    "steps": []
+                  }
+                },
+                "id": "b5f7522a-44bf-4875-995e-1d59ecc01819"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c9d857e8-177e-441c-b1ce-8026082c88cb",
+                    "steps": []
+                  }
+                },
+                "id": "3e6a892c-3122-4f18-bad2-97b26114f887"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "296ae971-eda1-4a4f-b1f2-3caf029b52a7",
+                    "steps": []
+                  }
+                },
+                "id": "e9d6c532-3ac6-49c4-a0fa-49b431fa8857"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "b8311249-17e5-4083-b4a9-bbea25210b7e",
+                    "steps": []
+                  }
+                },
+                "id": "3226b290-55b3-4293-b252-935dba54bff1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ac192e2a-fbe4-42ad-896a-eedc0fd9c0d7",
+          "comment": "Check the permissives for Command_15.",
+          "body": {
+            "id": "e9cf5b3d-8ff7-4050-ada1-64c0536c4d55",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1c701db3-32a3-40ea-a01c-282b5a49e4eb",
+                    "steps": []
+                  }
+                },
+                "id": "08cb891d-66d4-48f7-a4ca-2eb875381129"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "aed03f35-b936-4ca7-b701-e10fc489b858",
+                    "steps": []
+                  }
+                },
+                "id": "eb24e820-874d-4f1d-a735-ee1189204a12"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "22aaa7ad-1b24-424e-9968-cb9377c302a0",
+                    "steps": []
+                  }
+                },
+                "id": "3efa7d32-b75f-4bcd-b6ae-5e0b58db288f"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "369cc4ce-bbd4-4b1d-a1b3-a416a1fecd80",
+                    "steps": []
+                  }
+                },
+                "id": "3c1faf4d-e882-465b-a180-e28ab2dfe558"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "9b8c581e-2d5f-451f-b025-55f8c656b821",
+                    "steps": []
+                  }
+                },
+                "id": "be43886b-088b-49c1-ade0-db0903971e67"
+              }
+            ]
+          }
+        },
+        {
+          "id": "a6f379ea-e453-41cb-910a-76409063c581",
+          "comment": "Check the permissives for Command_16.",
+          "body": {
+            "id": "222cdbaa-7ce9-4024-a25f-4364cbec9120",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "aed03f35-b936-4ca7-b701-e10fc489b858",
+                    "steps": []
+                  }
+                },
+                "id": "e7298a3c-f8eb-4a1c-a6fe-fcd6615d73a4"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "4cdfd4c2-e17a-4e53-ba8d-9c19f8d8ddd7",
+                    "steps": []
+                  }
+                },
+                "id": "bb38b309-9cc3-468a-85ee-d78d9f5ed23a"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "a4d68dfa-fc6e-4a2b-b332-414ff350b97b",
+                    "steps": []
+                  }
+                },
+                "id": "cac2bd97-03df-4fea-a6f0-c508ce4e35e5"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "9d1b42c1-6b00-479d-898a-9c22fe7932e8",
+                    "steps": []
+                  }
+                },
+                "id": "fcf4bc20-45ad-46d6-84bd-88c5c715a536"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "12e6e003-3d70-4ed0-8820-4c0e6ea5ed3a",
+                    "steps": []
+                  }
+                },
+                "id": "7c3a6653-95e9-4ffe-ada2-ffcff437d22d"
+              }
+            ]
+          }
+        },
+        {
+          "id": "fe778bd5-c5c8-401e-89f2-b28df0e16368",
+          "comment": "Check the permissives for Command_17.",
+          "body": {
+            "id": "29a4f29e-7c0f-45c7-b684-11e4b2e2b316",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "4cdfd4c2-e17a-4e53-ba8d-9c19f8d8ddd7",
+                    "steps": []
+                  }
+                },
+                "id": "90750642-975d-48e9-9879-0765550660ed"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c9d857e8-177e-441c-b1ce-8026082c88cb",
+                    "steps": []
+                  }
+                },
+                "id": "def4549d-4c5e-49dc-990a-2a3dee525c86"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c9d90ca4-4056-45a7-9dd9-949688244f5a",
+                    "steps": []
+                  }
+                },
+                "id": "c9612f6a-ab05-4d7e-bccd-a05478306cd7"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1792c0ff-6568-41a3-96b3-890b70a8a712",
+                    "steps": []
+                  }
+                },
+                "id": "19c48f79-f156-4f45-8b40-d3182561bb5e"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "eaf1c424-ebea-4b9c-97d7-e350854c4dac",
+                    "steps": []
+                  }
+                },
+                "id": "f02f3525-c9d3-4cb6-90b6-16b23db23b52"
+              }
+            ]
+          }
+        },
+        {
+          "id": "09809de4-03b3-4956-ad0c-19b4d317c340",
+          "comment": "Check the permissives for Command_18.",
+          "body": {
+            "id": "3ecf8356-f1f2-4230-a328-e652d366b183",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c9d857e8-177e-441c-b1ce-8026082c88cb",
+                    "steps": []
+                  }
+                },
+                "id": "fac5f3ac-01ab-46f5-9cc4-edc0986a3ef0"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "22aaa7ad-1b24-424e-9968-cb9377c302a0",
+                    "steps": []
+                  }
+                },
+                "id": "5cda92bc-dcdc-49d2-8947-fd52268cb747"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "296ae971-eda1-4a4f-b1f2-3caf029b52a7",
+                    "steps": []
+                  }
+                },
+                "id": "def8392a-5174-4a7a-8a2d-38218f3eeeb6"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "127b4a44-2d30-4f8c-9cb9-509a475abfdf",
+                    "steps": []
+                  }
+                },
+                "id": "14e8c8d8-142a-4aff-a840-91ddc79939e4"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "aca98623-dfb8-4329-80e4-80ca9335afad",
+                    "steps": []
+                  }
+                },
+                "id": "25623f2e-8cce-4f11-8190-bedb5bd2d296"
+              }
+            ]
+          }
+        },
+        {
+          "id": "9eceafaa-79f9-4295-9c00-ebd047fa87e4",
+          "comment": "Check the permissives for Command_19.",
+          "body": {
+            "id": "e4f7dcb8-7eca-4c2a-8bd6-89e1c0b5a604",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "22aaa7ad-1b24-424e-9968-cb9377c302a0",
+                    "steps": []
+                  }
+                },
+                "id": "3005e0a0-f934-4a69-aeed-0d47684efa66"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "a4d68dfa-fc6e-4a2b-b332-414ff350b97b",
+                    "steps": []
+                  }
+                },
+                "id": "834db66b-a010-4900-9432-3fa57a715d9c"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "369cc4ce-bbd4-4b1d-a1b3-a416a1fecd80",
+                    "steps": []
+                  }
+                },
+                "id": "4eb4bc39-5e3a-4fe5-906e-941792ecc9bc"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "f7d5f9b0-1801-4add-8e76-6b449c5f7b10",
+                    "steps": []
+                  }
+                },
+                "id": "1a07690e-8e63-473e-8d7f-ee795c7ab55b"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "9d6511be-25be-48e7-b9a0-3a64d883762d",
+                    "steps": []
+                  }
+                },
+                "id": "b034a8fa-e01e-4423-ae50-95f09b608c73"
+              }
+            ]
+          }
+        },
+        {
+          "id": "130759df-1570-4c32-8d35-be4de8540d89",
+          "comment": "Check the permissives for Command_20.",
+          "body": {
+            "id": "163bdffc-e775-4209-af34-58dfff1f6cd8",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "a4d68dfa-fc6e-4a2b-b332-414ff350b97b",
+                    "steps": []
+                  }
+                },
+                "id": "e00863f6-4ffa-484a-a064-aeb9820c4c5c"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c9d90ca4-4056-45a7-9dd9-949688244f5a",
+                    "steps": []
+                  }
+                },
+                "id": "21b9f8c5-344e-4cdf-b683-b2f276c97cd2"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "9d1b42c1-6b00-479d-898a-9c22fe7932e8",
+                    "steps": []
+                  }
+                },
+                "id": "c0b53ca8-49d4-4fba-afd5-b273906af249"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "8a6f5fcd-928e-43e0-ba4f-f8299c524d74",
+                    "steps": []
+                  }
+                },
+                "id": "8b198582-7b8e-4116-9d8f-f0d41bf01290"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "73d5ee3b-5d30-4fc8-a7b8-6d0d33f1d513",
+                    "steps": []
+                  }
+                },
+                "id": "f85d9ebe-4386-4376-808a-611149feea9c"
+              }
+            ]
+          }
+        },
+        {
+          "id": "6ee766d9-7d9b-4abe-820c-26ad17ac1de0",
+          "comment": "Check the permissives for Command_21.",
+          "body": {
+            "id": "585f8176-a68d-4978-9cab-de8986e1e95e",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c9d90ca4-4056-45a7-9dd9-949688244f5a",
+                    "steps": []
+                  }
+                },
+                "id": "a7430b8e-fcf9-4b10-af45-f718f944ef4d"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "296ae971-eda1-4a4f-b1f2-3caf029b52a7",
+                    "steps": []
+                  }
+                },
+                "id": "a235bd09-dcfc-455c-9627-5484bbe6b4c7"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1792c0ff-6568-41a3-96b3-890b70a8a712",
+                    "steps": []
+                  }
+                },
+                "id": "bf2cd915-fe67-4a7c-8349-324f3dcac045"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "9badc748-2aa5-423d-8304-f5db01a246e2",
+                    "steps": []
+                  }
+                },
+                "id": "70d56c15-25b5-451d-9222-6d05f52ce79f"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "bcb09a7b-2853-475d-8e2a-7284dd6081fe",
+                    "steps": []
+                  }
+                },
+                "id": "c033c53c-e1b6-4712-93f1-76a9a792eba1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "287cb608-f3c7-45af-bd87-a2898c603344",
+          "comment": "Check the permissives for Command_22.",
+          "body": {
+            "id": "ef3858eb-c5ad-4316-9827-de7a01b8f4d2",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "296ae971-eda1-4a4f-b1f2-3caf029b52a7",
+                    "steps": []
+                  }
+                },
+                "id": "30e032a1-7350-4840-a747-fe529c6b4164"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "369cc4ce-bbd4-4b1d-a1b3-a416a1fecd80",
+                    "steps": []
+                  }
+                },
+                "id": "639338b5-0b29-4d76-9ba4-34c2032825cd"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "127b4a44-2d30-4f8c-9cb9-509a475abfdf",
+                    "steps": []
+                  }
+                },
+                "id": "8dae2df2-f5f6-424a-9db2-a72716cf3c5c"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "63ce6f53-3791-43ab-bd6d-d678da89f78a",
+                    "steps": []
+                  }
+                },
+                "id": "1379eeab-e7e8-404b-90d4-d3e3fb6fce44"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "4135edcd-41da-48c9-a651-481e1b0d6b33",
+                    "steps": []
+                  }
+                },
+                "id": "5d165721-55c8-4413-9e13-5410ba5cf88a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "b9f72bd5-a184-43ee-bca0-a0854e7ec4b6",
+          "comment": "Check the permissives for Command_23.",
+          "body": {
+            "id": "025eeddf-abe1-491a-b7a7-8fa9126935a2",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "369cc4ce-bbd4-4b1d-a1b3-a416a1fecd80",
+                    "steps": []
+                  }
+                },
+                "id": "224e8a3c-848e-48d8-99b9-8d5cf17549de"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "9d1b42c1-6b00-479d-898a-9c22fe7932e8",
+                    "steps": []
+                  }
+                },
+                "id": "12fb60b0-d806-45ba-8437-ca26f4e2a405"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "f7d5f9b0-1801-4add-8e76-6b449c5f7b10",
+                    "steps": []
+                  }
+                },
+                "id": "5bb0fbfa-1fd6-4fb9-ab48-ae2a1fbe07ff"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "60cd7a00-4bbd-4da1-a063-9dab2ff6d3f9",
+                    "steps": []
+                  }
+                },
+                "id": "83f88eaf-7dd4-442e-8155-b1bbcd51804c"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "426b7c38-a1a9-429a-bb1d-a4eac77098c5",
+                    "steps": []
+                  }
+                },
+                "id": "b8af67aa-fee8-4e3a-a3fb-478bc98e3985"
+              }
+            ]
+          }
+        },
+        {
+          "id": "5482d793-80ad-4ed6-a78e-2744b02852f1",
+          "comment": "Check the permissives for Command_24.",
+          "body": {
+            "id": "a48ab2f1-aa59-4e7a-881a-ac8cd33c0309",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "9d1b42c1-6b00-479d-898a-9c22fe7932e8",
+                    "steps": []
+                  }
+                },
+                "id": "8f223830-8fc5-4d3c-bc40-eefc8f00145f"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1792c0ff-6568-41a3-96b3-890b70a8a712",
+                    "steps": []
+                  }
+                },
+                "id": "6b42de3b-ad27-44fe-a794-74fe2ea41bcd"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "8a6f5fcd-928e-43e0-ba4f-f8299c524d74",
+                    "steps": []
+                  }
+                },
+                "id": "56d3a385-1889-494a-9fdb-e04ba493b41b"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "bb11fafd-2798-4b45-b583-e34bb9c47979",
+                    "steps": []
+                  }
+                },
+                "id": "5e7e59b2-8b3a-4471-aee9-c507bb82c3e1"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "ba78d021-d872-4e01-b703-af5d1b1d36b5",
+                    "steps": []
+                  }
+                },
+                "id": "f97fb904-719a-4970-9808-a2f47e32fe11"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c6b86620-ad45-4448-b395-5c7cd2945f7c",
+      "name": "ProofTimers",
+      "privateTags": [],
+      "rungs": [
+        {
+          "id": "14504bdb-7a52-4858-8d6c-34d9f2dd11be",
+          "comment": "Time the proof interval for group 1.",
+          "body": {
+            "id": "090d8bb6-627b-4a33-9def-88bea0f11890",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "a2455a19-4bfc-484d-99e9-cccd86d85fb3",
+                    "steps": []
+                  }
+                },
+                "id": "80cd7020-d2a6-4fca-91fd-ca47f813f62f"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "cfce89f3-3819-450d-81e1-6394135b1c50",
+                    "steps": []
+                  }
+                },
+                "id": "f082b63b-2e44-4148-8d0a-4527041a2d4a"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "eaf1c424-ebea-4b9c-97d7-e350854c4dac",
+                    "steps": []
+                  }
+                },
+                "id": "61550fd3-688f-4601-b1d4-9e365f3765d3"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1792c0ff-6568-41a3-96b3-890b70a8a712",
+                    "steps": []
+                  }
+                },
+                "id": "942a5395-af35-4d2f-85a8-d9e86628a7c4"
+              },
+              {
+                "kind": "instruction",
+                "definition": "TON",
+                "operands": {
+                  "Timer": {
+                    "tagId": "f9a431fe-d608-4010-9fed-2ceb49238151",
+                    "steps": []
+                  }
+                },
+                "id": "bd8568f8-148b-4816-ba73-37fcaa74a140"
+              }
+            ]
+          }
+        },
+        {
+          "id": "856f8c28-707b-40c1-ac2e-bf03d1a880d9",
+          "comment": "Time the proof interval for group 2.",
+          "body": {
+            "id": "8e69fcac-0306-4b54-8e33-66f8ca880f8f",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "b4fb25c1-23b6-4a3f-817f-f42e625bf237",
+                    "steps": []
+                  }
+                },
+                "id": "d4c80f4a-e327-43b3-987a-f5228ae5fdc2"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "def23df2-578b-4bcd-a3c1-95f69c588a66",
+                    "steps": []
+                  }
+                },
+                "id": "4834a04a-0edf-4309-91cf-46db6719b096"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "aca98623-dfb8-4329-80e4-80ca9335afad",
+                    "steps": []
+                  }
+                },
+                "id": "0c09507e-8e3a-4cb6-bacd-7d6b4d3069c8"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "127b4a44-2d30-4f8c-9cb9-509a475abfdf",
+                    "steps": []
+                  }
+                },
+                "id": "c15e61f2-72c2-4afe-b44c-92df9c3219f8"
+              },
+              {
+                "kind": "instruction",
+                "definition": "TON",
+                "operands": {
+                  "Timer": {
+                    "tagId": "835bedca-b1f2-4b35-833a-dae2f6bde030",
+                    "steps": []
+                  }
+                },
+                "id": "cdeab02e-e0eb-4a59-91c2-63dab9eba997"
+              }
+            ]
+          }
+        },
+        {
+          "id": "012c4ef1-118b-4e81-a28b-fb1a0859bbde",
+          "comment": "Time the proof interval for group 3.",
+          "body": {
+            "id": "76c7c2c5-be73-4fb9-94a7-2fa6dd43dacd",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "dad05ed6-bf36-4290-b7bd-fd3f990c7a66",
+                    "steps": []
+                  }
+                },
+                "id": "77ba1252-200e-4501-a4b5-0b7dd3610678"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1a2fb3a5-71eb-4a66-803e-59050daf4c01",
+                    "steps": []
+                  }
+                },
+                "id": "5f6fdfe8-7f74-49a4-a4e4-8b7e64de2f9d"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "9d6511be-25be-48e7-b9a0-3a64d883762d",
+                    "steps": []
+                  }
+                },
+                "id": "b7dcdf96-3b12-484c-a55f-fd71aa877de8"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "f7d5f9b0-1801-4add-8e76-6b449c5f7b10",
+                    "steps": []
+                  }
+                },
+                "id": "0b6852a2-689c-4a01-9661-e98059a33319"
+              },
+              {
+                "kind": "instruction",
+                "definition": "TON",
+                "operands": {
+                  "Timer": {
+                    "tagId": "b002f427-4ca7-4001-884e-c8c57d202918",
+                    "steps": []
+                  }
+                },
+                "id": "c06e592a-1c6e-48e3-8e49-aeb7b7d9d025"
+              }
+            ]
+          }
+        },
+        {
+          "id": "faa29696-f8ba-4ed9-9d07-638602663c9f",
+          "comment": "Time the proof interval for group 4.",
+          "body": {
+            "id": "8db18ca6-bae6-4d84-b417-82a935d501f0",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "8dc9724f-8c91-4dea-bdd1-32b725d47a98",
+                    "steps": []
+                  }
+                },
+                "id": "a5553bff-463c-4755-aa83-3ff2c2062c25"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "7d1b307d-1b81-4a9a-abda-1bee0cb4dd43",
+                    "steps": []
+                  }
+                },
+                "id": "d6a35244-e593-4179-ac16-e3cda82ea7cf"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "73d5ee3b-5d30-4fc8-a7b8-6d0d33f1d513",
+                    "steps": []
+                  }
+                },
+                "id": "58274b35-9adb-493e-b244-833d4555e1bb"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "8a6f5fcd-928e-43e0-ba4f-f8299c524d74",
+                    "steps": []
+                  }
+                },
+                "id": "008e8efe-5273-4e17-9a18-d1bf9b22ec1d"
+              },
+              {
+                "kind": "instruction",
+                "definition": "TON",
+                "operands": {
+                  "Timer": {
+                    "tagId": "ea13c505-6e09-46f8-8e79-bad88c4edbc2",
+                    "steps": []
+                  }
+                },
+                "id": "d7ddf255-b234-4a51-97ef-fc634861fd49"
+              }
+            ]
+          }
+        },
+        {
+          "id": "f3a3593c-efa7-4ce1-af52-d7ba40d80566",
+          "comment": "Time the proof interval for group 5.",
+          "body": {
+            "id": "21b1b453-07d8-451f-a37a-b564560ccb88",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "f2a4814e-c676-4b8d-b3f3-d6adc498fdab",
+                    "steps": []
+                  }
+                },
+                "id": "249e1a74-34e4-4aca-b756-f1ab5956c87d"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "10319c50-343b-4b04-84c8-1c0fd49010a6",
+                    "steps": []
+                  }
+                },
+                "id": "0e463b74-4652-4354-8a4d-de9ce2fa0c67"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "bcb09a7b-2853-475d-8e2a-7284dd6081fe",
+                    "steps": []
+                  }
+                },
+                "id": "e139decc-1aa3-4d99-9984-3a0d2f5c2794"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "9badc748-2aa5-423d-8304-f5db01a246e2",
+                    "steps": []
+                  }
+                },
+                "id": "3f35a28a-b2de-4e8b-b7ef-e4f2b2620547"
+              },
+              {
+                "kind": "instruction",
+                "definition": "TON",
+                "operands": {
+                  "Timer": {
+                    "tagId": "b85ede00-2d53-4ed6-b5bb-34898045752a",
+                    "steps": []
+                  }
+                },
+                "id": "cd975703-88c0-4ad1-a1a4-f6f039c97a0d"
+              }
+            ]
+          }
+        },
+        {
+          "id": "dd416f06-c7c1-4afb-be31-3b940eb07a53",
+          "comment": "Time the proof interval for group 6.",
+          "body": {
+            "id": "74112e61-bbea-41df-bec7-5664dd2df5a4",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "02d77a75-601d-4175-8f6a-62f14d98ad4f",
+                    "steps": []
+                  }
+                },
+                "id": "c45a87bc-d453-4e9d-ae98-9cfad8a9ada7"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "b8311249-17e5-4083-b4a9-bbea25210b7e",
+                    "steps": []
+                  }
+                },
+                "id": "05118684-e46a-4fd8-8b0e-15d1cd54be3f"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "4135edcd-41da-48c9-a651-481e1b0d6b33",
+                    "steps": []
+                  }
+                },
+                "id": "73c1fcdf-1047-4ca5-b89b-2eede36e5c1a"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "63ce6f53-3791-43ab-bd6d-d678da89f78a",
+                    "steps": []
+                  }
+                },
+                "id": "580617c9-b1be-46ac-b4e3-368612651093"
+              },
+              {
+                "kind": "instruction",
+                "definition": "TON",
+                "operands": {
+                  "Timer": {
+                    "tagId": "344008e3-b51d-4adf-850a-e004cf9e66a1",
+                    "steps": []
+                  }
+                },
+                "id": "e8592495-f496-4c55-be9c-4d52a0a04f90"
+              }
+            ]
+          }
+        },
+        {
+          "id": "fcd4b746-4242-4f73-9083-910d04efeb9e",
+          "comment": "Time the proof interval for group 7.",
+          "body": {
+            "id": "27f5317d-47e5-4540-973c-690e3f78a706",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "7db1669e-d6e7-485f-8f4e-d36ba7c2d80e",
+                    "steps": []
+                  }
+                },
+                "id": "37362d70-60dc-455f-97fe-a704b752dc02"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "9b8c581e-2d5f-451f-b025-55f8c656b821",
+                    "steps": []
+                  }
+                },
+                "id": "992aebfd-42ba-4e7f-a032-7858846ecef9"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "426b7c38-a1a9-429a-bb1d-a4eac77098c5",
+                    "steps": []
+                  }
+                },
+                "id": "94e2e440-418d-4b10-a3e6-af61998e00f3"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "60cd7a00-4bbd-4da1-a063-9dab2ff6d3f9",
+                    "steps": []
+                  }
+                },
+                "id": "6e09b016-a392-451a-928f-aadd7c6763fd"
+              },
+              {
+                "kind": "instruction",
+                "definition": "TON",
+                "operands": {
+                  "Timer": {
+                    "tagId": "3304051e-d16f-4611-9db2-3a27fef7f9d7",
+                    "steps": []
+                  }
+                },
+                "id": "14a53cc6-a7fa-4be9-b628-5f16adc19c1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ca7e3467-a285-4374-8147-b9c1165684d5",
+          "comment": "Time the proof interval for group 8.",
+          "body": {
+            "id": "4f6dcdfd-d49c-47f3-a1f1-61b367012658",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "ad165e20-c43e-43a7-b434-c0e8f747836f",
+                    "steps": []
+                  }
+                },
+                "id": "a6ed244b-c634-442f-a195-cd185a754be2"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "12e6e003-3d70-4ed0-8820-4c0e6ea5ed3a",
+                    "steps": []
+                  }
+                },
+                "id": "2dc3f8de-23ba-4eb2-82c8-f4beea5b1319"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "ba78d021-d872-4e01-b703-af5d1b1d36b5",
+                    "steps": []
+                  }
+                },
+                "id": "0c4c7d82-5e98-47e6-a502-1f5bcd48d07e"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "bb11fafd-2798-4b45-b583-e34bb9c47979",
+                    "steps": []
+                  }
+                },
+                "id": "0cb43147-26ff-4598-b4a4-d13cbc98d6de"
+              },
+              {
+                "kind": "instruction",
+                "definition": "TON",
+                "operands": {
+                  "Timer": {
+                    "tagId": "c47c42bb-ef0e-4eba-a6fb-e2e4d7b847ad",
+                    "steps": []
+                  }
+                },
+                "id": "1f44ed66-fe32-42c2-947a-c78651058854"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "b6967450-1705-4eaf-9eed-350727945c3f",
+      "name": "Alarms",
+      "privateTags": [],
+      "rungs": [
+        {
+          "id": "6dd7bc3c-ba2c-4ea3-9213-997169241a6b",
+          "comment": "Set ProofAlarm_01 after the proof interval.",
+          "body": {
+            "id": "c9b463ac-fad8-4e92-946b-f17b6ab9ec77",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "f9a431fe-d608-4010-9fed-2ceb49238151",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "00000022-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "91781ec4-87b7-4679-9713-0b3def101b00"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "a2455a19-4bfc-484d-99e9-cccd86d85fb3",
+                    "steps": []
+                  }
+                },
+                "id": "802f21ab-e7e1-47c9-ba6e-dda46967e37e"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "4cdfd4c2-e17a-4e53-ba8d-9c19f8d8ddd7",
+                    "steps": []
+                  }
+                },
+                "id": "7daac451-46b9-4327-9a52-eb62927789db"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1792c0ff-6568-41a3-96b3-890b70a8a712",
+                    "steps": []
+                  }
+                },
+                "id": "32fb9d57-e53c-4ab7-ada5-0eea4b869a86"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "f1352f03-e82e-4d34-84a7-a44c067ac41a",
+                    "steps": []
+                  }
+                },
+                "id": "5d46abb2-fdd5-44c0-ba7e-530d58d9c702"
+              }
+            ]
+          }
+        },
+        {
+          "id": "7d102e3b-b0bf-45d9-8bd9-0dbbcf54dfcb",
+          "comment": "Set ProofAlarm_02 after the proof interval.",
+          "body": {
+            "id": "5c79b654-2294-40b0-94a7-d615ed670b1a",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "835bedca-b1f2-4b35-833a-dae2f6bde030",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "00000022-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "c2a44fa9-6454-4f9f-832e-f965968f87d6"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "b4fb25c1-23b6-4a3f-817f-f42e625bf237",
+                    "steps": []
+                  }
+                },
+                "id": "090cff72-1050-4e7e-9f2c-a66fff04f947"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c9d857e8-177e-441c-b1ce-8026082c88cb",
+                    "steps": []
+                  }
+                },
+                "id": "a5bf566c-97b3-4f15-bc49-5c24a60087b7"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "127b4a44-2d30-4f8c-9cb9-509a475abfdf",
+                    "steps": []
+                  }
+                },
+                "id": "4de7418d-594d-4e38-8a2c-13e1e3244f3d"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "58579a4f-0144-4faf-860b-ac3804b6e7a8",
+                    "steps": []
+                  }
+                },
+                "id": "25e83c26-cfea-4641-8268-3a32c1bbd251"
+              }
+            ]
+          }
+        },
+        {
+          "id": "9959c32b-82d5-483d-b280-5cd5cc003ab5",
+          "comment": "Set ProofAlarm_03 after the proof interval.",
+          "body": {
+            "id": "441fa7ea-9a14-49de-926d-968e62476097",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "b002f427-4ca7-4001-884e-c8c57d202918",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "00000022-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "cac862de-be60-4fbc-8d78-e3f2a22a1dba"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "dad05ed6-bf36-4290-b7bd-fd3f990c7a66",
+                    "steps": []
+                  }
+                },
+                "id": "54a348aa-5dd8-4237-bdb0-0578e27b5735"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "22aaa7ad-1b24-424e-9968-cb9377c302a0",
+                    "steps": []
+                  }
+                },
+                "id": "c06364de-3f51-4868-9e43-ee2bbf8cf7e0"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "f7d5f9b0-1801-4add-8e76-6b449c5f7b10",
+                    "steps": []
+                  }
+                },
+                "id": "24fa6dca-4154-41ff-a0db-3c339b4037ac"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "73074342-00bd-42a6-813d-5008bb12fcfd",
+                    "steps": []
+                  }
+                },
+                "id": "0e61e7bb-197a-4346-8d58-303f28741f14"
+              }
+            ]
+          }
+        },
+        {
+          "id": "987ba98f-45c0-41b1-8ede-96ad2db3e957",
+          "comment": "Set ProofAlarm_04 after the proof interval.",
+          "body": {
+            "id": "9ecdde8f-6730-4615-9255-aafdcf4df2f6",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "ea13c505-6e09-46f8-8e79-bad88c4edbc2",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "00000022-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "bcc04ea7-8d54-4418-831b-353bda8af84d"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "8dc9724f-8c91-4dea-bdd1-32b725d47a98",
+                    "steps": []
+                  }
+                },
+                "id": "90e73fc3-00d4-4d9e-a0b9-80dd7e11b0da"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "a4d68dfa-fc6e-4a2b-b332-414ff350b97b",
+                    "steps": []
+                  }
+                },
+                "id": "086e5543-a0f1-4182-b6b1-bf7ce5866d0a"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "8a6f5fcd-928e-43e0-ba4f-f8299c524d74",
+                    "steps": []
+                  }
+                },
+                "id": "43bc6e39-4d9d-4b3c-8572-2a867ae52e77"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "ac2d81fb-c545-4a27-9fe8-5c04a912412a",
+                    "steps": []
+                  }
+                },
+                "id": "88063ca5-4d65-4a52-ae48-1287aeb8a2f8"
+              }
+            ]
+          }
+        },
+        {
+          "id": "3e41097b-3f5f-4d08-9258-0a177e3c0e43",
+          "comment": "Set ProofAlarm_05 after the proof interval.",
+          "body": {
+            "id": "f8158d9c-6e7e-4413-93ed-bcd01303ef47",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "b85ede00-2d53-4ed6-b5bb-34898045752a",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "00000022-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "78543adc-66d3-4061-a28f-8de920d5b7fd"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "f2a4814e-c676-4b8d-b3f3-d6adc498fdab",
+                    "steps": []
+                  }
+                },
+                "id": "3c038834-d07d-48b2-a984-9a5e03e6ca8c"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c9d90ca4-4056-45a7-9dd9-949688244f5a",
+                    "steps": []
+                  }
+                },
+                "id": "ec9ccd33-7a9b-4be9-bd29-2058c86594cc"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "9badc748-2aa5-423d-8304-f5db01a246e2",
+                    "steps": []
+                  }
+                },
+                "id": "9a7cd66e-dec5-4662-bee8-51813226e62e"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "958028b7-a882-49e4-a225-01f3c9e8618f",
+                    "steps": []
+                  }
+                },
+                "id": "245c56ab-5a12-4a3f-8cc6-d5d8bf8cd4ff"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cfc262c5-6a83-41b2-b2a7-37f77bafb7cc",
+          "comment": "Set ProofAlarm_06 after the proof interval.",
+          "body": {
+            "id": "51a00f87-a05b-4177-8094-45a5ea8539c2",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "344008e3-b51d-4adf-850a-e004cf9e66a1",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "00000022-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "93ebf9a5-ab34-484c-a339-c2ba49e5ce2b"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "02d77a75-601d-4175-8f6a-62f14d98ad4f",
+                    "steps": []
+                  }
+                },
+                "id": "bb72325c-f01b-433a-a459-096434082c64"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "296ae971-eda1-4a4f-b1f2-3caf029b52a7",
+                    "steps": []
+                  }
+                },
+                "id": "f7aeb281-b3db-416d-b783-bb83f49e1d47"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "63ce6f53-3791-43ab-bd6d-d678da89f78a",
+                    "steps": []
+                  }
+                },
+                "id": "032dc9f2-7cee-403a-b67f-b816c03a0692"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "63776dbb-9e27-4408-969a-8614edad97c4",
+                    "steps": []
+                  }
+                },
+                "id": "e444e66a-e439-4eee-94ed-8f8659fae633"
+              }
+            ]
+          }
+        },
+        {
+          "id": "302276c4-388e-4f41-9d0a-189853ddaf59",
+          "comment": "Set ProofAlarm_07 after the proof interval.",
+          "body": {
+            "id": "c82fbe3c-0e32-47f4-8f44-699a783a0516",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "3304051e-d16f-4611-9db2-3a27fef7f9d7",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "00000022-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "4c91292c-cf59-4e5f-bbe2-2b8046a15bb9"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "7db1669e-d6e7-485f-8f4e-d36ba7c2d80e",
+                    "steps": []
+                  }
+                },
+                "id": "0eb820a4-ac34-43fd-b3b3-9e7794fa7d65"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "369cc4ce-bbd4-4b1d-a1b3-a416a1fecd80",
+                    "steps": []
+                  }
+                },
+                "id": "7d8a5500-e592-4855-a5fa-edb6d2f95c75"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "60cd7a00-4bbd-4da1-a063-9dab2ff6d3f9",
+                    "steps": []
+                  }
+                },
+                "id": "14f79917-9d81-416b-b3da-89d43eb0b0b1"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "4b1f4507-f9c5-4f50-84c3-f6a294234b91",
+                    "steps": []
+                  }
+                },
+                "id": "fef4e58d-d6ed-4c6d-905f-4b64e4f49cba"
+              }
+            ]
+          }
+        },
+        {
+          "id": "5a833a17-a482-4615-ba10-8c12432bd374",
+          "comment": "Set ProofAlarm_08 after the proof interval.",
+          "body": {
+            "id": "d00373ff-b8b0-4589-bc51-cca4d458cdca",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c47c42bb-ef0e-4eba-a6fb-e2e4d7b847ad",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "00000022-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "6f805b03-a078-4098-85a6-7240643329b5"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "ad165e20-c43e-43a7-b434-c0e8f747836f",
+                    "steps": []
+                  }
+                },
+                "id": "15a2f45d-2751-4cc3-b0c1-c74bed3494d5"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "9d1b42c1-6b00-479d-898a-9c22fe7932e8",
+                    "steps": []
+                  }
+                },
+                "id": "c23238ad-814f-439a-89d4-59da8910d16b"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "bb11fafd-2798-4b45-b583-e34bb9c47979",
+                    "steps": []
+                  }
+                },
+                "id": "12413399-9b6e-4cc5-a771-fbfab4d36b23"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "6fca9889-e6b2-4a60-be6a-0e4d26bbd52c",
+                    "steps": []
+                  }
+                },
+                "id": "b4094e7b-d2bf-402b-8852-5dcb7da9483b"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c93ffd8f-b2f6-47d0-a32d-8c8eb8ed7434",
+      "name": "Totals",
+      "privateTags": [],
+      "rungs": [
+        {
+          "id": "0bd00825-e5ef-49da-a0aa-f52df0a43894",
+          "comment": "Add each pair of readings for group 1.",
+          "body": {
+            "id": "4fd8dbe4-28d0-4dbf-93c5-090d53d78d12",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "d7c57f2a-1ad8-43ec-9c20-25c3faa27a67",
+                    "steps": []
+                  }
+                },
+                "id": "32181e5d-d448-4cc1-a832-5b9bb05818ff"
+              },
+              {
+                "kind": "instruction",
+                "definition": "ADD",
+                "operands": {
+                  "Source A": {
+                    "tagId": "2ba4d7a9-1773-46e7-8f63-7d9823689e2e",
+                    "steps": []
+                  },
+                  "Source B": {
+                    "tagId": "3d11a9a3-2a4a-4e99-9760-b0dd395fe9b7",
+                    "steps": []
+                  },
+                  "Destination": {
+                    "tagId": "ae291415-b268-4ddb-8234-3107117d649c",
+                    "steps": []
+                  }
+                },
+                "id": "62b92f72-9f74-4f64-8b86-c861866ebf92"
+              },
+              {
+                "kind": "instruction",
+                "definition": "ADD",
+                "operands": {
+                  "Source A": {
+                    "tagId": "16808167-3e58-4d8c-a6dd-e82bd0e36e3d",
+                    "steps": []
+                  },
+                  "Source B": {
+                    "tagId": "9657dbcc-d101-4d27-9a30-c2104ac68ef6",
+                    "steps": []
+                  },
+                  "Destination": {
+                    "tagId": "e09005dd-8c72-4bbe-bbdb-98a2ba937b29",
+                    "steps": []
+                  }
+                },
+                "id": "59a4afeb-6b32-4420-9a69-b2cd6fd34647"
+              },
+              {
+                "kind": "instruction",
+                "definition": "ADD",
+                "operands": {
+                  "Source A": {
+                    "tagId": "ca5a60ec-4559-49e6-b7d3-30445af65a9c",
+                    "steps": []
+                  },
+                  "Source B": {
+                    "tagId": "b8e983de-a022-4266-b57c-a619c184b0ca",
+                    "steps": []
+                  },
+                  "Destination": {
+                    "tagId": "402986ea-b2c5-4e83-9192-ce7a74d4cde7",
+                    "steps": []
+                  }
+                },
+                "id": "0ee645e5-4a88-455a-bb42-5e3a8c2430c2"
+              },
+              {
+                "kind": "instruction",
+                "definition": "ADD",
+                "operands": {
+                  "Source A": {
+                    "tagId": "79691811-9061-46a9-92b5-5c763f6a4cbe",
+                    "steps": []
+                  },
+                  "Source B": {
+                    "tagId": "b043a8e0-c1b1-4b46-8d16-d94be5a646e2",
+                    "steps": []
+                  },
+                  "Destination": {
+                    "tagId": "d60effe5-dbcc-41ce-bc47-9c3d7cba55ff",
+                    "steps": []
+                  }
+                },
+                "id": "96a7eba7-a5fc-4700-aa31-a97d129dda87"
+              }
+            ]
+          }
+        },
+        {
+          "id": "409203ce-159a-45db-bf36-4c0593bc039a",
+          "comment": "Add each pair of readings for group 2.",
+          "body": {
+            "id": "e78e0284-a55d-4ed7-9785-1b1983efad7c",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "a3e989c3-da42-4715-bd40-22dbc6b1e226",
+                    "steps": []
+                  }
+                },
+                "id": "4fdacbbc-d73a-4097-974d-86c7c76965cc"
+              },
+              {
+                "kind": "instruction",
+                "definition": "ADD",
+                "operands": {
+                  "Source A": {
+                    "tagId": "d9193bbb-ef38-48a8-9d16-713a5d14b593",
+                    "steps": []
+                  },
+                  "Source B": {
+                    "tagId": "19999a87-1572-442f-9123-c3e267301e6b",
+                    "steps": []
+                  },
+                  "Destination": {
+                    "tagId": "924009c9-d126-497c-8989-495720eec901",
+                    "steps": []
+                  }
+                },
+                "id": "abbf0925-0bae-46ee-a20f-aaf451dd7fe5"
+              },
+              {
+                "kind": "instruction",
+                "definition": "ADD",
+                "operands": {
+                  "Source A": {
+                    "tagId": "dec02dd8-d53b-4dc4-8613-f61d6feb8423",
+                    "steps": []
+                  },
+                  "Source B": {
+                    "tagId": "3b4955e3-2a7b-46ac-a4db-08932792166a",
+                    "steps": []
+                  },
+                  "Destination": {
+                    "tagId": "ab44f633-a162-4e47-bac0-a50b27103b40",
+                    "steps": []
+                  }
+                },
+                "id": "361ac1b7-56a1-4c9b-b905-2d75b3ade500"
+              },
+              {
+                "kind": "instruction",
+                "definition": "ADD",
+                "operands": {
+                  "Source A": {
+                    "tagId": "55685e83-157f-432c-8fca-c580047e48c6",
+                    "steps": []
+                  },
+                  "Source B": {
+                    "tagId": "4d2b363a-e61d-4da1-8268-0aaadb4a3331",
+                    "steps": []
+                  },
+                  "Destination": {
+                    "tagId": "f068156f-ce1f-4882-bc1b-56ebfe62ddc5",
+                    "steps": []
+                  }
+                },
+                "id": "8ebc219e-01ba-4218-b7bc-9e377328e19e"
+              },
+              {
+                "kind": "instruction",
+                "definition": "ADD",
+                "operands": {
+                  "Source A": {
+                    "tagId": "0ea7f99a-bf12-4ae9-9baa-92111b4a6362",
+                    "steps": []
+                  },
+                  "Source B": {
+                    "tagId": "6a15f3f6-f10d-408e-bbc7-45e685088de4",
+                    "steps": []
+                  },
+                  "Destination": {
+                    "tagId": "0c196364-0455-496b-ac92-3d098c22a543",
+                    "steps": []
+                  }
+                },
+                "id": "e85ad3d7-f7a5-4789-b91b-c187a08e4100"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ioBindings": [],
+  "target": {
+    "profileId": "esp32-devkitc-32",
+    "revision": 1
+  }
+}

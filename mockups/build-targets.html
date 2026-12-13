@@ -1,0 +1,889 @@
+<div id="plc-build-targets-preview">
+  <article class="bc-window" aria-label="Rungbrandt Build Center preview">
+    <header class="bc-titlebar">
+      <span><i data-lucide="circuit-board" aria-hidden="true"></i>Rungbrandt — Supply Fan</span>
+      <span class="bc-window-actions" aria-hidden="true"><i data-lucide="minus"></i><i data-lucide="square"></i><i data-lucide="x"></i></span>
+    </header>
+    <div class="bc-menu" aria-label="Editor menu"><span>File</span><span>Edit</span></div>
+
+    <div class="bc-layout">
+      <aside class="bc-sidebar" aria-label="Project sidebar">
+        <section class="bc-controller" aria-label="Controller">
+          <div class="bc-controller-heading"><i data-lucide="cpu" aria-hidden="true"></i>Controller</div>
+          <div data-runtime-controls>
+            <label class="bc-path-row">Path<input type="text" class="bc-input" data-path spellcheck="false" autocomplete="off"></label>
+            <div class="bc-command-row">
+              <button type="button" class="bc-button" data-action="connect"><i data-lucide="link" aria-hidden="true"></i><span>Connect</span></button>
+              <span class="bc-connection-state" data-connection>Disconnected</span>
+              <button type="button" class="bc-button" data-action="mode" disabled><i data-lucide="play" aria-hidden="true"></i><span>Run</span></button>
+              <span data-mode>—</span>
+            </div>
+          </div>
+          <div class="bc-standalone" data-standalone hidden><i data-lucide="usb" aria-hidden="true"></i><span>Standalone · USB flash</span></div>
+        </section>
+        <div class="bc-project"><i data-lucide="folder" aria-hidden="true"></i>Supply Fan</div>
+        <ul class="bc-tree" aria-label="Supply Fan project tree">
+          <li><i data-lucide="folder-open" aria-hidden="true"></i>Routines</li>
+          <li class="bc-indent"><i data-lucide="list-tree" aria-hidden="true"></i>Main</li>
+          <li class="bc-indent bc-private"><i data-lucide="tag" aria-hidden="true"></i>Private Tags</li>
+          <li class="bc-indent"><i data-lucide="list-tree" aria-hidden="true"></i>Status</li>
+          <li class="bc-indent bc-private"><i data-lucide="tag" aria-hidden="true"></i>Private Tags</li>
+          <li><i data-lucide="tag" aria-hidden="true"></i>Global Tags</li>
+          <li><i data-lucide="layout-grid" aria-hidden="true"></i>Data Types</li>
+          <li class="bc-muted"><i data-lucide="folder" aria-hidden="true"></i>System</li>
+          <li class="bc-indent bc-selected" aria-current="page"><i data-lucide="wrench" aria-hidden="true"></i>Build Center</li>
+          <li class="bc-indent"><i data-lucide="monitor" aria-hidden="true"></i>Simulator</li>
+        </ul>
+      </aside>
+
+      <main class="bc-main">
+        <h1 class="bc-page-title">Build Center</h1>
+        <div class="bc-target-band">
+          <label class="bc-target-field">Target
+            <select class="bc-select" data-target></select>
+          </label>
+          <div class="bc-target-actions">
+            <button type="button" class="bc-button" data-action="add-target"><i data-lucide="plus" aria-hidden="true"></i>Add Target</button>
+            <button type="button" class="bc-button" data-action="remove-target"><i data-lucide="minus" aria-hidden="true"></i>Remove Target</button>
+          </div>
+        </div>
+        <div class="bc-target-summary" data-target-summary>
+          <span><b>Board</b> <span data-board></span></span>
+          <span><b>Build system</b> <span data-backend></span></span>
+        </div>
+        <nav class="bc-pages" aria-label="Build Center pages">
+          <button type="button" data-page="overview" aria-pressed="true" aria-controls="bc-overview"><i data-lucide="layout-dashboard" aria-hidden="true"></i>Overview</button>
+          <button type="button" data-page="io" aria-pressed="false" aria-controls="bc-io"><i data-lucide="cable" aria-hidden="true"></i>I/O Mapping</button>
+          <button type="button" data-page="instructions" aria-pressed="false" aria-controls="bc-instructions"><i data-lucide="blocks" aria-hidden="true"></i>Instructions</button>
+        </nav>
+
+        <div class="bc-empty bc-muted" data-empty-targets hidden>Add a target to choose a board and build system.</div>
+        <div class="bc-workspace" data-workspace>
+          <div id="bc-overview" data-view="overview">
+            <div class="bc-overview-grid">
+              <section class="bc-section" aria-labelledby="bc-program-title">
+                <div class="bc-section-head">
+                  <h2 class="bc-section-title" id="bc-program-title"><i data-lucide="file-code" aria-hidden="true"></i>Program</h2>
+                  <button type="button" class="bc-button bc-build" data-action="build"><i data-lucide="hammer" aria-hidden="true"></i>Build</button>
+                </div>
+                <div class="bc-section-body bc-program">
+                  <div class="bc-artifact">
+                    <i data-lucide="file-code" aria-hidden="true"></i>
+                    <div><strong data-artifact>—</strong><span data-artifact-kind>ESP32 program image</span></div>
+                    <span class="bc-build-status" data-build-status>No build yet</span>
+                  </div>
+                  <h3 class="bc-storage-title"><i data-lucide="hard-drive" aria-hidden="true"></i>Storage</h3>
+                  <dl class="bc-storage" data-storage aria-label="Measured build storage"></dl>
+                  <small class="bc-muted" data-measurement-note>Build the program to measure its output.</small>
+                  <div class="bc-build-warnings" data-build-warnings hidden>
+                    <strong><i data-lucide="triangle-alert" aria-hidden="true"></i>Build warnings</strong>
+                    <ul data-build-warning-list></ul>
+                    <button type="button" class="bc-button" data-action="review-warnings">Review warnings</button>
+                  </div>
+                </div>
+              </section>
+
+              <section class="bc-section" aria-labelledby="bc-deploy-title">
+                <h2 class="bc-section-title" id="bc-deploy-title"><i data-lucide="arrow-up-to-line" aria-hidden="true"></i>Deployment</h2>
+                <div class="bc-section-body bc-deployment">
+                  <div class="bc-device">
+                    <i data-lucide="cpu" aria-hidden="true"></i>
+                    <div><strong data-device>ESP32 runtime</strong><span data-device-detail>Firmware 0.8.0 · Bytecode 6</span></div>
+                  </div>
+                  <div class="bc-deploy-row" data-usb>
+                    <label class="bc-usb-field">USB port<select class="bc-select" data-port><option>COM3</option><option>COM4</option></select></label>
+                    <button type="button" class="bc-button" data-action="flash"><i data-lucide="zap" aria-hidden="true"></i><span>Flash &amp; Set Up</span></button>
+                  </div>
+                  <div class="bc-deploy-row" data-program-transfer>
+                    <button type="button" class="bc-button" data-action="download" disabled><i data-lucide="download" aria-hidden="true"></i>Download</button>
+                    <button type="button" class="bc-button" data-action="upload" hidden><i data-lucide="upload" aria-hidden="true"></i>Upload</button>
+                  </div>
+                  <div class="bc-muted bc-deploy-hint" data-deploy-hint>Connect to download the program.</div>
+                </div>
+              </section>
+            </div>
+
+            <section class="bc-section bc-capabilities" aria-labelledby="bc-capabilities-title">
+              <h2 class="bc-section-title" id="bc-capabilities-title"><i data-lucide="list-checks" aria-hidden="true"></i>Target capabilities</h2>
+              <dl class="bc-capability-list" data-capabilities></dl>
+            </section>
+          </div>
+
+          <div id="bc-io" data-view="io" hidden>
+            <section class="bc-section" aria-labelledby="bc-io-mapping-title">
+  <h2 id="bc-io-mapping-title" class="bc-section-title">I/O Mapping</h2>
+  <table class="bc-table bc-map-table" aria-labelledby="bc-io-mapping-title">
+    <colgroup><col class="bc-map-direction"><col><col class="bc-map-channel"></colgroup>
+    <thead>
+      <tr><th scope="col">Direction</th><th scope="col">Tag</th><th scope="col">Pin / channel</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Input</th>
+        <td><code class="bc-map-tag">Input.<wbr>Fan_Proven</code><span class="bc-map-type bc-muted">BOOL</span></td>
+        <td><select class="bc-select" data-map="input" aria-label="Input.Fan_Proven pin or channel"><option value="">Unassigned</option></select></td>
+      </tr>
+      <tr>
+        <th scope="row">Output</th>
+        <td><code class="bc-map-tag">Output.<wbr>Fan_Command</code><span class="bc-map-type bc-muted">BOOL</span></td>
+        <td><select class="bc-select" data-map="output" aria-label="Output.Fan_Command pin or channel"><option value="">Unassigned</option></select></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="bc-map-feedback bc-muted" data-map-feedback role="status">2 channels unassigned</p>
+</section>
+          </div>
+          <div id="bc-instructions" data-view="instructions" hidden>
+            <section class="bc-section" aria-labelledby="bc-instructions-title">
+  <h2 id="bc-instructions-title" class="bc-section-title">Instructions</h2>
+  <table class="bc-table bc-instruction-table" aria-labelledby="bc-instructions-title">
+    <colgroup><col class="bc-instruction-category"><col><col class="bc-instruction-availability"></colgroup>
+    <thead>
+      <tr><th scope="col">Category</th><th scope="col">Instructions</th><th scope="col">Availability</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="rowgroup" rowspan="2">Logic</th>
+        <td><div class="bc-instruction-codes"><code>XIC</code><code>XIO</code><code>OTE</code><code>OTL</code><code>OTU</code><code>TOG</code><code>ONS</code></div></td>
+        <td>Available</td>
+      </tr>
+      <tr>
+        <td><div class="bc-instruction-codes"><code>BTN</code></div></td>
+        <td data-block="btn">Available</td>
+      </tr>
+    </tbody>
+    <tbody>
+      <tr>
+        <th scope="row">Timers</th>
+        <td><div class="bc-instruction-codes"><code>TON</code><code>TOFF</code></div></td>
+        <td>Available</td>
+      </tr>
+      <tr>
+        <th scope="row">Data</th>
+        <td><div class="bc-instruction-codes"><code>MOV</code><code>ADD</code><code>SUB</code><code>MUL</code><code>DIV</code></div></td>
+        <td>Available</td>
+      </tr>
+      <tr>
+        <th scope="row">Compare</th>
+        <td><div class="bc-instruction-codes"><code>EQU</code><code>NEQ</code><code>GRT</code><code>LES</code><code>GEQ</code><code>LEQ</code></div></td>
+        <td>Available</td>
+      </tr>
+      <tr>
+        <th scope="row">Interface</th>
+        <td><div class="bc-instruction-codes"><code>SRO</code></div></td>
+        <td data-block="sro">Available</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <footer class="bc-footer"><span data-feedback role="status">Ready</span><span>Build Center preview</span></footer>
+  </article>
+  <dialog class="bc-dialog" data-dialog="add" aria-labelledby="bc-add-target-title">
+  <form method="dialog">
+    <h2 id="bc-add-target-title" class="bc-dialog-title">Add Target</h2>
+    <div class="bc-dialog-body">
+      <label class="bc-dialog-field">
+        Board
+        <select class="bc-select cursor-interaction" data-add-board required autofocus>
+          <option value="" disabled selected>Select a board</option>
+        </select>
+      </label>
+      <label class="bc-dialog-field">
+        Build system
+        <select class="bc-select cursor-interaction" data-add-system required>
+          <option value="" disabled selected>Choose a board first</option>
+        </select>
+      </label>
+      <label class="bc-dialog-field">
+        Name (optional)
+        <input class="bc-input" type="text" data-add-name placeholder="Use board name">
+      </label>
+      <div class="bc-dialog-actions">
+        <button class="bc-button cursor-interaction" type="button" data-dialog-cancel>Cancel</button>
+        <button class="bc-button bc-dialog-primary cursor-interaction" type="submit" value="add">Add</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="bc-dialog" data-dialog="remove" aria-labelledby="bc-remove-target-title" aria-describedby="bc-remove-target-description">
+  <form method="dialog">
+    <h2 id="bc-remove-target-title" class="bc-dialog-title">Remove Target</h2>
+    <div class="bc-dialog-body">
+      <p id="bc-remove-target-description">Remove <strong data-remove-target>this target</strong> and its I/O mapping from the project?</p>
+      <div class="bc-dialog-actions">
+        <button class="bc-button cursor-interaction" type="button" data-dialog-cancel autofocus>Cancel</button>
+        <button class="bc-button cursor-interaction" type="submit" value="remove">Remove</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="bc-dialog" data-dialog="warnings" aria-labelledby="bc-deploy-warnings-title">
+  <form method="dialog">
+    <h2 id="bc-deploy-warnings-title" class="bc-dialog-title">Deploy with warnings?</h2>
+    <div class="bc-dialog-body">
+      <ul class="bc-dialog-warning-list" data-deploy-warning-list aria-label="Deployment warnings"></ul>
+      <div class="bc-dialog-actions">
+        <button class="bc-button cursor-interaction" type="button" data-action="review-mapping" autofocus>Review I/O</button>
+        <button class="bc-button cursor-interaction" type="button" data-dialog-cancel>Cancel</button>
+        <button class="bc-button bc-dialog-primary cursor-interaction" type="submit" value="deploy">Deploy Anyway</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+  <script type="application/json" data-measurements>{"esp32":{"GPIO 32|GPIO 18":{"imageBytes":1642,"slots":14,"references":7,"operations":14,"mappings":2,"requiredBytecodeVersion":1},"GPIO 32|GPIO 25":{"imageBytes":1642,"slots":14,"references":7,"operations":14,"mappings":2,"requiredBytecodeVersion":1},"GPIO 32|GPIO 26":{"imageBytes":1642,"slots":14,"references":7,"operations":14,"mappings":2,"requiredBytecodeVersion":1},"GPIO 32|GPIO 27":{"imageBytes":1642,"slots":14,"references":7,"operations":14,"mappings":2,"requiredBytecodeVersion":1},"GPIO 33|GPIO 18":{"imageBytes":1642,"slots":14,"references":7,"operations":14,"mappings":2,"requiredBytecodeVersion":1},"GPIO 33|GPIO 25":{"imageBytes":1642,"slots":14,"references":7,"operations":14,"mappings":2,"requiredBytecodeVersion":1},"GPIO 33|GPIO 26":{"imageBytes":1642,"slots":14,"references":7,"operations":14,"mappings":2,"requiredBytecodeVersion":1},"GPIO 33|GPIO 27":{"imageBytes":1642,"slots":14,"references":7,"operations":14,"mappings":2,"requiredBytecodeVersion":1},"GPIO 34|GPIO 18":{"imageBytes":1642,"slots":14,"references":7,"operations":14,"mappings":2,"requiredBytecodeVersion":1},"GPIO 34|GPIO 25":{"imageBytes":1642,"slots":14,"references":7,"operations":14,"mappings":2,"requiredBytecodeVersion":1},"GPIO 34|GPIO 26":{"imageBytes":1642,"slots":14,"references":7,"operations":14,"mappings":2,"requiredBytecodeVersion":1},"GPIO 34|GPIO 27":{"imageBytes":1642,"slots":14,"references":7,"operations":14,"mappings":2,"requiredBytecodeVersion":1},"GPIO 36|GPIO 18":{"imageBytes":1642,"slots":14,"references":7,"operations":14,"mappings":2,"requiredBytecodeVersion":1},"GPIO 36|GPIO 25":{"imageBytes":1642,"slots":14,"references":7,"operations":14,"mappings":2,"requiredBytecodeVersion":1},"GPIO 36|GPIO 26":{"imageBytes":1642,"slots":14,"references":7,"operations":14,"mappings":2,"requiredBytecodeVersion":1},"GPIO 36|GPIO 27":{"imageBytes":1642,"slots":14,"references":7,"operations":14,"mappings":2,"requiredBytecodeVersion":1},"|":{"imageBytes":1610,"slots":14,"references":7,"operations":14,"mappings":0,"requiredBytecodeVersion":1,"logicalIo":true},"|GPIO 18":{"imageBytes":1626,"slots":14,"references":7,"operations":14,"mappings":1,"requiredBytecodeVersion":1,"logicalIo":true},"|GPIO 25":{"imageBytes":1626,"slots":14,"references":7,"operations":14,"mappings":1,"requiredBytecodeVersion":1,"logicalIo":true},"|GPIO 26":{"imageBytes":1626,"slots":14,"references":7,"operations":14,"mappings":1,"requiredBytecodeVersion":1,"logicalIo":true},"|GPIO 27":{"imageBytes":1626,"slots":14,"references":7,"operations":14,"mappings":1,"requiredBytecodeVersion":1,"logicalIo":true},"GPIO 32|":{"imageBytes":1626,"slots":14,"references":7,"operations":14,"mappings":1,"requiredBytecodeVersion":1,"logicalIo":true},"GPIO 33|":{"imageBytes":1626,"slots":14,"references":7,"operations":14,"mappings":1,"requiredBytecodeVersion":1,"logicalIo":true},"GPIO 34|":{"imageBytes":1626,"slots":14,"references":7,"operations":14,"mappings":1,"requiredBytecodeVersion":1,"logicalIo":true},"GPIO 36|":{"imageBytes":1626,"slots":14,"references":7,"operations":14,"mappings":1,"requiredBytecodeVersion":1,"logicalIo":true}},"simulator":{"bytecodeBytes":46,"downloadPayloadBytes":9076,"instructions":8}}</script>
+</div>
+
+<style>
+  #plc-build-targets-preview {
+    --bc-shell: light-dark(#f1f2f5, #1b1d22);
+    --bc-window-title: light-dark(#e8ecf4, #19202e);
+    --bc-canvas: light-dark(#e8ebf0, #17191e);
+    --bc-sidebar: light-dark(#f2f2f2, #2b2b2b);
+    --bc-panel: light-dark(#fafbfd, #23252b);
+    --bc-header: light-dark(#e2e6ed, #303238);
+    --bc-input: light-dark(#fff, #15171c);
+    --bc-control: light-dark(#f9fbfd, #2b2e36);
+    --bc-hover: light-dark(#e4e9f1, #3b404a);
+    --bc-edge: light-dark(#cbd0d8, #3a3e47);
+    --bc-text: light-dark(#1a222e, #f0f2f6);
+    --bc-muted: light-dark(#536171, #aeb7c3);
+    --bc-blue: light-dark(#185f9b, #8acbf4);
+    --bc-blue-fill: light-dark(#d9ebf8, #153c56);
+    --bc-selection: light-dark(#d8e9f7, #125782);
+    --bc-green: light-dark(#156644, #87d8ab);
+    --bc-amber: light-dark(#8b5206, #e9bd6a);
+    --bc-error: light-dark(#a92b42, #f49b9b);
+    --bc-mono: Consolas, 'Lucida Console', monospace;
+    font: 13px/1.4 'Segoe UI', system-ui, sans-serif;
+  }
+  #plc-build-targets-preview * { box-sizing: border-box; }
+  #plc-build-targets-preview [hidden] { display: none !important; }
+  #plc-build-targets-preview .bc-window {
+    display: flex; flex-direction: column; min-width: 0;
+    color: var(--bc-text); background: var(--bc-shell); border: 1px solid var(--bc-edge);
+    border-radius: 8px; font: 13px/1.4 'Segoe UI', system-ui, sans-serif;
+  }
+  #plc-build-targets-preview :is(.bc-titlebar, .bc-menu, .bc-footer) {
+    display: flex; align-items: center; padding: 5px 10px; min-height: 29px;
+  }
+  #plc-build-targets-preview .bc-titlebar {
+    justify-content: space-between; border-radius: 8px 8px 0 0; background: var(--bc-window-title);
+    border-bottom: 1px solid var(--bc-edge);
+  }
+  #plc-build-targets-preview .bc-titlebar > span { display: flex; align-items: center; gap: 7px; }
+  #plc-build-targets-preview .bc-window-actions { color: var(--bc-muted); }
+  #plc-build-targets-preview .bc-menu { gap: 13px; border-bottom: 1px solid var(--bc-edge); }
+  #plc-build-targets-preview .bc-layout {
+    display: grid; grid-template-columns: 208px minmax(0, 1fr); min-height: 540px;
+  }
+  #plc-build-targets-preview .bc-sidebar { min-width: 0; background: var(--bc-sidebar); border-inline-end: 1px solid var(--bc-edge); }
+  #plc-build-targets-preview .bc-controller {
+    padding: 9px; background: var(--bc-panel); border-bottom: 1px solid var(--bc-edge);
+  }
+  #plc-build-targets-preview .bc-controller-heading {
+    display: flex; justify-content: center; align-items: center; gap: 6px; font-weight: 600; margin-bottom: 8px;
+  }
+  #plc-build-targets-preview :is(.bc-titlebar, .bc-controller, .bc-project, .bc-tree, .bc-section, .bc-button, .bc-pages) :is(i, svg) {
+    display: inline-block; width: 14px; height: 14px; flex: none;
+  }
+  #plc-build-targets-preview :is(.bc-titlebar, .bc-controller-heading, .bc-section-title, .bc-artifact, .bc-device) > :is(i, svg),
+  #plc-build-targets-preview .bc-titlebar > span:first-child > :is(i, svg) { color: var(--bc-blue); }
+  #plc-build-targets-preview .bc-path-row {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 7px;
+  }
+  #plc-build-targets-preview .bc-input,
+  #plc-build-targets-preview .bc-select {
+    min-width: 0; max-width: 100%; min-height: 28px; padding: 4px 6px; font: inherit;
+    color: var(--bc-text); background: var(--bc-input); border: 1px solid var(--bc-edge); border-radius: 4px;
+  }
+  #plc-build-targets-preview .bc-input { width: 100%; font: 12px var(--bc-mono); }
+  #plc-build-targets-preview .bc-command-row {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px;
+    align-items: center; margin-top: 6px; font-size: 12px;
+  }
+  #plc-build-targets-preview .bc-command-row > span { text-align: center; overflow-wrap: anywhere; }
+  #plc-build-targets-preview .bc-command-row .bc-button { padding-inline: 4px; }
+  #plc-build-targets-preview .bc-standalone { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--bc-muted); font-size: 12px; }
+  #plc-build-targets-preview [data-mode][data-value="run"] { color: var(--bc-green); }
+  #plc-build-targets-preview [data-mode][data-value="stop"] { color: var(--bc-amber); }
+  #plc-build-targets-preview [data-mode][data-value="offline"] { color: var(--bc-muted); }
+  #plc-build-targets-preview .bc-project {
+    display: flex; align-items: center; gap: 7px; padding: 7px 10px;
+    background: var(--bc-shell); border-bottom: 1px solid var(--bc-edge); font-weight: 600;
+  }
+  #plc-build-targets-preview .bc-tree { list-style: none; padding: 3px 5px; margin: 0; }
+  #plc-build-targets-preview .bc-tree li { display: flex; align-items: center; gap: 7px; min-height: 25px; padding: 3px 5px; }
+  #plc-build-targets-preview .bc-tree .bc-indent { padding-inline-start: 19px; }
+  #plc-build-targets-preview .bc-tree .bc-private { padding-inline-start: 33px; }
+  #plc-build-targets-preview .bc-selected { background: var(--bc-selection); border-radius: 4px; }
+
+  #plc-build-targets-preview .bc-main { min-width: 0; background: var(--bc-canvas); }
+  #plc-build-targets-preview .bc-page-title {
+    margin: 0; padding: 7px 10px; min-height: 37px; text-align: center;
+    background: var(--bc-shell); font-size: 16px; font-weight: 650;
+  }
+  #plc-build-targets-preview .bc-target-band {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+    padding: 8px 12px; border-bottom: 1px solid var(--bc-edge); background: var(--bc-panel);
+  }
+  #plc-build-targets-preview .bc-target-field, #plc-build-targets-preview .bc-usb-field {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; font-weight: 550;
+  }
+  #plc-build-targets-preview .bc-target-field select { width: 238px; font-weight: 400; }
+  #plc-build-targets-preview .bc-target-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-inline-start: auto; }
+  #plc-build-targets-preview .bc-target-summary {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 6px 12px;
+    color: var(--bc-muted); background: var(--bc-panel); border-bottom: 1px solid var(--bc-edge); font-size: 12px;
+  }
+  #plc-build-targets-preview .bc-target-summary b { font-weight: 600; color: var(--bc-text); margin-inline-end: 4px; }
+  #plc-build-targets-preview .bc-empty { padding: 15px; }
+  #plc-build-targets-preview .bc-button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    min-width: 0; min-height: 28px; padding: 4px 8px; border: 1px solid var(--bc-edge); border-radius: 4px;
+    background: var(--bc-control); color: var(--bc-text); font: inherit; white-space: nowrap;
+  }
+  #plc-build-targets-preview .bc-button:hover:not(:disabled) { background: var(--bc-hover); }
+  #plc-build-targets-preview .bc-button:disabled { opacity: .52; }
+  #plc-build-targets-preview .bc-button.bc-build {
+    margin-inline-start: auto; border-color: var(--bc-blue); background: var(--bc-blue-fill); font-weight: 650;
+  }
+  #plc-build-targets-preview .bc-pages {
+    display: flex; flex-wrap: wrap; align-items: end; gap: 4px; padding: 3px 8px 0;
+    border-bottom: 1px solid var(--bc-edge); background: var(--bc-shell);
+  }
+  #plc-build-targets-preview .bc-pages button {
+    display: flex; align-items: center; gap: 5px; min-height: 29px; padding: 4px 8px;
+    color: var(--bc-text); background: transparent; border: 0; border-bottom: 2px solid transparent;
+    border-radius: 4px 4px 0 0; font: inherit;
+  }
+  #plc-build-targets-preview .bc-pages button:hover { background: var(--bc-hover); }
+  #plc-build-targets-preview .bc-pages button[aria-pressed="true"] { border-bottom-color: var(--bc-blue); background: var(--bc-panel); }
+  #plc-build-targets-preview .bc-pages button[aria-pressed="true"] :is(i, svg) { color: var(--bc-blue); }
+  #plc-build-targets-preview .bc-workspace { padding: 12px; }
+  #plc-build-targets-preview .bc-overview-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 10px; }
+  #plc-build-targets-preview .bc-section { min-width: 0; background: var(--bc-panel); border: 1px solid var(--bc-edge); border-radius: 5px; }
+  #plc-build-targets-preview .bc-section-title {
+    display: flex; align-items: center; gap: 7px; margin: 0; padding: 8px 10px; color: var(--bc-text);
+    background: var(--bc-shell); border-bottom: 1px solid var(--bc-edge); border-radius: 5px 5px 0 0;
+    font-size: 13px; font-weight: 650;
+  }
+  #plc-build-targets-preview .bc-section-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 10px;
+    background: var(--bc-shell); border-bottom: 1px solid var(--bc-edge); border-radius: 5px 5px 0 0;
+  }
+  #plc-build-targets-preview .bc-section-head .bc-section-title { background: transparent; border: 0; padding: 0; }
+  #plc-build-targets-preview .bc-section-body { display: grid; align-content: start; gap: 9px; padding: 10px; }
+  #plc-build-targets-preview .bc-muted { color: var(--bc-muted); }
+  #plc-build-targets-preview small { font-size: 11px; }
+  #plc-build-targets-preview .bc-artifact,
+  #plc-build-targets-preview .bc-device { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  #plc-build-targets-preview :is(.bc-artifact, .bc-device) > div { display: grid; gap: 1px; min-width: 0; }
+  #plc-build-targets-preview :is(.bc-artifact, .bc-device) > div > span { color: var(--bc-muted); font-size: 12px; }
+  #plc-build-targets-preview .bc-artifact strong { font: 12px var(--bc-mono); overflow-wrap: anywhere; }
+  #plc-build-targets-preview .bc-build-status { margin-inline-start: auto; color: var(--bc-muted); font-size: 12px; text-align: right; }
+  #plc-build-targets-preview .bc-build-status[data-value="ready"] { color: var(--bc-green); }
+  #plc-build-targets-preview .bc-build-status[data-value="warning"],
+  #plc-build-targets-preview .bc-build-status[data-value="stale"] { color: var(--bc-amber); }
+  #plc-build-targets-preview .bc-build-status[data-value="blocked"] { color: var(--bc-error); }
+  #plc-build-targets-preview .bc-storage-title {
+    display: flex; align-items: center; gap: 6px; margin: 0; padding-top: 8px;
+    border-top: 1px solid var(--bc-edge); font-size: 13px;
+  }
+  #plc-build-targets-preview .bc-storage-title :is(i, svg) { color: var(--bc-blue); }
+  #plc-build-targets-preview .bc-storage { display: grid; gap: 5px; margin: 0; }
+  #plc-build-targets-preview .bc-storage > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 8px; }
+  #plc-build-targets-preview .bc-storage dd { margin: 0; color: var(--bc-muted); font: 12px var(--bc-mono); }
+  #plc-build-targets-preview .bc-storage [data-measured="true"] { color: var(--bc-text); }
+  #plc-build-targets-preview .bc-build-warnings {
+    border-top: 1px solid var(--bc-edge); padding-top: 8px; color: var(--bc-amber); font-size: 12px;
+  }
+  #plc-build-targets-preview .bc-build-warnings strong { display: flex; align-items: center; gap: 6px; }
+  #plc-build-targets-preview .bc-build-warnings ul { margin: 4px 0 0; padding-inline-start: 18px; }
+  #plc-build-targets-preview .bc-build-warnings button { margin-top: 7px; }
+  #plc-build-targets-preview .bc-deploy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  #plc-build-targets-preview [data-program-transfer] { border-top: 1px solid var(--bc-edge); padding-top: 9px; }
+  #plc-build-targets-preview .bc-deploy-hint { font-size: 12px; }
+  #plc-build-targets-preview .bc-capabilities { margin-top: 10px; }
+  #plc-build-targets-preview .bc-capability-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+  #plc-build-targets-preview .bc-capability-list div {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; padding: 7px 10px;
+    border-bottom: 1px solid var(--bc-edge); align-items: baseline;
+  }
+  #plc-build-targets-preview .bc-capability-list div:nth-child(odd) { border-inline-end: 1px solid var(--bc-edge); }
+  #plc-build-targets-preview .bc-capability-list div:nth-last-child(-n+2) { border-bottom: 0; }
+  #plc-build-targets-preview .bc-capability-list dd { margin: 0; color: var(--bc-muted); text-align: right; }
+  #plc-build-targets-preview .bc-capability-list dd[data-supported="true"] { color: var(--bc-text); }
+  #plc-build-targets-preview .bc-table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: start; }
+  #plc-build-targets-preview .bc-table :is(th, td) { text-align: start; padding: 6px 10px; vertical-align: middle; overflow-wrap: anywhere; }
+  #plc-build-targets-preview .bc-table thead { background: var(--bc-header); color: var(--bc-text); font-size: 12px; }
+  #plc-build-targets-preview .bc-table tr { border-bottom: 1px solid var(--bc-edge); }
+  #plc-build-targets-preview .bc-table tbody tr:last-child { border-bottom: 0; }
+  #plc-build-targets-preview .bc-table code { font: 12px var(--bc-mono); }
+  #plc-build-targets-preview .bc-footer {
+    justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; border-top: 1px solid var(--bc-edge); font-size: 12px;
+  }
+  #plc-build-targets-preview .bc-footer span:last-child { color: var(--bc-muted); }
+  #plc-build-targets-preview .bc-footer [data-error="true"] { color: var(--bc-error); }
+  @media (max-width: 820px) {
+    #plc-build-targets-preview .bc-layout { grid-template-columns: 192px minmax(0, 1fr); }
+    #plc-build-targets-preview .bc-overview-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 570px) {
+    #plc-build-targets-preview .bc-layout { grid-template-columns: minmax(0, 1fr); }
+    #plc-build-targets-preview .bc-sidebar { border-inline-end: 0; border-bottom: 1px solid var(--bc-edge); }
+    #plc-build-targets-preview :is(.bc-project, .bc-tree) { display: none; }
+    #plc-build-targets-preview .bc-controller { border-bottom: 0; }
+    #plc-build-targets-preview .bc-target-field { width: 100%; justify-content: space-between; }
+    #plc-build-targets-preview .bc-target-field select { max-width: 65%; }
+    #plc-build-targets-preview .bc-capability-list { grid-template-columns: minmax(0, 1fr); }
+    #plc-build-targets-preview .bc-capability-list div:nth-child(odd) { border-inline-end: 0; }
+    #plc-build-targets-preview .bc-capability-list div:nth-last-child(2) { border-bottom: 1px solid var(--bc-edge); }
+    #plc-build-targets-preview .bc-table :is(th, td) { padding-inline: 6px; }
+  }
+  @media (pointer: coarse) {
+    #plc-build-targets-preview :is(button, select, input) { min-height: 44px; }
+  }
+  #plc-build-targets-preview .bc-dialog {
+  box-sizing: border-box;
+  inline-size: min(420px, calc(100% - 24px));
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--bc-edge);
+  border-radius: 7px;
+  background: var(--bc-panel);
+  color: var(--bc-text);
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+#plc-build-targets-preview .bc-dialog::backdrop { background: light-dark(rgb(26 35 48 / 28%), rgb(0 0 0 / 52%)); }
+#plc-build-targets-preview .bc-dialog-title {
+  margin: 0;
+  padding: 9px 14px;
+  border-block-end: 1px solid var(--bc-edge);
+  background: var(--bc-header);
+  color: var(--bc-text);
+  font: inherit;
+  font-weight: 500;
+}
+#plc-build-targets-preview .bc-dialog-body { display: grid; gap: 12px; padding: 14px; }
+#plc-build-targets-preview .bc-dialog-body p { margin: 0; }
+#plc-build-targets-preview .bc-dialog-field { display: grid; gap: 4px; }
+#plc-build-targets-preview .bc-dialog-field :is(.bc-select, .bc-input) { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; }
+#plc-build-targets-preview .bc-dialog-warning-list { display: grid; gap: 5px; margin: 0; padding-inline-start: 20px; }
+#plc-build-targets-preview .bc-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+#plc-build-targets-preview .bc-dialog-primary { border-color: var(--bc-blue); background: var(--bc-blue-fill); color: var(--bc-text); }
+  #plc-build-targets-preview :is(.bc-map-table, .bc-instruction-table) {
+  inline-size: 100%;
+  table-layout: fixed;
+}
+#plc-build-targets-preview :is(.bc-map-direction, .bc-instruction-category) { width: clamp(66px, 19%, 108px); }
+#plc-build-targets-preview .bc-map-channel { width: 39%; }
+#plc-build-targets-preview .bc-instruction-availability { width: 32%; }
+#plc-build-targets-preview :is(.bc-map-table, .bc-instruction-table) :is(th, td) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#plc-build-targets-preview .bc-map-table .bc-select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+#plc-build-targets-preview :is(.bc-map-tag, .bc-instruction-codes code) {
+  color: var(--bc-text);
+  font-family: var(--bc-mono);
+}
+#plc-build-targets-preview .bc-map-type { display: block; margin-block-start: 2px; font-size: 11px; }
+#plc-build-targets-preview .bc-map-feedback { margin: 0; padding: 8px 10px; border-top: 1px solid var(--bc-edge); }
+#plc-build-targets-preview .bc-instruction-codes { display: flex; flex-wrap: wrap; gap: 3px 8px; }
+</style>
+
+
+
+<script>
+  (() => {
+    const root = document.getElementById('plc-build-targets-preview');
+    const find = selector => root.querySelector(selector);
+    const action = name => find(`[data-action="${name}"]`);
+    const setText = (selector, value) => { find(selector).textContent = value; };
+    const measurements = JSON.parse(find('[data-measurements]').textContent);
+    const boards = {
+      esp32: {
+        name: 'ESP32-DevKitC-32', systems: ['limited', 'native'], path: '192.168.1.50',
+        channels: { input: ['GPIO 36', 'GPIO 32', 'GPIO 33', 'GPIO 34'], output: ['GPIO 18', 'GPIO 25', 'GPIO 26', 'GPIO 27'] }
+      },
+      simulator: {
+        name: 'Local Simulator', systems: ['advanced'], path: '127.0.0.1', virtual: true,
+        channels: { input: ['Virtual input'], output: ['Virtual output'] }
+      },
+      arduino: {
+        name: 'Arduino Uno R3', systems: ['native'], path: '',
+        channels: { input: ['D2', 'D3', 'D4'], output: ['D8', 'D9', 'D10'] }
+      },
+      minipc: {
+        name: 'Mini PC', systems: ['advanced'], path: '192.168.1.60',
+        channels: { input: ['DI 01', 'DI 02', 'DI 03'], output: ['DO 01', 'DO 02', 'DO 03'] }
+      }
+    };
+    const systems = {
+      native: { name: 'Native Code', format: 'Compiled firmware', online: false, upload: false, edits: false },
+      limited: { name: 'VM Limited', format: 'Program image', online: true, upload: false, edits: false },
+      advanced: { name: 'VM Advanced', format: 'Ladder bytecode', online: true, upload: true, edits: true }
+    };
+    const programs = {
+      'esp32:limited': {
+        filename: 'Supply Fan.plc', kind: 'ESP32 program image',
+        storage: [['Program image size', 'imageBytes', ' B'], ['Scalar value slots', 'slots', ''], ['Operand references', 'references', '']]
+      },
+      'simulator:advanced': {
+        filename: 'Supply Fan.ladder.json', kind: 'Simulator program',
+        storage: [['Compiled instruction stream', 'bytecodeBytes', ' B'], ['Download payload size', 'downloadPayloadBytes', ' B']]
+      }
+    };
+    const planned = system => system === 'native' ? 'Native Code toolchain planned.' : 'Mini PC runtime planned.';
+    const targets = new Map();
+    let nextTargetId = 0;
+    const ui = { selected: '', page: 'overview' };
+    const targetSelect = find('[data-target]');
+    const pathField = find('[data-path]');
+    const port = find('[data-port]');
+    const feedback = find('[data-feedback]');
+    const storage = find('[data-storage]');
+    const buildStatus = find('[data-build-status]');
+    const mapSelects = [...root.querySelectorAll('[data-map]')];
+    const pages = [...root.querySelectorAll('[data-page]')];
+    const views = [...root.querySelectorAll('[data-view]')];
+    const dialogs = Object.fromEntries([...root.querySelectorAll('[data-dialog]')].map(dialog => [dialog.dataset.dialog, dialog]));
+    const boardSelect = find('[data-add-board]');
+    const systemSelect = find('[data-add-system]');
+    const nameField = find('[data-add-name]');
+    let pendingDeploy = null;
+
+    function createTarget(boardId, systemId, name = '') {
+      const board = boards[boardId];
+      const id = String(++nextTargetId);
+      targets.set(id, {
+        boardId, systemId, name: name || `${board.name} · ${systems[systemId].name}`,
+        path: board.path, port: 'COM3', connected: false, running: false, state: 'empty',
+        report: null, warnings: [], reviewed: false, feedback: 'Ready', error: false,
+        map: { input: board.channels.input[0], output: board.channels.output[0] }
+      });
+      return id;
+    }
+
+    function showPage() {
+      for (const page of pages) page.setAttribute('aria-pressed', String(page.dataset.page === ui.page));
+      for (const view of views) view.hidden = view.dataset.view !== ui.page;
+    }
+
+    function rememberView() {
+      const current = targets.get(ui.selected);
+      const modelContent = current ? { board: current.boardId, buildSystem: current.systemId } : {};
+      const privateContent = { ...modelContent, page: ui.page };
+      window.openai?.setWidgetState?.({ modelContent, privateContent })?.catch(() => {});
+    }
+
+    function restoreView(saved) {
+      const previous = saved?.privateContent;
+      const match = [...targets].find(([, item]) => item.boardId === previous?.board && item.systemId === previous?.buildSystem);
+      if (match) ui.selected = match[0];
+      if (views.some(view => view.dataset.view === previous?.page)) ui.page = previous.page;
+      renderTarget();
+    }
+
+    function replaceLabel(button, label, icon) {
+      const caption = button.querySelector('span');
+      if (caption.textContent === label) return;
+      caption.textContent = label;
+      if (!icon) return;
+      const glyph = document.createElement('i');
+      glyph.dataset.lucide = icon;
+      glyph.setAttribute('aria-hidden', 'true');
+      caption.previousElementSibling.replaceWith(glyph);
+      globalThis.lucide?.createIcons();
+    }
+
+    function renderTarget() {
+      targetSelect.replaceChildren(...[...targets].map(([id, item]) => new Option(item.name, id)));
+      if (!targets.size) targetSelect.add(new Option('No targets', ''));
+      targetSelect.value = ui.selected;
+      const current = targets.get(ui.selected);
+      action('remove-target').disabled = targetSelect.disabled = !current;
+      for (const control of root.querySelectorAll('[data-target-summary], [data-workspace], .bc-pages')) control.hidden = !current;
+      find('[data-empty-targets]').hidden = !!current;
+      if (!current) {
+        find('[data-runtime-controls]').hidden = true;
+        find('[data-standalone]').hidden = false;
+        setText('[data-standalone] span', 'No target selected');
+        feedback.textContent = 'Add a build target';
+        feedback.dataset.error = 'false';
+        return;
+      }
+
+      const board = boards[current.boardId];
+      const system = systems[current.systemId];
+      const program = programs[`${current.boardId}:${current.systemId}`];
+      const flashLabel = current.systemId === 'native' ? 'Flash program' : current.boardId === 'esp32' ? 'Flash & Set Up' : '';
+      setText('[data-board]', board.name);
+      setText('[data-backend]', system.name);
+      setText('[data-artifact-kind]', program?.kind ?? system.format);
+      setText('[data-device]', current.boardId === 'esp32' && system.online ? 'ESP32 runtime' : board.name);
+      setText('[data-device-detail]', current.boardId === 'esp32' && system.online ? 'Firmware 0.8.0 · Bytecode 6'
+        : current.systemId === 'native' ? 'C++ build · USB programming' : board.virtual ? 'Local runtime · Online edits' : 'PLC service · Ethernet');
+      setText('[data-standalone] span', 'Standalone · USB flash');
+      find('[data-runtime-controls]').hidden = !system.online;
+      find('[data-standalone]').hidden = system.online;
+      find('[data-usb]').hidden = !flashLabel;
+      find('[data-program-transfer]').hidden = !system.online;
+      action('upload').hidden = !system.upload;
+      action('build').disabled = !program;
+      if (flashLabel) replaceLabel(action('flash'), flashLabel);
+      pathField.value = current.path;
+      port.value = current.port;
+
+      const capabilities = [
+        ['Runtime controls', system.online ? 'Connect · Run · Stop' : 'Standalone', system.online],
+        ['Live values', system.online ? 'Read / write' : 'Unavailable', system.online],
+        ['Deploy program', system.online ? 'Download in Stop' : 'Build and flash', true],
+        ['Upload project', system.upload ? 'Ladder and live values' : 'Unavailable', system.upload],
+        ['Online rung edits', system.edits ? 'Verify → Apply' : 'Unavailable', system.edits],
+        ['Program format', system.format, true]
+      ];
+      find('[data-capabilities]').innerHTML = capabilities.map(([label, value, supported]) =>
+        `<div><dt>${label}</dt><dd data-supported="${supported}">${value}</dd></div>`).join('');
+
+      for (const select of mapSelects) {
+        const direction = select.dataset.map;
+        const pinOptions = board.channels[direction].map(pin => new Option(pin, pin));
+        select.replaceChildren(...(board.virtual ? pinOptions : [new Option('Unassigned', ''), ...pinOptions]));
+        select.value = current.map[direction];
+        select.disabled = !!board.virtual;
+      }
+      setText('[data-block="btn"]', system.online ? 'Available' : 'Needs an online runtime');
+      setText('[data-block="sro"]', current.boardId === 'minipc' ? 'Needs a GPIO adapter' : 'Available');
+      showPage();
+      renderState(current, program);
+    }
+
+    function renderState(current, program = programs[`${current.boardId}:${current.systemId}`]) {
+      const board = boards[current.boardId];
+      const system = systems[current.systemId];
+      const compiled = !!current.report;
+      const online = current.connected && system.online;
+      replaceLabel(action('connect'), online ? 'Disconnect' : 'Connect', online ? 'unlink' : 'link');
+      replaceLabel(action('mode'), current.running ? 'Stop' : 'Run', current.running ? 'square' : 'play');
+      setText('[data-connection]', online ? 'Connected' : 'Disconnected');
+      const mode = find('[data-mode]');
+      mode.textContent = online ? (current.running ? 'Run' : 'Stop') : '—';
+      mode.dataset.value = online ? (current.running ? 'run' : 'stop') : 'offline';
+      pathField.readOnly = online;
+      action('mode').disabled = !online;
+      action('download').disabled = !online || current.running || !compiled;
+      action('upload').disabled = !online || !program;
+      action('flash').disabled = online || (!system.online && !compiled);
+
+      const storageRows = program?.storage ?? [['Artifact size', '', '']];
+      storage.innerHTML = storageRows.map(([label, key, unit]) => {
+        const value = current.report?.[key];
+        return `<div><dt>${label}</dt><dd data-measured="${Number.isFinite(value)}">${Number.isFinite(value) ? `${value.toLocaleString('en-US')}${unit}` : '—'}</dd></div>`;
+      }).join('');
+      setText('[data-artifact]', compiled ? program.filename : '—');
+      buildStatus.dataset.value = current.state;
+      buildStatus.textContent = !program ? 'Toolchain pending' : {
+        empty: 'No build yet', ready: 'Build complete', warning: 'Built with warnings', stale: 'Rebuild needed', blocked: 'No image produced'
+      }[current.state];
+      setText('[data-measurement-note]', !program ? planned(current.systemId) : current.report?.logicalIo
+        ? 'Measured with unassigned I/O compiled as internal tags.' : compiled ? 'Measured from the Supply Fan build.'
+          : current.state === 'blocked' ? 'No measured build is available for this mapping.' : 'Build the program to measure its output.');
+
+      const missing = Object.values(current.map).filter(pin => !pin).length;
+      setText('[data-map-feedback]', board.virtual ? 'The simulator uses the tag values directly.'
+        : missing ? `${missing} of 2 tags unassigned · Review at build` : '2 of 2 tags mapped');
+      find('[data-build-warnings]').hidden = !current.warnings.length;
+      fillWarnings(find('[data-build-warning-list]'), current.warnings);
+      feedback.textContent = current.feedback;
+      feedback.dataset.error = String(current.error);
+      setText('[data-deploy-hint]', !program ? planned(current.systemId) : !online ? 'Connect to download the program.'
+        : current.running ? 'Stop the controller to download.' : !compiled ? 'Build to create a program image.'
+          : current.warnings.length && !current.reviewed ? 'Review the I/O warnings before downloading.' : 'Ready to download in Stop.');
+    }
+
+    function fillWarnings(list, warnings) {
+      list.replaceChildren(...warnings.map(message => {
+        const item = document.createElement('li');
+        item.textContent = message;
+        return item;
+      }));
+    }
+
+    function build(current) {
+      current.report = current.boardId === 'simulator' ? measurements.simulator
+        : measurements.esp32[`${current.map.input}|${current.map.output}`] ?? null;
+      current.reviewed = false;
+      current.warnings = [];
+      if (!current.map.input) current.warnings.push('Input.Fan_Proven is unassigned. It would read FALSE on hardware.');
+      if (!current.map.output) current.warnings.push('Output.Fan_Command is unassigned. The tag would drive no physical output.');
+      current.state = !current.report ? 'blocked' : current.warnings.length ? 'warning' : 'ready';
+      current.error = false;
+      current.feedback = current.state === 'warning' ? 'Build complete with I/O warnings.'
+        : current.report ? 'Build measurements updated.' : 'Review the unassigned I/O warnings.';
+    }
+
+    function configureSystems() {
+      systemSelect.replaceChildren(...boards[boardSelect.value].systems.map(id =>
+        new Option(id === 'native' ? 'Native Code · planned' : systems[id].name, id)));
+    }
+
+    function openTargetPicker() {
+      boardSelect.replaceChildren(...Object.entries(boards).map(([id, board]) => new Option(board.name, id)));
+      boardSelect.value = 'arduino';
+      nameField.value = '';
+      configureSystems();
+      dialogs.add.showModal();
+    }
+
+    function showWarnings(current, deployment = null) {
+      pendingDeploy = deployment;
+      fillWarnings(find('[data-deploy-warning-list]'), current.warnings);
+      setText('#bc-deploy-warnings-title', deployment ? 'Deploy with warnings?' : 'I/O Warnings');
+      const confirm = dialogs.warnings.querySelector('button[type="submit"]');
+      confirm.hidden = !deployment;
+      confirm.disabled = !current.report;
+      dialogs.warnings.showModal();
+    }
+
+    function deploy(current, command) {
+      current.feedback = command === 'download' ? 'Download preview complete · Stop'
+        : current.systemId === 'native' ? `Flash preview complete · ${current.port}` : `Firmware setup preview complete · ${current.port}`;
+      current.error = false;
+      renderState(current);
+    }
+
+    function submitDialog(dialog) {
+      if (!dialog.querySelector('form').reportValidity()) return;
+      const current = targets.get(ui.selected);
+      switch (dialog.dataset.dialog) {
+        case 'add':
+          ui.selected = createTarget(boardSelect.value, systemSelect.value, nameField.value.trim());
+          ui.page = 'overview';
+          renderTarget();
+          rememberView();
+          break;
+        case 'remove':
+          targets.delete(ui.selected);
+          ui.selected = targets.keys().next().value ?? '';
+          renderTarget();
+          rememberView();
+          break;
+        case 'warnings':
+          if (current?.report && pendingDeploy) {
+            current.reviewed = true;
+            deploy(current, pendingDeploy);
+          }
+          break;
+      }
+      dialog.close();
+      if (!targets.size) action('add-target').focus();
+    }
+
+    targetSelect.addEventListener('change', () => {
+      ui.selected = targetSelect.value;
+      renderTarget();
+      rememberView();
+    });
+    boardSelect.addEventListener('change', configureSystems);
+    pathField.addEventListener('input', () => { targets.get(ui.selected).path = pathField.value.trim(); });
+    port.addEventListener('change', () => { targets.get(ui.selected).port = port.value; });
+    for (const select of mapSelects) {
+      select.addEventListener('change', () => {
+        const current = targets.get(ui.selected);
+        current.map[select.dataset.map] = select.value;
+        current.report = null;
+        current.warnings = [];
+        current.reviewed = false;
+        current.state = 'stale';
+        current.feedback = 'I/O mapping changed. Build to update storage data.';
+        current.error = false;
+        renderState(current);
+      });
+    }
+
+    root.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button || button.disabled) return;
+      if (button.type === 'submit') {
+        event.preventDefault();
+        submitDialog(button.closest('dialog'));
+        return;
+      }
+      if (button.hasAttribute('data-dialog-cancel')) {
+        button.closest('dialog').close();
+        return;
+      }
+      if (button.dataset.page) {
+        ui.page = button.dataset.page;
+        showPage();
+        rememberView();
+        return;
+      }
+
+      const command = button.dataset.action;
+      if (command === 'add-target') {
+        openTargetPicker();
+        return;
+      }
+      const current = targets.get(ui.selected);
+      if (!current) return;
+      current.error = false;
+      switch (command) {
+        case 'remove-target':
+          setText('[data-remove-target]', current.name);
+          dialogs.remove.showModal();
+          return;
+        case 'review-warnings': showWarnings(current); return;
+        case 'review-mapping':
+          dialogs.warnings.close();
+          ui.page = 'io';
+          showPage();
+          pages.find(page => page.dataset.page === 'io').focus();
+          rememberView();
+          return;
+        case 'build': build(current); break;
+        case 'connect':
+          if (!current.connected && !current.path) {
+            current.error = true;
+            current.feedback = 'Enter a controller path.';
+            pathField.focus();
+            break;
+          }
+          current.connected = !current.connected;
+          current.running = false;
+          current.feedback = current.connected ? 'Connected · Stop' : 'Disconnected';
+          break;
+        case 'mode':
+          current.running = !current.running;
+          current.feedback = current.running ? 'Controller in Run' : 'Controller in Stop';
+          break;
+        case 'flash':
+        case 'download':
+          if ((command === 'download' || current.systemId === 'native') && current.warnings.length && !current.reviewed)
+            showWarnings(current, command);
+          else deploy(current, command);
+          return;
+        case 'upload': current.feedback = 'Upload preview complete'; break;
+      }
+      renderState(current);
+    });
+
+    ui.selected = createTarget('esp32', 'limited');
+    createTarget('simulator', 'advanced');
+    restoreView(window.openai?.widgetState);
+    window.addEventListener('openai:set_globals', event => restoreView(event.detail?.globals?.widgetState));
+  })();
+</script>

@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rungbrandt — Supply Fan</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --band: light-dark(#f1f2f5, #1b1d22);
+    --line: light-dark(#cbd0d8, #3a3e47);
+    --sidebar: light-dark(#e8ecf1, #292b30);
+    --control: light-dark(white, #2c3037);
+    --hover: light-dark(#e5e8ee, #333740);
+    --edit: light-dark(#dcecfb, #203e59);
+    --edge: light-dark(#3784bd, #63b5ef);
+    --selected: light-dark(#9accef, #115b90);
+    font: 14px/1.3 "Segoe UI", system-ui, sans-serif;
+    color: light-dark(#141414, white);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; display: grid; grid-template: 35px 1fr 44px / 226px 1fr; height: 100vh; min-height: 490px; min-width: 790px; background: var(--band); }
+  button, input, select { font: inherit; color: inherit; background: var(--control); border: 1px solid var(--line); border-radius: 4px; min-width: 0; height: 29px; padding: 3px 8px; }
+  button, .row, nav > *, header, footer, .menu { display: flex; align-items: center; gap: 6px; }
+  button { white-space: nowrap; justify-content: center; }
+  input { background: light-dark(white, #1b1d22); padding-inline: 5px; width: 100%; }
+  button:enabled:hover, nav button:hover { background: var(--hover); }
+  button:enabled:active { background: light-dark(#d7dce5, #40454f); }
+  button:disabled { color: light-dark(#536275, #a1abba); opacity: .65; }
+  :focus-visible { outline: 2px solid var(--edge); outline-offset: 1px; }
+  svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.4; }
+  .menu, footer { grid-column: 1 / -1; padding: 0 10px; gap: 12px; border-bottom: 1px solid var(--line); }
+  footer { border-top: 1px solid var(--line); border-bottom: none; justify-content: space-between; }
+  aside { background: var(--sidebar); border-right: 1px solid var(--line); overflow: auto; }
+  header { height: 45px; padding: 8px; background: var(--band); border-bottom: 1px solid var(--line); font-weight: 600; }
+  nav { padding: 4px 5px; }
+  nav > * { width: 100%; padding: 3px 7px; height: 25px; border: none; background: none; justify-content: start; }
+  nav .nested { padding-left: 23px; }
+  hr { border-top: 1px solid var(--line); height: 1px; margin: 5px auto; width: 94%; padding: 0; }
+  main, .pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  main { background: light-dark(white, #2b2b2b); }
+  main header { position: relative; justify-content: center; font-size: 16px; }
+  header button { position: absolute; right: 8px; font-size: 14px; font-weight: 400; }
+  header .back { left: 8px; right: auto; }
+  .item { width: 100%; background: none; height: auto; min-height: 26px; justify-content: start; border: none; border-radius: 0; padding: 3px 10px; text-align: left; }
+  [aria-current], .item[aria-pressed=true] { background: var(--selected); }
+  .edit { margin-top: auto; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 6px 10px; background: var(--edit); border-top: 2px solid var(--edge); padding: 7px 10px; }
+  .edit .row { flex-wrap: wrap; }
+  .edit.top { margin-top: 0; border-top: none; border-bottom: 2px solid var(--edge); }
+  .edit .name { width: 138px; max-width: 100%; }
+  .edit.top .name { width: 155px; }
+  .delete:enabled { color: light-dark(#a92b42, #f49b9b); }
+  .pair { display: flex; gap: 6px; }
+  .pair button { width: 32px; padding: 5px; }
+  .edit[hidden], .tag[hidden] { display: none; }
+  .tags { flex: 1; overflow: auto; }
+  .table.tag { grid-template-columns: 2.4fr 1.2fr 1.15fr 2.4fr; column-gap: 11px; min-height: 25px; }
+  .tag > :first-child { padding-left: 23px; }
+  .tag.member > :first-child { padding-left: 43px; font-weight: 400; }
+  .tag-group { position: relative; }
+  .disclosure { position: absolute; top: 4px; left: 12px; width: 18px; height: 18px; padding: 1px; }
+  .disclosure[aria-expanded=true] svg { transform: rotate(90deg); }
+  .Input { color: light-dark(#005346, #68ded6); }
+  .Output { color: light-dark(#693e00, #ffd075); }
+  dialog { width: 458px; color: inherit; background: light-dark(#eceef2, #25272b); padding: 16px; border: 1px solid var(--line); border-radius: 6px; }
+  dialog form { display: grid; gap: 9px; }
+  dialog .row { justify-content: end; }
+  .split { flex: 1; min-height: 0; display: grid; grid-template-columns: 204px minmax(0,1fr); grid-template-rows: minmax(0,1fr); }
+  .split aside { padding: 6px; }
+  .split .pane[hidden] { display: none; }
+  .built-in > b { padding: 6px 10px; border-bottom: 1px solid var(--line); background: light-dark(#eceef2, #25272b); }
+  details { padding: 4px 0; }
+  summary { font-weight: 600; padding: 3px 6px; }
+  .table { display: grid; grid-template-columns: 1.2fr 1.15fr 1fr; gap: 8px; padding: 5px 10px; }
+  .member-table { flex: 1; overflow: auto; }
+  .member-table .table { min-width: 500px; grid-template-columns: minmax(110px,1.5fr) minmax(116px,1.25fr) minmax(98px,1fr) 3fr; align-items: start; }
+  .member-table .item { padding-block: 3px; }
+  .member-table .item > * { white-space: normal; overflow-wrap: anywhere; text-align: left; }
+  .table > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .heading { background: light-dark(#e2e6ed, #303238); color: light-dark(#394454, #dce1ea); font: 600 12px/18px "Segoe UI", sans-serif; }
+  .fields { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px 8px; }
+  label { display: grid; gap: 3px; min-width: 0; }
+  .apply { justify-self: start; color: white; background: light-dark(#246294, #205d89); }
+  .apply:hover:enabled { background: light-dark(#184b77, #2b709e); }
+  .canvas { flex: 1; background: light-dark(white, black); font: 12px Consolas, monospace; padding: 36px 32px; }
+  .rung { display: flex; align-items: center; justify-content: space-around; height: 98px; border-inline: 2px solid #888; background: linear-gradient(#888,#888) center / 100% 2px no-repeat; }
+  .rung span { text-align: center; white-space: pre-line; padding: 6px; margin-bottom: 14px; background: var(--selected); border-radius: 4px; }
+  @media (max-width: 960px) { .fields { grid-template-columns: 1fr 1fr; } }
+</style>
+<div class="menu">File <span>Edit</span> Help</div>
+<aside><header><i data-icon="controller"></i> Offline</header>
+  <nav aria-label="Project">
+    <span><i data-icon="cross"></i>Cross Reference</span><hr>
+    <span><i data-icon="project"></i>Project</span><button data-page="global"><i data-icon="tag"></i>Global Tags</button>
+    <button data-page="routines"><i data-icon="folder"></i>Routines</button>
+    <button data-page="types"><i data-icon="types"></i>Data Types</button>
+    <span><i data-icon="module"></i>Modules</span><hr>
+    <button data-page="targets"><i data-icon="io"></i>Build and Connect</button>
+    <span class="nested"><i data-icon="sim"></i>Simulator</span>
+  </nav>
+</aside>
+<main></main>
+<footer><span role="status">Offline</span><small>⚠ 0　⊗ 0</small></footer>
+<script>
+  const theme = new URLSearchParams(location.search).get('theme');
+  if (['dark', 'light'].includes(theme)) document.documentElement.style.colorScheme = theme;
+  const paths = {
+    trash: 'M2 4H14 M6 4V2H10V4 M3.5 4L4.25 14H11.75L12.5 4 M6.5 6.5V11.5 M9.5 6.5V11.5',
+    up: 'M8 14V2 M3 7l5-5 5 5', down: 'M8 2v12 M3 9l5 5 5-5',
+    back: 'M14 8H2 M7 3L2 8l5 5', expand: 'M6 3l5 5-5 5',
+    edit: 'M2 14l1-4 8.5-8.5 3 3L6 13z M10 3l3 3', routine: 'M3 2v12 M13 2v12 M3 5h10 M3 11h10',
+    controller: 'M2 4h12v8H2z M5 7h.2 M8 7h.2 M11 7h.2 M5 9h6', folder: 'M2 4h5l2 2h5v7H2z',
+    tag: 'M2 3h6l6 6-6 6-6-6z M5 6h.2', sim: 'M2 3h12v8H2z M8 11v3 M5 14h6',
+    types: 'M2 2h5v5H2z M9 2h5v5H9z M2 9h5v5H2z M9 9h5v5H9z',
+    project: 'M3 2h6l4 4v8H3z M6 8h4 M6 11h4', module: 'M8 2l6 3v6l-6 3-6-3V5z M2 5l6 3 6-3 M8 8v6',
+    cross: 'M2 3h4 M4 3v10 M4 8h3 M4 13h3 M9 3h5 M9 8h5 M9 13h5',
+    io: 'M4 4h8v8H4z M6 6h4v4H6z M2 6h2 M2 10h2 M12 6h2 M12 10h2 M6 2v2 M10 2v2 M6 12v2 M10 12v2'
+  };
+  const $ = selector => document.querySelector(selector);
+  const icon = name => '<svg aria-hidden="true" viewBox="0 0 16 16"><path d="' + paths[name] + '"/></svg>';
+  document.querySelectorAll('[data-icon]').forEach(el => el.outerHTML = icon(el.dataset.icon));
+  const trash = label => '<button class="delete">' + icon('trash') + label + '</button>';
+  const moveButtons = '<div class="pair"><button title="Move Up" aria-label="Move Up">' + icon('up') +
+    '</button><button title="Move Down" aria-label="Move Down">' + icon('down') + '</button></div>';
+  const rename = '<input class="name" aria-label="Name"><button id="rename">' + icon('edit') + 'Rename</button>';
+  const main = $('main'), routines = ['Main', 'Status'];
+  let current = 0;
+  function show(page, pid = false) {
+    document.querySelectorAll('nav .routine').forEach(el => el.remove());
+    routines.forEach((name, i) => {
+      const link = document.createElement('button');
+      link.className = 'nested routine';
+      link.innerHTML = icon('routine');
+      link.append(name);
+      link.onclick = () => { current = i; show('ladder'); };
+      if (current === i && ['ladder', 'private'].includes(page)) link.setAttribute('aria-current','page');
+      $('[data-page=types]').before(link);
+    });
+    document.querySelectorAll('[data-page]').forEach(link => {
+      if (link.dataset.page === page) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+      link.onclick = () => show(link.dataset.page);
+    });
+    const screens = {
+      global: ['Global Tags', '+ Tag', () => tagList(true)],
+      private: ['Private Tags · ' + routines[current], '+ Tag', () => tagList(false)],
+      routines: ['Routines · Execution order', '+ Routine', routineList],
+      types: ['Data Types', '+ Structure', types],
+      targets: ['Build and Connect', '+ Target', targets],
+      ladder: ['Routine · ' + routines[current], icon('tag') + 'Private Tags', ladder]
+    };
+    const [title, action, render] = screens[page];
+    main.innerHTML = '<header><span></span><button id="add">' + action + '</button></header>';
+    $('main header span').textContent = title;
+    render(pid);
+  }
+  function routineList() {
+    routines.forEach((name, i) => {
+      const item = document.createElement('button');
+      item.className = 'item';
+      item.setAttribute('aria-pressed', current === i);
+      item.innerHTML = String(i + 1).padStart(2, '0') + ' <b></b> · 2 rungs';
+      item.querySelector('b').textContent = name;
+      item.onclick = () => { current = i; show('routines'); };
+      main.append(item);
+    });
+    main.insertAdjacentHTML('beforeend', '<div class="edit"><div class="row">' + rename + moveButtons +
+      '<button id="open">' + icon('routine') + 'Open Ladder</button></div>' + trash('Delete') + '</div>');
+    $('.name').value = routines[current];
+    $('#rename').onclick = () => { routines[current] = $('.name').value.trim() || routines[current]; show('routines'); };
+    $('#add').onclick = () => { current = routines.push('Routine' + routines.length) - 1; show('routines'); };
+    $('#open').onclick = () => show('ladder');
+    $('.delete').disabled = routines.length === 1;
+    $('.delete').onclick = () => { routines.splice(current, 1); current = 0; show('routines'); };
+    document.querySelectorAll('.pair button').forEach((button, i) => {
+      const to = current + (i ? 1 : -1);
+      button.disabled = to < 0 || to >= routines.length;
+      button.onclick = () => { routines.splice(to, 0, ...routines.splice(current, 1)); current = to; show('routines'); };
+    });
+  }
+  function tagList(global) {
+    if (!global) {
+      $('main header').insertAdjacentHTML('afterbegin', '<button class="back">' + icon('back') + 'Ladder</button>');
+      $('.back').onclick = () => show('ladder');
+    }
+    main.insertAdjacentHTML('beforeend', `
+      <div class="table tag heading"><span>Name</span><span>Type</span><span>Value</span><span>Description</span></div>
+      <div class="tags"></div>
+      <div class="edit" hidden><div class="row"><button id="editTag">${icon('edit')}Edit Tag…</button>${moveButtons}</div>${trash('Delete Tag')}</div>
+      <dialog><form method="dialog"><b>Edit Tag</b>
+        <label>Name<input id="tagName" required pattern="[A-Za-z_][A-Za-z0-9_]*"></label>
+        <label>Description<input id="tagDescription"></label>
+        <div class="row"><button value="cancel" formnovalidate>Cancel</button><button value="save" class="apply">Save</button></div>
+      </form></dialog>`);
+    const [up, down] = document.querySelectorAll('.pair button');
+    let selected;
+    function select(item) {
+      $('.tags [aria-pressed=true]')?.setAttribute('aria-pressed', false);
+      item?.setAttribute('aria-pressed', true);
+      selected = item?.classList.contains('member') ? null : item?.parentElement;
+      $('.edit').hidden = !selected;
+      if (!selected) return;
+      up.disabled = selected.previousElementSibling?.dataset.scope !== selected.dataset.scope;
+      down.disabled = selected.nextElementSibling?.dataset.scope !== selected.dataset.scope;
+      item.scrollIntoView({block:'nearest'});
+    }
+    up.onclick = () => { selected.previousElementSibling.before(selected); select(selected.firstChild); };
+    down.onclick = () => { selected.nextElementSibling.after(selected); select(selected.firstChild); };
+    $('.delete').onclick = () => { selected.remove(); select(null); };
+    $('#editTag').onclick = () => {
+      const row = selected.firstChild, prefix = selected.dataset.scope ? selected.dataset.scope + '.' : '';
+      $('#tagName').value = row.firstChild.textContent.slice(prefix.length);
+      $('#tagDescription').value = row.lastChild.textContent;
+      $('dialog').onclose = () => {
+        if ($('dialog').returnValue !== 'save') return;
+        row.firstChild.textContent = prefix + $('#tagName').value;
+        row.lastChild.textContent = $('#tagDescription').value;
+      };
+      $('dialog').returnValue = '';
+      $('dialog').showModal();
+      $('#tagName').select();
+    };
+    function tag(name, type, description = '', members = []) {
+      const group = document.createElement('div');
+      group.className = 'tag-group';
+      group.dataset.scope = name.includes('.') ? name.split('.')[0] : '';
+      $('.tags').append(group);
+      function addRow(label, dataType, value, text, member = false) {
+        const item = document.createElement('button');
+        item.className = 'table tag item' + (member ? ' member' : '');
+        item.setAttribute('aria-pressed', false);
+        item.innerHTML = '<b class="' + group.dataset.scope + '">' + label + '</b><span>' + dataType +
+          '</span><span>' + value + '</span><span>' + text + '</span>';
+        item.onclick = () => select(item);
+        if (!member) item.ondblclick = () => $('#editTag').click();
+        group.append(item);
+        return item;
+      }
+      const root = addRow(name, type, members.length ? '' : '0', description);
+      if (members.length) {
+        const toggle = document.createElement('button');
+        toggle.className = 'disclosure';
+        toggle.setAttribute('aria-label', name + ' members');
+        toggle.setAttribute('aria-expanded', false);
+        toggle.innerHTML = icon('expand');
+        group.append(toggle);
+        const rows = members.map(fields => addRow(...fields, true));
+        rows.forEach(row => row.hidden = true);
+        toggle.onclick = () => {
+          const expand = rows[0].hidden;
+          rows.forEach(row => row.hidden = !expand);
+          toggle.setAttribute('aria-expanded', expand);
+          if (!expand && group.querySelector('.member[aria-pressed=true]')) select(null);
+        };
+      }
+      return root;
+    }
+    if (global) {
+      tag('Input.Fan_Proven', 'BOOL', 'Run feedback from the supply fan');
+      tag('Output.Fan_Command', 'BOOL', 'Command to run the supply fan');
+      tag('Output.LED', 'BOOL');
+      tag('Fan_Request', 'BOOL', 'Request to run the supply fan');
+      const alarm = tag('Fan_Proof_Alarm', 'BOOL', 'Run feedback missing for five seconds');
+      tag('Fans', 'FAN_DATA[4]', 'Indexed fan status records', [0,1,2,3].map(index => ['[' + index + ']', 'FAN_DATA', '', '']));
+      select(alarm);
+    } else {
+      const timer = [['PRE', 'DINT', '5000', 'Preset time in milliseconds'], ['ACC', 'DINT', '0', 'Accumulated time in milliseconds'],
+        ['EN', 'BOOL', '0', 'Enabled'], ['TT', 'BOOL', '0', 'Timing'], ['DN', 'BOOL', '0', 'Done']];
+      tag('ProofTimer', 'TIMER', 'Time allowed for run feedback', timer);
+      tag('TestBtn', 'BOOL');
+      select(tag('TestToff', 'TIMER', '', timer));
+    }
+  }
+  function types(pid) {
+    const heading = '<div class="table heading"><span>Member</span><span>Type</span><span>Ladder access</span><span>Description</span></div>';
+    const members = [
+      ['Kp', 'REAL', 'Proportional gain'],
+      ['Ki', 'REAL', 'Integral gain per second'],
+      ['Kd', 'REAL', 'Derivative gain in seconds'],
+      ['OutputMin', 'REAL', 'Minimum CV'],
+      ['OutputMax', 'REAL', 'Maximum CV'],
+      ['ReverseActing', 'BOOL', 'Increase the output when the process value falls'],
+      ['Auto', 'BOOL', 'Enable automatic control'],
+      ['ManualOutput', 'REAL', 'CV request in manual mode'],
+      ['Error', 'REAL', 'Setpoint minus the measured value at the last sample', 'Read-only'],
+      ['Integral', 'REAL', 'Integral contribution at the last sample', 'Read-only']
+    ];
+    main.insertAdjacentHTML('beforeend', `
+      <div class="split"><aside>
+        <details open><summary>User-Defined</summary><button class="item" id="userType">FAN_STATUS</button></details>
+        <details open><summary>Built-in Structures</summary><div class="item">TIMER<br>COUNTER</div><button class="item" id="pidType">PID_LOOP</button></details>
+        <details open><summary>Atomic Types</summary><div class="item">BOOL<br>SINT<br>INT<br>DINT<br>LINT<br>USINT<br>UINT<br>UDINT<br>ULINT<br>REAL<br>LREAL</div></details>
+        <details><summary>System Types</summary><div class="item">SYSTEM<br>SYSTEM_TIMERS</div></details>
+      </aside><div class="pane custom">
+        <div class="edit top"><div class="row">${rename}<button>+ Member</button></div>${trash('Delete type')}</div>
+        <div class="member-table">
+          ${heading}
+          <button class="table item" aria-pressed="true"><span>Running</span><span>BOOL</span><span>Read/write</span><span>Run feedback</span></button>
+          <button class="table item" aria-pressed="false"><span>Faulted</span><span>BOOL</span><span>Read/write</span><span>Fan fault</span></button>
+        </div>
+        <div class="edit"><div class="fields">
+          <label>Name<input></label><label>Type<select><option>BOOL</option><option>DINT</option><option>REAL</option></select></label>
+          <label>Array length<input placeholder="Scalar"></label><label>Description<input></label>
+        </div><button class="apply">Apply</button>${trash('Delete member')}</div>
+      </div><div class="pane built-in">
+        <b>PID_LOOP · Built-in</b>
+        <div class="member-table">
+          ${heading}
+          ${members.map(([name, type, description, access = 'Read/write']) => `
+            <div class="table item"><span>${name}</span><span>${type}</span><span>${access}</span><span>${description}</span></div>`).join('')}
+        </div>
+      </div></div>`);
+    function selectType(builtIn) {
+      $('.custom').hidden = builtIn;
+      $('.built-in').hidden = !builtIn;
+      $('#userType').setAttribute('aria-pressed', !builtIn);
+      $('#pidType').setAttribute('aria-pressed', builtIn);
+    }
+    $('#userType').onclick = () => selectType(false);
+    $('#pidType').onclick = () => selectType(true);
+    selectType(pid);
+    $('.name').value = 'FAN_STATUS';
+    $('#rename').onclick = () => { $('#userType').textContent = $('.name').value; };
+    const fields = document.querySelectorAll('.fields input, .fields select');
+    document.querySelectorAll('.custom .table.item').forEach(item => item.onclick = () => {
+      $('.table[aria-pressed=true]').setAttribute('aria-pressed', false);
+      item.setAttribute('aria-pressed', true);
+      for (const i of [0,1,3]) fields[i].value = item.children[i].textContent;
+      $('.apply').onclick = () => { for (const i of [0,1,3]) item.children[i].textContent = fields[i].value; };
+    });
+    $('.table.item').click();
+  }
+  function targets() {
+    main.insertAdjacentHTML('beforeend', `
+      <div class="table heading"><span>Target</span><span>Platform</span><span>Build system</span></div>
+      <button class="table item" aria-pressed="true"><b class="row">${icon('sim')}Simulator</b><span>Simulator</span><span>Virtual Machine</span></button>
+      <div class="edit"><div class="row"><button>${icon('controller')}Open Target</button></div>${trash('Remove Target…')}</div>`);
+  }
+  function ladder() {
+    $('#add').onclick = () => show('private');
+    main.insertAdjacentHTML('beforeend', `
+      <div class="menu">☆ Favorites　 Rung　 Logic　 Data　 Compare　 Math　 Timers</div>
+      <div class="canvas"><div class="rung"><span>Fan_Request<br>─┤ ├─</span>Fan_Command　( )</div></div>
+      <div class="edit"><div class="row"><b>XIC</b> Fan_Request　 Double-click an operand to edit it.</div>${trash('Delete')}</div>`);
+    $('.delete').onclick = () => { $('.rung span').remove(); $('.edit').remove(); };
+  }
+  if (location.hash === '#pid') show('types', true);
+  else show(['#types', '#targets', '#ladder', '#global', '#private'].includes(location.hash) ? location.hash.slice(1) : 'routines');
+</script>
+</html>

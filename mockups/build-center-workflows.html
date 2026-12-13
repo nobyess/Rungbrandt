@@ -1,0 +1,730 @@
+<div id="ladder-build-workflows" class="viz-carousel" aria-label="Rungbrandt Build Center designs">
+  <section data-variant="Target shortcuts" data-layout="shortcuts" aria-label="Target shortcuts"></section>
+  <section data-variant="Build Center only" data-layout="center" aria-label="Build Center only" hidden></section>
+  <section data-variant="Active target menu" data-layout="menu" aria-label="Active target menu" hidden></section>
+</div>
+
+<template id="ladder-build-workflows-window">
+  <article class="lw-window" aria-label="Rungbrandt">
+    <header class="lw-title"><span><i data-lucide="circuit-board" aria-hidden="true"></i>Rungbrandt — Supply Fan</span><span class="lw-window-buttons" aria-hidden="true"><i data-lucide="minus"></i><i data-lucide="square"></i><i data-lucide="x"></i></span></header>
+    <div class="lw-menubar"><span>File</span><span>Edit</span></div>
+
+    <div class="lw-app">
+      <aside class="lw-sidebar" aria-label="Project navigation">
+        <details class="lw-quick" data-quick hidden>
+          <summary data-active-target></summary>
+          <div class="lw-quick-content">
+            <div data-quick-targets class="lw-quick-targets"></div>
+            <div class="lw-commands" data-quick-runtime>
+              <button type="button" data-action="connect" data-connect-label>Connect</button>
+              <button type="button" data-action="mode" data-mode-label>Run</button>
+            </div>
+            <button type="button" class="lw-quick-open" data-action="detail">Open in Build Center<i data-lucide="arrow-up-right" aria-hidden="true"></i></button>
+          </div>
+        </details>
+        <div class="lw-project"><i data-lucide="folder" aria-hidden="true"></i>Supply Fan</div>
+        <div class="lw-tree">
+          <div><i data-lucide="folder-open" aria-hidden="true"></i>Routines</div>
+          <button type="button" class="lw-nav lw-indent" data-action="ladder"><i data-lucide="list-tree" aria-hidden="true"></i>Main</button>
+          <div class="lw-indent lw-secondary"><i data-lucide="tag" aria-hidden="true"></i>Private Tags</div>
+          <div class="lw-secondary"><i data-lucide="tag" aria-hidden="true"></i>Global Tags</div>
+          <div class="lw-secondary"><i data-lucide="layout-grid" aria-hidden="true"></i>Data Types</div>
+          <div class="lw-branch-heading"><i data-lucide="folder" aria-hidden="true"></i>System</div>
+          <button type="button" class="lw-nav lw-indent" data-action="center"><i data-lucide="wrench" aria-hidden="true"></i>Build Center</button>
+          <div data-shortcuts class="lw-shortcuts" hidden></div>
+        </div>
+      </aside>
+
+      <main class="lw-main">
+        <h2 class="lw-page-title" data-page-title>Build Center</h2>
+        <div class="lw-center" data-center>
+          <section class="lw-catalog" data-catalog aria-label="Build targets">
+            <div class="lw-line">
+              <h3>Targets</h3>
+              <button type="button" data-action="add" aria-haspopup="dialog"><i data-lucide="plus" aria-hidden="true"></i>Add Target</button>
+            </div>
+            <div class="lw-targets" data-targets></div>
+          </section>
+
+          <section class="lw-detail" data-detail aria-label="Selected target" hidden>
+            <button type="button" class="lw-back" data-action="targets"><i data-lucide="arrow-left" aria-hidden="true"></i>All targets</button>
+            <header class="lw-target-head">
+              <div>
+                <h3 data-target-name>Fan controller</h3>
+                <p class="lw-muted" data-target-board></p>
+              </div>
+              <button type="button" data-action="remove" aria-haspopup="dialog">Remove Target</button>
+            </header>
+
+            <div class="lw-workflow">
+              <section class="lw-section lw-program" aria-label="Program">
+                <div class="lw-line">
+                  <h4>Program</h4>
+                  <button type="button" class="lw-primary" data-action="build"><i data-lucide="hammer" aria-hidden="true"></i>Build</button>
+                </div>
+                <div class="lw-line lw-program-line"><span data-artifact></span><span data-build-status class="lw-muted"></span></div>
+              </section>
+
+              <section class="lw-section lw-deploy" aria-label="Deployment">
+                <div class="lw-line"><h4>Deployment</h4><span data-runtime-status class="lw-muted"></span></div>
+                <div data-online>
+                  <div class="lw-online">
+                    <label class="lw-field">Address<input type="text" data-address spellcheck="false" autocomplete="off" placeholder="Host or IP address"></label>
+                    <button type="button" data-action="connect" data-connect-label>Connect</button>
+                    <button type="button" data-action="mode" data-mode-label disabled>Run</button>
+                  </div>
+                  <div class="lw-commands lw-transfer">
+                    <button type="button" data-action="download"><i data-lucide="download" aria-hidden="true"></i>Download</button>
+                    <button type="button" data-action="upload"><i data-lucide="upload" aria-hidden="true"></i>Upload</button>
+                  </div>
+                </div>
+                <div class="lw-inline-usb" data-native-usb hidden>
+                  <label class="lw-field">USB port<select data-usb-port><option value="">Select a port</option><option>COM3</option><option>COM4</option></select></label>
+                  <button type="button" data-action="flash"><i data-lucide="usb" aria-hidden="true"></i>Flash</button>
+                </div>
+                <details class="lw-disclosure" data-wifi hidden>
+                  <summary>Wi-Fi &amp; USB setup</summary>
+                  <div class="lw-setup">
+                    <div class="lw-fields">
+                      <label class="lw-field">Wi-Fi network<input type="text" autocomplete="off" placeholder="Network name"></label>
+                      <label class="lw-field">Wi-Fi password<input type="password" autocomplete="off" placeholder="Enter password"></label>
+                      <label class="lw-field">IP assignment<select data-ip-mode><option value="dhcp">DHCP</option><option value="manual">Manual IPv4</option></select></label>
+                      <label class="lw-field">TCP port<input type="number" min="1" max="65535" value="47632"></label>
+                      <label class="lw-field" data-manual-ip hidden>IPv4 address<input type="text" placeholder="192.168.1.40"></label>
+                    </div>
+                    <div class="lw-inline-usb">
+                      <label class="lw-field">USB port<select data-usb-port><option value="">Select a port</option><option>COM3</option><option>COM4</option></select></label>
+                      <button type="button" data-action="flash"><i data-lucide="usb" aria-hidden="true"></i>Flash &amp; Set Up</button>
+                    </div>
+                  </div>
+                </details>
+              </section>
+            </div>
+
+            <details class="lw-disclosure lw-mapping" data-mapping>
+              <summary><span>I/O Mapping</span><span data-pin-status class="lw-muted">2 assigned</span></summary>
+              <div class="lw-map-row"><code>Input.<wbr>Fan_Proven</code><select data-pin="input" aria-label="Pin for Input.Fan_Proven"></select></div>
+              <div class="lw-map-row"><code>Output.<wbr>Fan_Command</code><select data-pin="output" aria-label="Pin for Output.Fan_Command"></select></div>
+            </details>
+            <details class="lw-disclosure lw-build-details" data-build-details>
+              <summary>Build details</summary>
+              <dl class="lw-facts">
+                <div><dt data-storage-label>Program size</dt><dd>—</dd></div>
+                <div><dt>Online rung edits</dt><dd data-edits></dd></div>
+              </dl>
+              <label class="lw-field">Supported instructions<textarea rows="2" readonly data-instructions></textarea></label>
+            </details>
+          </section>
+        </div>
+
+        <div class="lw-ladder" data-ladder hidden aria-label="Supply Fan ladder">
+          <div class="lw-ribbon"><span>Favorites</span><span>Rung</span><span>Logic</span><span>Compare</span><span>Math</span><span>Timers</span></div>
+          <div class="lw-rungs">
+            <div class="lw-rung">
+              <span class="lw-rung-num">001</span><p>Command the fan and time missing run feedback.</p>
+              <div class="lw-wire"><span><code>Fan_Request</code> ┤├ </span><span><code>Output.Fan_Command</code> ( ) </span></div>
+            </div>
+            <div class="lw-rung">
+              <span class="lw-rung-num">002</span><p>Raise the alarm after five seconds without feedback.</p>
+              <div class="lw-wire"><span><code>ProofTimer.DN</code> ┤├ </span><span><code>Fan_Proof_Alarm</code> ( ) </span></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <footer class="lw-footer"><span data-feedback aria-live="polite">Ready</span><span data-session></span></footer>
+    <dialog data-add-dialog aria-label="Add Target">
+      <div class="lw-dialog-body">
+        <h3>Add Target</h3>
+        <label class="lw-field">Name<input type="text" name="name" maxlength="38" placeholder="Use board name"></label>
+        <label class="lw-field">Board<select name="profile"></select></label>
+        <div class="lw-line"><span>Build system</span><span data-add-backend></span></div>
+        <div class="lw-commands lw-dialog-actions">
+          <button type="button" data-action="cancel-dialog">Cancel</button>
+          <button type="button" class="lw-primary" data-action="confirm-add">Add</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog data-remove-dialog aria-label="Remove Target">
+      <div class="lw-dialog-body">
+        <h3>Remove Target</h3>
+        <p data-remove-question></p>
+        <div class="lw-commands lw-dialog-actions">
+          <button type="button" data-action="cancel-dialog">Cancel</button>
+          <button type="button" class="lw-primary" data-action="confirm-remove">Remove</button>
+        </div>
+      </div>
+    </dialog>
+  </article>
+</template>
+
+<template id="ladder-build-workflows-target">
+  <button type="button" class="lw-target" data-action="open-target">
+    <i aria-hidden="true"></i>
+    <span class="lw-target-id"><strong data-name></strong><small data-profile></small></span>
+    <span class="lw-target-status" data-target-status></span>
+    <i data-lucide="chevron-right" aria-hidden="true"></i>
+  </button>
+</template>
+
+<template id="ladder-build-workflows-shortcut">
+  <div class="lw-shortcut">
+    <button type="button" class="lw-nav" data-action="open-target"><i aria-hidden="true"></i><span data-name></span></button>
+    <button type="button" class="lw-shortcut-link" data-action="target-connect">Connect</button>
+  </div>
+</template>
+
+<template id="ladder-build-workflows-quick-choice">
+  <button type="button" class="lw-nav" data-action="select-quick"><i aria-hidden="true"></i><span data-name></span></button>
+</template>
+
+<style>
+  #ladder-build-workflows .lw-window {
+    --lw-frame: light-dark(#f1f3f6,#1b1d23);
+    --lw-body: light-dark(#fafbfd,#23262b);
+    --lw-side: light-dark(#ebedf0,#292b30);
+    --lw-raised: light-dark(#fff,#2c3037);
+    --lw-text: light-dark(#222a35,#eef1f7);
+    --lw-muted: light-dark(#536070,#abb6c5);
+    --lw-line: light-dark(#cbd1da,#3c424c);
+    --lw-hover: light-dark(#dce5ee,#343b46);
+    --lw-selected: light-dark(#d2e8f8,#164061);
+    --lw-accent: light-dark(#1a5b8c,#8cccfa);
+    --lw-button: light-dark(#246294,#205d89);
+    --lw-button-hover: light-dark(#184b77,#2b709e);
+    --lw-button-ink: #fff;
+    --lw-green: light-dark(#176348,#7bdbad);
+    --lw-canvas: light-dark(#fff,#090e14);
+    --lw-wire: light-dark(#677281,#909baa);
+    min-height: 656px;
+    background: var(--lw-body);
+    color: var(--lw-text);
+    border: 1px solid var(--lw-line);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    font: 13px/1.38 "Segoe UI", system-ui, sans-serif;
+    color-scheme: light dark;
+  }
+  #ladder-build-workflows .lw-window *, #ladder-build-workflows .lw-window { box-sizing: border-box; }
+  #ladder-build-workflows [hidden] { display: none !important; }
+  #ladder-build-workflows .lw-window :is(h2,h3,h4,p,dl,dd) { margin: 0; }
+  #ladder-build-workflows .lw-window h2, #ladder-build-workflows .lw-window h3 { font-size: 15px; font-weight: 600; }
+  #ladder-build-workflows .lw-window h4 { font-size: 13px; font-weight: 600; }
+  #ladder-build-workflows .lw-window :is(svg,i[data-lucide]) { width: 15px; height: 15px; flex: none; vertical-align: middle; }
+  #ladder-build-workflows .lw-window code, #ladder-build-workflows .lw-window textarea { font: 12px/1.5 Consolas, monospace; }
+  #ladder-build-workflows .lw-window button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 29px;
+    padding: 4px 9px; border: 1px solid var(--lw-line); border-radius: 4px;
+    background: var(--lw-raised); color: inherit; font: inherit;
+  }
+  #ladder-build-workflows .lw-window button:hover:enabled { background: var(--lw-hover); }
+  #ladder-build-workflows .lw-window button:disabled { opacity: .56; }
+  #ladder-build-workflows .lw-window button.lw-primary { background: var(--lw-button); border-color: var(--lw-button); color: var(--lw-button-ink); }
+  #ladder-build-workflows .lw-window button.lw-primary:hover:enabled { background: var(--lw-button-hover); }
+  #ladder-build-workflows .lw-window :is(input,select,textarea) {
+    min-width: 0; max-width: 100%; min-height: 29px; width: 100%; padding: 4px 7px;
+    border: 1px solid var(--lw-line); border-radius: 4px; color: inherit; background: var(--lw-frame); font: inherit;
+  }
+  #ladder-build-workflows .lw-window textarea { resize: vertical; font-family: Consolas, monospace; line-height: 1.5; }
+  #ladder-build-workflows .lw-field { display: grid; gap: 3px; min-width: 0; }
+  #ladder-build-workflows .lw-window :is(button,input,select,summary,textarea):focus-visible { outline: 2px solid var(--lw-accent); outline-offset: 1px; }
+  #ladder-build-workflows .lw-muted { color: var(--lw-muted); }
+  #ladder-build-workflows .lw-title, #ladder-build-workflows .lw-menubar, #ladder-build-workflows .lw-footer {
+    display: flex; align-items: center; gap: 14px; padding: 5px 10px; background: var(--lw-frame); border-bottom: 1px solid var(--lw-line);
+  }
+  #ladder-build-workflows .lw-title { min-height: 31px; justify-content: space-between; border-radius: 8px 8px 0 0; }
+  #ladder-build-workflows .lw-title span { display: inline-flex; align-items: center; gap: 7px; }
+  #ladder-build-workflows .lw-window-buttons { color: var(--lw-muted); }
+  #ladder-build-workflows .lw-window-buttons svg { width: 12px; height: 12px; }
+  #ladder-build-workflows .lw-footer { margin-top: auto; justify-content: space-between; border-bottom: 0; border-top: 1px solid var(--lw-line); border-radius: 0 0 8px 8px; }
+  #ladder-build-workflows .lw-footer [data-session] { color: var(--lw-green); text-align: right; }
+  #ladder-build-workflows .lw-app { display: grid; grid-template-columns: 196px minmax(0,1fr); flex: 1; }
+  #ladder-build-workflows .lw-sidebar { background: var(--lw-side); border-right: 1px solid var(--lw-line); min-width: 0; }
+  #ladder-build-workflows .lw-project { display: flex; align-items: center; gap: 7px; min-height: 33px; padding: 5px 9px; font-weight: 600; background: var(--lw-frame); border-bottom: 1px solid var(--lw-line); }
+  #ladder-build-workflows .lw-tree { display: grid; padding: 5px 6px; gap: 1px; }
+  #ladder-build-workflows .lw-tree > div:not(.lw-shortcuts), #ladder-build-workflows .lw-window button.lw-nav {
+    display: flex; align-items: center; justify-content: start; min-height: 26px; gap: 6px; min-width: 0;
+    padding: 3px 5px; border: 0; border-radius: 3px; text-align: left; background: transparent;
+  }
+  #ladder-build-workflows .lw-window button.lw-nav:hover:enabled { background: var(--lw-hover); }
+  #ladder-build-workflows .lw-window .lw-nav[aria-current], #ladder-build-workflows .lw-window .lw-target[aria-current] { background: var(--lw-selected); }
+  #ladder-build-workflows .lw-tree > .lw-indent { margin-left: 10px; }
+  #ladder-build-workflows .lw-branch-heading { color: var(--lw-muted); }
+  #ladder-build-workflows .lw-shortcuts { margin-left: 14px; display: grid; gap: 2px; }
+  #ladder-build-workflows .lw-shortcut { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 2px; }
+  #ladder-build-workflows .lw-shortcut .lw-nav span, #ladder-build-workflows .lw-quick-targets .lw-nav span { overflow-wrap: anywhere; }
+  #ladder-build-workflows .lw-window button.lw-shortcut-link { padding: 3px 5px; min-height: 24px; background: transparent; border-color: transparent; color: var(--lw-accent); font-size: 11px; }
+  #ladder-build-workflows .lw-window button.lw-shortcut-link[data-connected] { color: var(--lw-green); border-color: var(--lw-line); }
+  #ladder-build-workflows .lw-quick { position: relative; border-bottom: 1px solid var(--lw-line); background: var(--lw-frame); }
+  #ladder-build-workflows .lw-quick > summary { padding: 8px 10px; color: var(--lw-accent); font-weight: 600; overflow-wrap: anywhere; }
+  #ladder-build-workflows .lw-quick-content { position: absolute; z-index: 3; inset-inline: 4px; top: 100%; padding: 5px; background: var(--lw-raised); border: 1px solid var(--lw-line); border-radius: 4px; }
+  #ladder-build-workflows .lw-quick-content > * + * { margin-top: 5px; }
+  #ladder-build-workflows .lw-quick-targets { display: grid; }
+  #ladder-build-workflows .lw-window button.lw-quick-open { display: flex; width: 100%; }
+  #ladder-build-workflows .lw-page-title { text-align: center; background: var(--lw-frame); border-bottom: 1px solid var(--lw-line); padding: 7px 10px; }
+  #ladder-build-workflows .lw-center { display: grid; padding: 12px; gap: 12px; align-items: start; }
+  #ladder-build-workflows [data-layout="center"] .lw-center { grid-template-columns: minmax(150px, .65fr) minmax(0,1.8fr); }
+  #ladder-build-workflows .lw-catalog, #ladder-build-workflows .lw-detail { min-width: 0; }
+  #ladder-build-workflows .lw-catalog > .lw-line { padding: 0 0 8px; }
+  #ladder-build-workflows .lw-targets { display: grid; gap: 6px; }
+  #ladder-build-workflows .lw-window button.lw-target { display: grid; grid-template-columns: auto minmax(0,1fr) auto auto; justify-content: stretch; text-align: left; gap: 9px; padding: 9px; width: 100%; }
+  #ladder-build-workflows [data-layout="center"] .lw-window button.lw-target { grid-template-columns: auto minmax(0,1fr); }
+  #ladder-build-workflows [data-layout="center"] .lw-target > :last-child { display: none; }
+  #ladder-build-workflows [data-layout="center"] .lw-target-status { grid-column: 2; font-size: 11px; }
+  #ladder-build-workflows .lw-target-id { min-width: 0; overflow-wrap: anywhere; }
+  #ladder-build-workflows .lw-target-id strong, #ladder-build-workflows .lw-target-id small { display: block; }
+  #ladder-build-workflows .lw-target-id strong { font-weight: 600; }
+  #ladder-build-workflows .lw-target-id small, #ladder-build-workflows .lw-target-status { color: var(--lw-muted); font-size: 12px; }
+  #ladder-build-workflows .lw-target-status[data-online-status] { color: var(--lw-green); }
+  #ladder-build-workflows .lw-line, #ladder-build-workflows .lw-target-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 7px; }
+  #ladder-build-workflows .lw-target-head { margin: 0 0 10px; }
+  #ladder-build-workflows .lw-target-head h3 { overflow-wrap: anywhere; }
+  #ladder-build-workflows .lw-window button.lw-back { padding-inline: 0; border-color: transparent; background: transparent; color: var(--lw-accent); margin-bottom: 7px; }
+  #ladder-build-workflows .lw-workflow { display: grid; gap: 11px; }
+  #ladder-build-workflows [data-layout="menu"] .lw-workflow { grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); align-items: start; }
+  #ladder-build-workflows .lw-section { display: grid; gap: 8px; padding: 9px; background: var(--lw-frame); border: 1px solid var(--lw-line); border-radius: 4px; min-width: 0; }
+  #ladder-build-workflows .lw-program-line { align-items: baseline; }
+  #ladder-build-workflows .lw-online, #ladder-build-workflows .lw-inline-usb { display: flex; align-items: end; flex-wrap: wrap; gap: 6px; }
+  #ladder-build-workflows .lw-online .lw-field, #ladder-build-workflows .lw-inline-usb .lw-field { flex: 1 1 116px; }
+  #ladder-build-workflows .lw-commands { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  #ladder-build-workflows .lw-transfer { margin-top: 7px; }
+  #ladder-build-workflows .lw-disclosure { min-width: 0; border-top: 1px solid var(--lw-line); }
+  #ladder-build-workflows .lw-disclosure > summary { padding: 8px 0; font-weight: 500; }
+  #ladder-build-workflows .lw-disclosure > summary > [data-pin-status] { float: right; font-weight: 400; }
+  #ladder-build-workflows .lw-mapping { margin-top: 11px; }
+  #ladder-build-workflows .lw-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-bottom: 8px; }
+  #ladder-build-workflows .lw-map-row { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); gap: 9px; padding: 4px 0; align-items: center; }
+  #ladder-build-workflows .lw-map-row code { overflow-wrap: anywhere; }
+  #ladder-build-workflows .lw-facts { padding-bottom: 8px; }
+  #ladder-build-workflows .lw-facts div { display: flex; justify-content: space-between; gap: 8px; padding-block: 3px; }
+  #ladder-build-workflows .lw-ladder { align-self: stretch; }
+  #ladder-build-workflows .lw-ribbon { display: flex; gap: 15px; flex-wrap: wrap; padding: 11px 13px; background: var(--lw-raised); border-bottom: 1px solid var(--lw-line); }
+  #ladder-build-workflows .lw-ribbon span:first-child { color: var(--lw-accent); }
+  #ladder-build-workflows .lw-rungs { min-height: 412px; padding: 14px 18px 20px 43px; background: var(--lw-canvas); }
+  #ladder-build-workflows .lw-rung { position: relative; padding: 9px 0 23px; border-inline: 1px solid var(--lw-wire); }
+  #ladder-build-workflows .lw-rung p { text-align: center; color: var(--lw-muted); padding-inline: 8px; font-size: 12px; }
+  #ladder-build-workflows .lw-rung-num { position: absolute; left: -31px; top: 32px; font-family: Consolas, monospace; color: var(--lw-muted); }
+  #ladder-build-workflows .lw-wire { display: flex; justify-content: space-between; gap: 18px; padding: 7px 4% 0; background: linear-gradient(var(--lw-wire),var(--lw-wire)) left bottom 5px / 100% 1px no-repeat; }
+  #ladder-build-workflows .lw-wire span { display: grid; justify-items: center; gap: 2px; text-align: center; min-width: 0; }
+  #ladder-build-workflows .lw-wire code { overflow-wrap: anywhere; }
+  #ladder-build-workflows .lw-window dialog { background: var(--lw-raised); color: var(--lw-text); border: 1px solid var(--lw-line); border-radius: 6px; padding: 15px; width: min(360px, calc(100% - 20px)); }
+  #ladder-build-workflows .lw-window dialog::backdrop { background: rgb(0 0 0 / .45); }
+  #ladder-build-workflows .lw-dialog-body { display: grid; gap: 10px; }
+  #ladder-build-workflows .lw-dialog-actions { justify-content: end; }
+  #ladder-build-workflows .lw-window[data-compact="true"] .lw-target { padding-block: 5px; }
+  #ladder-build-workflows .lw-window[data-compact="true"] .lw-tree > div:not(.lw-shortcuts),
+  #ladder-build-workflows .lw-window[data-compact="true"] .lw-tree button.lw-nav { min-height: 23px; padding-block: 2px; }
+  @media (max-width: 840px) {
+    #ladder-build-workflows .lw-app { grid-template-columns: 167px minmax(0,1fr); }
+    #ladder-build-workflows [data-layout="center"] .lw-center, #ladder-build-workflows [data-layout="menu"] .lw-workflow { grid-template-columns: minmax(0,1fr); }
+    #ladder-build-workflows [data-layout="center"] .lw-targets { grid-template-columns: repeat(auto-fit,minmax(min(100%,125px),1fr)); }
+    #ladder-build-workflows .lw-window { min-height: 750px; }
+  }
+  @media (max-width: 555px) {
+    #ladder-build-workflows .lw-app { display: flex; flex-direction: column; }
+    #ladder-build-workflows .lw-sidebar { border-right: 0; border-bottom: 1px solid var(--lw-line); }
+    #ladder-build-workflows .lw-tree { display: flex; align-items: center; flex-wrap: wrap; }
+    #ladder-build-workflows .lw-tree > .lw-indent { margin-inline: 0; }
+    #ladder-build-workflows .lw-tree > .lw-secondary, #ladder-build-workflows .lw-tree > .lw-branch-heading { display: none !important; }
+    #ladder-build-workflows .lw-shortcuts { display: flex; flex-wrap: wrap; margin-left: 0; }
+    #ladder-build-workflows .lw-quick-content { position: static; }
+    #ladder-build-workflows .lw-center { padding: 9px; }
+    #ladder-build-workflows .lw-window .lw-target-status { font-size: 11px; }
+    #ladder-build-workflows .lw-wire { padding-inline: 6px; }
+    #ladder-build-workflows .lw-rungs { min-height: 320px; padding-right: 9px; }
+  }
+  @media (max-width: 400px) {
+    #ladder-build-workflows .lw-window { min-height: 860px; }
+  }
+  @media (pointer: coarse) {
+    #ladder-build-workflows .lw-window :is(button,summary,input,select) { min-height: 44px !important; }
+    #ladder-build-workflows .lw-window :is(input,select,textarea) { font-size: 16px; }
+  }
+</style>
+
+<script>
+(() => {
+  const root = document.getElementById("ladder-build-workflows");
+  const copy = type => document.getElementById("ladder-build-workflows-" + type).content.firstElementChild.cloneNode(true);
+  const profiles = {
+    esp: { board: "ESP32-DevKitC-32", system: "VM Limited", online: true, wifi: true, native: false, pins: ["GPIO36","GPIO18"], path: "192.168.1.40", icon: "cpu", artifact: "ESP32 program package" },
+    uno: { board: "Arduino Uno R3", system: "Native Code", online: false, wifi: false, native: true, pins: ["D2","D8"], path: "", icon: "usb", artifact: "Arduino firmware image" },
+    sim: { board: "Simulator", system: "VM Advanced", online: true, wifi: false, native: false, pins: null, path: "127.0.0.1", icon: "monitor", artifact: "Simulator program" },
+    wired: { board: "Wired controller (example)", system: "VM Limited", online: true, wifi: false, native: false, pins: ["DI 1","DO 1"], path: "192.168.1.41", icon: "cable", artifact: "Wired controller program" }
+  };
+  const instructionNames = "XIC  XIO  OTE  OTL  OTU  ONS  TOG  BTN  TON  TOFF  MOV  ADD  SUB  MUL  DIV  EQU  NEQ  GRT  LES  GEQ  LEQ  SRO";
+  const contexts = {};
+  const initIcons = () => globalThis.lucide?.createIcons({ attrs: { width: 15, height: 15 } });
+  const initialWidgetState = window.openai?.widgetState?.privateContent;
+
+  for (const stage of root.querySelectorAll(":scope > [data-variant]")) {
+    const layout = stage.dataset.layout;
+    const app = copy("window");
+    stage.append(app);
+    const one = selector => app.querySelector(selector);
+    const every = selector => [...app.querySelectorAll(selector)];
+    const show = (selector, visible) => { one(selector).hidden = !visible; };
+    const text = (selector, value) => { one(selector).textContent = value; };
+    const saved = initialWidgetState?.[layout];
+    const state = {
+      selected: saved?.selected || "fan",
+      page: saved?.page === "ladder" ? "ladder" : "center",
+      pane: saved?.pane || (layout === "shortcuts" ? "targets" : "detail"),
+      session: null,
+      feedback: "Ready",
+      next: 0
+    };
+    const style = { compact: true };
+    const create = (id, name, profile) => {
+      const definition = profiles[profile];
+      return { id, name, profile, definition, address: definition.path, usb: "", pins: definition.pins?.slice(), built: false, deployed: false };
+    };
+    const targets = [create("fan","Fan controller","esp"), create("uno","Arduino bench","uno"), create("sim","Local simulator","sim")];
+    const selected = () => targets.find(target => target.id === state.selected);
+    const connected = () => targets.find(target => target.id === state.session?.id);
+    const addDialog = one("[data-add-dialog]");
+    const removeDialog = one("[data-remove-dialog]");
+    const profileSelect = addDialog.querySelector("[name='profile']");
+    const draftName = addDialog.querySelector("[name='name']");
+    const address = one("[data-address]");
+    const ipMode = one("[data-ip-mode]");
+    const quick = one("[data-quick]");
+    const detail = one("[data-detail]");
+    let renderedTarget = null;
+
+    for (const [id, profile] of Object.entries(profiles)) {
+      profileSelect.add(new Option(profile.board, id));
+    }
+
+    function save() {
+      const all = Object.fromEntries(Object.entries(contexts).map(([key, value]) => [key, value.snapshot()]));
+      if (window.openai?.setWidgetState) {
+        window.openai.setWidgetState({
+          modelContent: { layout: stage.dataset.variant, board: selected()?.definition.board, view: state.page === "ladder" ? "Routine" : state.pane === "targets" ? "Targets" : "Target details" },
+          privateContent: all
+        }).catch(() => {});
+      }
+    }
+
+    function setFeedback(message) { state.feedback = message; }
+    function toggleLink(target) {
+      if (!target?.definition.online) return;
+      if (state.session?.id === target.id) {
+        state.session = null;
+        setFeedback("Disconnected from " + target.name + ".");
+      } else if (state.session) {
+        setFeedback("Disconnect from " + connected().name + " to connect to " + target.name + ".");
+      } else if (!target.address) {
+        setFeedback("Enter an address in " + target.name + " → Deployment.");
+      } else {
+        state.session = { id: target.id, running: false };
+        setFeedback("Connected to " + target.name + ".");
+      }
+    }
+
+    function rebuildLists() {
+      const catalog = one("[data-targets]");
+      const shortcuts = one("[data-shortcuts]");
+      const choices = one("[data-quick-targets]");
+      catalog.replaceChildren();
+      shortcuts.replaceChildren();
+      choices.replaceChildren();
+      for (const target of targets) {
+        const row = copy("target");
+        row.dataset.targetId = target.id;
+        row.querySelector("i").dataset.lucide = target.definition.icon;
+        row.querySelector("[data-name]").textContent = target.name;
+        row.querySelector("[data-profile]").textContent = target.definition.board + " · " + target.definition.system;
+        catalog.append(row);
+
+        if (layout === "shortcuts") {
+          const shortcut = copy("shortcut");
+          shortcut.dataset.shortcutId = target.id;
+          shortcut.querySelector("[data-action='open-target']").dataset.targetId = target.id;
+          shortcut.querySelector("i").dataset.lucide = target.definition.icon;
+          shortcut.querySelector("[data-name]").textContent = target.name;
+          const link = shortcut.querySelector("[data-action='target-connect']");
+          link.dataset.targetId = target.id;
+          link.hidden = !target.definition.online;
+          shortcuts.append(shortcut);
+        }
+        if (layout === "menu") {
+          const choice = copy("quick-choice");
+          choice.dataset.targetId = target.id;
+          choice.querySelector("i").dataset.lucide = target.definition.icon;
+          choice.querySelector("[data-name]").textContent = target.name;
+          choices.append(choice);
+        }
+      }
+      if (targets.length === 0) {
+        const empty = document.createElement("p");
+        empty.textContent = "No build targets";
+        empty.className = "lw-muted";
+        catalog.append(empty);
+      }
+      initIcons();
+    }
+
+    function render() {
+      if (!selected() && targets.length > 0) state.selected = targets[0].id;
+      const target = selected();
+      const current = connected();
+      const quickTarget = current || target;
+      const viewingLadder = state.page === "ladder";
+      const detailOpen = !!target && (layout === "center" || state.pane === "detail");
+      const isOnline = !!target && current === target;
+      const running = isOnline && state.session.running;
+      const busyElsewhere = !!current && current !== target;
+      text("[data-page-title]", viewingLadder ? "Routine · Main" : "Build Center");
+      show("[data-center]", !viewingLadder);
+      show("[data-ladder]", viewingLadder);
+      show("[data-catalog]", layout === "center" || !detailOpen);
+      show("[data-detail]", detailOpen);
+      show(".lw-back", layout !== "center");
+      show("[data-shortcuts]", layout === "shortcuts" && targets.length > 0);
+      show("[data-quick]", layout === "menu" && !!quickTarget);
+      text("[data-active-target]", current ? current.name + " · " + (state.session.running ? "Run" : "Stop") : quickTarget?.name || "Target");
+      app.dataset.compact = String(style.compact);
+      text("[data-feedback]", state.feedback);
+      text("[data-session]", current ? current.name + " · " + (state.session.running ? "Run" : "Stop") : "");
+      for (const button of every(".lw-tree > button[data-action]")) {
+        const active = button.dataset.action === (viewingLadder ? "ladder" : "center") &&
+          (viewingLadder || layout !== "shortcuts" || !detailOpen);
+        if (active) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+      }
+      for (const row of every(".lw-target")) {
+        const item = targets.find(entry => entry.id === row.dataset.targetId);
+        const status = row.querySelector("[data-target-status]");
+        if (item === target && detailOpen) row.setAttribute("aria-current", "true");
+        else row.removeAttribute("aria-current");
+        status.toggleAttribute("data-online-status", current === item);
+        status.textContent = current === item ? (state.session.running ? "Online · Run" : "Online · Stop")
+          : item.deployed ? (item.definition.native ? "Flashed" : "Downloaded") : item.built ? "Build ready" : item.definition.native ? "USB flash" : "Offline";
+      }
+      for (const link of every("[data-action='target-connect']")) {
+        const item = targets.find(entry => entry.id === link.dataset.targetId);
+        const connectedHere = current === item;
+        const label = connectedHere ? "Disconnect " + item.name : "Connect to " + item.name;
+        link.textContent = connectedHere ? "Disconnect" : "Connect";
+        link.disabled = !!current && !connectedHere;
+        link.setAttribute("aria-label", label);
+        link.dataset.tooltip = label;
+        link.toggleAttribute("data-connected", connectedHere);
+      }
+      for (const button of every(".lw-shortcut [data-action='open-target']")) {
+        if (!viewingLadder && detailOpen && button.dataset.targetId === target.id) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+      }
+      for (const choice of every("[data-action='select-quick']")) {
+        choice.disabled = !!current && choice.dataset.targetId !== current.id;
+        if (choice.dataset.targetId === target?.id) choice.setAttribute("aria-current", "true");
+        else choice.removeAttribute("aria-current");
+      }
+      if (!target) return;
+
+      const profile = target.definition;
+      text("[data-target-name]", target.name);
+      text("[data-target-board]", profile.board + " · " + profile.system);
+      text("[data-artifact]", profile.artifact);
+      text("[data-build-status]", target.built ? "Build ready" : "No build yet");
+      text("[data-runtime-status]", profile.online
+        ? isOnline ? (running ? "Online · Run" : "Online · Stop")
+          : busyElsewhere ? "Online with " + current.name : "Offline"
+        : "USB");
+      show("[data-online]", profile.online);
+      show("[data-native-usb]", profile.native);
+      show("[data-wifi]", profile.wifi);
+      show("[data-mapping]", !!profile.pins);
+      show("[data-quick-runtime]", quickTarget.definition.online);
+      one("[data-action='detail']").dataset.targetId = quickTarget.id;
+      text("[data-storage-label]", profile.native ? "Flash usage" : "Program size");
+      text("[data-edits]", target.profile === "sim" ? "Available" : "Unavailable");
+      one("[data-instructions]").value = profile.native ? "XIC  XIO  OTE  OTL  OTU  TON  TOFF" : instructionNames;
+      address.disabled = isOnline;
+      if (document.activeElement !== address) address.value = target.address;
+      one("[data-action='remove']").disabled = isOnline;
+      one("[data-action='download']").disabled = !isOnline || running || !target.built;
+      one("[data-action='upload']").disabled = !isOnline;
+      for (const connect of every("[data-connect-label]")) {
+        const actionTarget = quick.contains(connect) ? quickTarget : target;
+        connect.dataset.targetId = actionTarget.id;
+        connect.textContent = current === actionTarget ? "Disconnect" : "Connect";
+        connect.disabled = (!!current && current !== actionTarget) || !actionTarget.address;
+      }
+      for (const mode of every("[data-mode-label]")) {
+        const actionTarget = quick.contains(mode) ? quickTarget : target;
+        mode.dataset.targetId = actionTarget.id;
+        mode.textContent = current === actionTarget && state.session.running ? "Stop" : "Run";
+        mode.disabled = current !== actionTarget;
+      }
+      for (const usb of every("[data-usb-port]")) usb.value = target.usb;
+      for (const flash of every("[data-action='flash']")) flash.disabled = !target.usb || (profile.native ? !target.built : !!current);
+      if (renderedTarget !== target) {
+        if (!profile.wifi) one("[data-wifi]").open = false;
+        if (profile.pins) {
+          every("[data-pin]").forEach((pin, index) => {
+            const candidate = profile.pins[index];
+            pin.replaceChildren(new Option("Unassigned", ""), new Option(candidate, candidate));
+            pin.value = target.pins[index];
+          });
+        }
+        renderedTarget = target;
+      }
+      for (const pin of every("[data-pin]")) pin.disabled = !!current;
+      for (const field of every("[data-wifi] :is(input,select)")) field.disabled = !!current;
+      if (target.pins) text("[data-pin-status]", target.pins.filter(Boolean).length + " assigned");
+    }
+
+    app.addEventListener("click", event => {
+      const button = event.target.closest("button[data-action]");
+      if (!button || button.disabled) return;
+      const action = button.dataset.action;
+      const target = button.dataset.targetId ? targets.find(item => item.id === button.dataset.targetId) : selected();
+      if (action === "add") {
+        draftName.value = "";
+        draftName.setCustomValidity("");
+        profileSelect.value = target?.profile || "esp";
+        text("[data-add-backend]", profiles[profileSelect.value].system);
+        addDialog.showModal();
+        return;
+      }
+      if (action === "remove" && target) {
+        text("[data-remove-question]", "Remove " + target.name + " and its target settings?");
+        removeDialog.showModal();
+        return;
+      }
+      if (action === "cancel-dialog") {
+        button.closest("dialog").close();
+        return;
+      }
+      if (action === "confirm-add") { addTarget(); return; }
+      if (action === "confirm-remove") { removeTarget(); return; }
+      switch (action) {
+        case "ladder": state.page = "ladder"; break;
+        case "center": state.page = "center"; state.pane = layout === "shortcuts" ? "targets" : "detail"; break;
+        case "targets": state.page = "center"; state.pane = "targets"; break;
+        case "detail":
+        case "open-target": state.selected = target.id; state.page = "center"; state.pane = "detail"; break;
+        case "select-quick": state.selected = target.id; break;
+        case "connect":
+        case "target-connect": toggleLink(target); break;
+        case "mode":
+          if (state.session?.id !== target.id) break;
+          state.session.running = !state.session.running;
+          setFeedback(target.name + " · " + (state.session.running ? "Run" : "Stop"));
+          break;
+        case "build":
+          target.built = true;
+          target.deployed = false;
+          setFeedback(target.pins?.some(pin => !pin) ? "Preview build ready · Unassigned I/O" : "Preview build ready.");
+          break;
+        case "download":
+          if (state.session?.id !== target.id || state.session.running || !target.built) break;
+          target.deployed = true;
+          setFeedback("Preview download complete · " + target.name + " in Stop.");
+          break;
+        case "upload":
+          if (state.session?.id === target.id) setFeedback("Preview upload from " + target.name + ".");
+          break;
+        case "flash":
+          target.deployed = target.definition.native;
+          setFeedback(target.definition.native ? "Preview flash complete on " + target.usb + "." : "Preview USB setup complete on " + target.usb + ".");
+          break;
+      }
+      if (action === "detail") quick.open = false;
+      render();
+      save();
+    });
+
+    app.addEventListener("input", event => {
+      if (event.target === address && selected()) {
+        selected().address = address.value.trim();
+        render();
+      }
+    });
+
+    app.addEventListener("change", event => {
+      if (event.target === profileSelect) {
+        draftName.setCustomValidity("");
+        text("[data-add-backend]", profiles[profileSelect.value].system);
+        return;
+      }
+      if (event.target === ipMode) {
+        show("[data-manual-ip]", ipMode.value === "manual");
+        return;
+      }
+      const target = selected();
+      if (!target) return;
+      if (event.target.matches("[data-usb-port]")) target.usb = event.target.value;
+      else if (event.target.matches("[data-pin]")) {
+        target.pins[event.target.dataset.pin === "input" ? 0 : 1] = event.target.value;
+        target.built = false;
+        target.deployed = false;
+      } else return;
+      render();
+      save();
+    });
+
+    function addTarget() {
+      const name = draftName.value.trim() || profiles[profileSelect.value].board;
+      if (targets.some(target => target.name.toLowerCase() === name.toLowerCase())) {
+        draftName.setCustomValidity("Choose a different target name.");
+        draftName.reportValidity();
+        return;
+      }
+      const target = create("extra-" + (++state.next), name, profileSelect.value);
+      targets.push(target);
+      state.selected = target.id;
+      state.pane = "detail";
+      state.page = "center";
+      addDialog.close();
+      rebuildLists();
+      render();
+      save();
+    }
+    draftName.addEventListener("input", () => draftName.setCustomValidity(""));
+    draftName.addEventListener("keydown", event => {
+      if (event.key === "Enter") { event.preventDefault(); addTarget(); }
+    });
+    function removeTarget() {
+      const index = targets.findIndex(target => target.id === state.selected);
+      if (index >= 0 && targets[index] !== connected()) targets.splice(index, 1);
+      state.selected = targets[Math.min(index,targets.length - 1)]?.id;
+      state.pane = "targets";
+      removeDialog.close();
+      rebuildLists();
+      render();
+      save();
+    }
+
+    const paneNames = new Set(["targets", "detail"]);
+    contexts[layout] = {
+      snapshot: () => ({ selected: state.selected, page: state.page, pane: state.pane }),
+      restore(next) {
+        if (!next || !targets.some(target => target.id === next.selected)) return;
+        state.selected = next.selected;
+        state.page = next.page === "ladder" ? "ladder" : "center";
+        if (paneNames.has(next.pane)) state.pane = next.pane;
+        render();
+      }
+    };
+    if (!paneNames.has(state.pane)) state.pane = "detail";
+    rebuildLists();
+    render();
+
+    if (globalThis.Tweak) {
+      const tweak = new Tweak({ container: app, onChange: render });
+      tweak.addToggle(style, "compact", { label: "Compact target rows" });
+    }
+  }
+
+  window.addEventListener("openai:set_globals", event => {
+    const saved = event.detail?.globals?.widgetState?.privateContent;
+    if (saved) for (const [layout, context] of Object.entries(contexts)) context.restore(saved[layout]);
+  });
+  initIcons();
+})();
+</script>

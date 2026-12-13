@@ -1,0 +1,500 @@
+<div id="centered-target-pages">
+  <div class="viz-carousel" aria-label="Centered Rungbrandt target page designs">
+    <section data-variant="Centered stack" data-layout="stack" aria-label="Centered stack"></section>
+    <section data-variant="Two-panel overview" data-layout="overview" aria-label="Two-panel overview" hidden></section>
+    <section data-variant="Focused tabs" data-layout="tabs" aria-label="Focused tabs" hidden></section>
+  </div>
+  <template data-shell>
+    <div class="tp-window">
+      <header class="tp-titlebar">
+        <span class="tp-inline"><i data-lucide="circuit-board" aria-hidden="true"></i>Rungbrandt — Supply Fan</span>
+        <span class="tp-window-controls tp-inline" aria-hidden="true">
+          <i data-lucide="minus"></i><i data-lucide="square"></i><i data-lucide="x"></i>
+        </span>
+      </header>
+      <div class="tp-menu"><span>File</span><span>Edit</span></div>
+      <div class="tp-shell">
+        <aside class="tp-side" aria-label="Project navigation">
+          <div class="tp-controller"><i data-lucide="panel-top" aria-hidden="true"></i><span data-controller-name>Offline</span><span data-controller-mode></span></div>
+          <ul class="tp-nav">
+            <li><span><i data-lucide="list-tree" aria-hidden="true"></i>Cross Reference</span></li>
+            <li class="tp-separator" aria-hidden="true"></li>
+            <li><span><i data-lucide="folder" aria-hidden="true"></i>Project</span></li>
+            <li><span><i data-lucide="tag" aria-hidden="true"></i>Global Tags</span></li>
+            <li><span><i data-lucide="folder" aria-hidden="true"></i>Routines</span></li>
+            <li class="tp-nested"><span><i data-lucide="rows-3" aria-hidden="true"></i>Main</span></li>
+            <li class="tp-nested"><span><i data-lucide="rows-3" aria-hidden="true"></i>Status</span></li>
+            <li><span><i data-lucide="layout-grid" aria-hidden="true"></i>Data Types</span></li>
+            <li class="tp-separator" aria-hidden="true"></li>
+            <li><span><i data-lucide="cpu" aria-hidden="true"></i>Build and Connect</span></li>
+            <li class="tp-nested"><button type="button" class="cursor-interaction" data-target="esp"><i data-lucide="circuit-board" aria-hidden="true"></i>ESP32-DevKitC-32</button></li>
+            <li class="tp-nested"><button type="button" class="cursor-interaction" data-target="sim"><i data-lucide="monitor" aria-hidden="true"></i>Simulator</button></li>
+          </ul>
+        </aside>
+        <main class="tp-page">
+          <div class="tp-mobile-target">
+            <label class="tp-field">Target
+              <select data-target-picker><option value="esp">ESP32-DevKitC-32</option><option value="sim">Simulator</option></select>
+            </label>
+          </div>
+          <header class="tp-page-title">
+            <h2 data-name>ESP32-DevKitC-32</h2>
+            <div class="tp-title-detail"><span data-system>Native Code</span><span data-heading-state></span></div>
+          </header>
+          <div class="tp-centered">
+            <div class="tp-page-tabs" role="group" aria-label="Target page sections" hidden>
+              <button class="cursor-interaction" type="button" data-pane="connection" aria-pressed="true">Connect</button>
+              <button class="cursor-interaction" type="button" data-pane="program" aria-pressed="false">Program</button>
+              <button class="cursor-interaction" type="button" data-pane="setup" aria-pressed="false">Setup</button>
+            </div>
+            <div class="tp-panels">
+              <section class="tp-panel" data-content="connection" aria-label="Connect">
+                <div class="tp-panel-heading"><h3>Connect</h3><span class="tp-state" data-state aria-live="polite">Offline</span></div>
+                <div class="tp-address">
+                  <label class="tp-field"><span data-address-label>Address</span><input data-address type="text" spellcheck="false" autocomplete="off"></label>
+                  <button class="tp-command tp-primary cursor-interaction" type="button" data-action="connect"><i data-lucide="link-2" aria-hidden="true"></i><span>Connect</span></button>
+                </div>
+                <div class="tp-action-line">
+                  <button class="tp-command cursor-interaction" type="button" data-action="run"><i data-lucide="play" aria-hidden="true"></i><span>Run</span></button>
+                </div>
+              </section>
+              <section class="tp-panel" data-content="program" aria-label="Program and deploy">
+                <div class="tp-panel-heading"><h3>Program &amp; Deploy</h3><span class="tp-note" data-build-info>No build yet</span></div>
+                <div class="tp-action-line">
+                  <button class="tp-command tp-primary cursor-interaction" type="button" data-only="esp" data-action="build"><i data-lucide="hammer" aria-hidden="true"></i>Build</button>
+                  <button class="tp-command cursor-interaction" type="button" data-only="esp" data-action="flash"><i data-lucide="usb" aria-hidden="true"></i>Flash &amp; Set Up…</button>
+                  <button class="tp-command cursor-interaction" type="button" data-action="upload"><i data-lucide="upload" aria-hidden="true"></i>Upload</button>
+                  <button class="tp-command tp-primary cursor-interaction" type="button" data-only="sim" data-action="download"><i data-lucide="download" aria-hidden="true"></i>Build &amp; Download</button>
+                </div>
+                <div class="tp-note tp-built" data-build-time hidden></div>
+              </section>
+              <section class="tp-panel tp-setup" data-content="setup" aria-label="Target setup">
+                <button class="tp-setting cursor-interaction" type="button" data-only="esp" data-action="io">
+                  <i data-lucide="cable" aria-hidden="true"></i><span>I/O Mapping</span><span class="tp-note" data-assigned>2 assigned</span><i data-lucide="chevron-right" aria-hidden="true"></i>
+                </button>
+                <button class="tp-setting cursor-interaction" type="button" data-action="platform">
+                  <i data-lucide="cpu" aria-hidden="true"></i><span>Platform details</span><i data-lucide="chevron-right" aria-hidden="true"></i>
+                </button>
+                <button class="tp-setting cursor-interaction" type="button" data-action="description">
+                  <i data-lucide="file-text" aria-hidden="true"></i><span>Description</span><i data-lucide="chevron-right" aria-hidden="true"></i>
+                </button>
+              </section>
+            </div>
+          </div>
+        </main>
+      </div>
+      <footer class="tp-footer"><span data-status aria-live="polite">Ready</span><span>No diagnostics</span></footer>
+      <dialog class="tp-dialog" aria-label="Target details">
+        <header><strong data-dialog-title></strong></header>
+        <div class="tp-dialog-body" data-dialog-body></div>
+        <footer>
+          <button class="tp-command cursor-interaction" type="button" data-close>Close</button>
+          <button class="tp-command tp-primary cursor-interaction" type="button" data-confirm hidden>Apply</button>
+        </footer>
+      </dialog>
+    </div>
+  </template>
+</div>
+
+<style>
+  #centered-target-pages .tp-window {
+    --tp-title: light-dark(#e8ecf1, #1b2030);
+    --tp-band: light-dark(#f1f2f5, #1b1d22);
+    --tp-sidebar: light-dark(#e8ecf1, #292b30);
+    --tp-work: light-dark(#fafbfd, #23262b);
+    --tp-section: light-dark(#f1f2f5, #1b1d22);
+    --tp-dialog: light-dark(#eceef2, #25272b);
+    --tp-field: light-dark(#fff, #191c21);
+    --tp-btn: light-dark(#fff, #2c3037);
+    --tp-hover: light-dark(#e5e8ee, #333740);
+    --tp-line: light-dark(#cbd0d8, #3a3e47);
+    --tp-text: light-dark(#21252b, #f2f4f8);
+    --tp-muted: light-dark(#536275, #a1abba);
+    --tp-primary: light-dark(#246294, #205d89);
+    --tp-primary-hover: light-dark(#184b77, #2b709e);
+    --tp-run: light-dark(#186645, #83d6aa);
+    --tp-run-fill: light-dark(#d6eedc, #20563c);
+    --tp-stop: light-dark(#735022, #e9bd6a);
+    --tp-stop-fill: light-dark(#d7dae0, #cfd3da);
+    --tp-input-tag: light-dark(#005346, #68ded6);
+    --tp-output-tag: light-dark(#693e00, #ffd075);
+    --tp-content-width: 540px;
+    --tp-header-height: 60px;
+    --tp-mono: Consolas, "Cascadia Mono", monospace;
+    font: 13px/1.4 "Segoe UI", system-ui, sans-serif;
+    background: var(--tp-work);
+    color: var(--tp-text);
+    border: 1px solid var(--tp-line);
+    border-radius: 7px;
+    overflow: hidden;
+  }
+  #centered-target-pages [data-layout="overview"] .tp-window { --tp-content-width: 714px; }
+  #centered-target-pages [data-layout="tabs"] .tp-window { --tp-content-width: 572px; }
+  #centered-target-pages * { box-sizing: border-box; }
+  #centered-target-pages [hidden] { display: none !important; }
+  #centered-target-pages :is(h2,h3,ul,dl,dd,p) { margin: 0; }
+  #centered-target-pages :is(button,input,select,textarea) { font: inherit; color: inherit; }
+  #centered-target-pages :is(i[data-lucide], svg.lucide) { width: 15px; height: 15px; flex: 0 0 15px; }
+  #centered-target-pages .tp-inline { display: inline-flex; align-items: center; gap: 7px; }
+  #centered-target-pages :is(.tp-titlebar,.tp-menu,.tp-footer) {
+    min-height: 30px; display: flex; align-items: center; padding: 3px 11px; background: var(--tp-band);
+  }
+  #centered-target-pages .tp-titlebar { justify-content: space-between; gap: 6px; background: var(--tp-title); }
+  #centered-target-pages .tp-window-controls { gap: 12px; color: var(--tp-muted); }
+  #centered-target-pages .tp-window-controls :is(i,svg) { width: 11px; height: 11px; flex-basis: 11px; }
+  #centered-target-pages .tp-menu { gap: 16px; border-bottom: 1px solid var(--tp-line); }
+  #centered-target-pages .tp-shell { display: grid; grid-template-columns: clamp(175px, 20.7%, 215px) minmax(0,1fr); min-height: 447px; }
+  #centered-target-pages .tp-side { background: var(--tp-sidebar); border-inline-end: 1px solid var(--tp-line); }
+  #centered-target-pages .tp-controller {
+    display: flex; align-items: center; gap: 6px; min-height: var(--tp-header-height); padding: 4px 10px;
+    border-bottom: 1px solid var(--tp-line); background: var(--tp-band); font-weight: 600;
+  }
+  #centered-target-pages .tp-controller [data-controller-mode] { margin-inline-start: auto; }
+  #centered-target-pages .tp-controller [data-controller-name] { min-width: 0; overflow-wrap: anywhere; }
+  #centered-target-pages .tp-controller[data-mode="run"] { background: var(--tp-run-fill); }
+  #centered-target-pages .tp-controller[data-mode="stop"] { background: var(--tp-stop-fill); color: #21252b; }
+  #centered-target-pages .tp-nav { list-style: none; padding: 4px 5px 8px; }
+  #centered-target-pages .tp-nav :is(span,button) {
+    display: flex; gap: 7px; align-items: center; width: 100%; min-height: 26px;
+    border: 0; border-radius: 4px; padding: 3px 6px; text-align: start; background: transparent;
+  }
+  #centered-target-pages .tp-nav .tp-nested :is(span,button) { padding-inline-start: 18px; }
+  #centered-target-pages .tp-nav button:hover { background: var(--tp-hover); }
+  #centered-target-pages .tp-nav button[aria-current="page"] { background: var(--tp-primary); color: #fff; }
+  #centered-target-pages .tp-separator { margin: 4px 7px; height: 1px; background: var(--tp-line); }
+  #centered-target-pages .tp-page { min-width: 0; }
+  #centered-target-pages .tp-mobile-target { display: none; }
+  #centered-target-pages .tp-page-title {
+    min-height: var(--tp-header-height); display: grid; align-content: center; padding: 7px 12px;
+    text-align: center; background: var(--tp-band); border-bottom: 1px solid var(--tp-line);
+  }
+  #centered-target-pages .tp-page-title h2 { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+  #centered-target-pages .tp-title-detail { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 2px; color: var(--tp-muted); }
+  #centered-target-pages .tp-title-detail [data-heading-state]:empty { display: none; }
+  #centered-target-pages .tp-centered { width: min(100%, var(--tp-content-width)); margin-inline: auto; padding: 12px; }
+  #centered-target-pages .tp-panels { display: grid; gap: 9px; }
+  #centered-target-pages .tp-panel { min-width: 0; display: grid; align-content: start; gap: 8px; padding: 10px 12px; border: 1px solid var(--tp-line); border-radius: 4px; background: var(--tp-section); }
+  #centered-target-pages .tp-panel-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; }
+  #centered-target-pages .tp-panel-heading h3 { font-size: 13px; font-weight: 600; }
+  #centered-target-pages :is(.tp-state,.tp-note) { color: var(--tp-muted); font-size: 12px; }
+  #centered-target-pages [data-mode="run"] .tp-state { color: var(--tp-run); }
+  #centered-target-pages [data-mode="stop"] .tp-state { color: var(--tp-stop); }
+  #centered-target-pages .tp-address { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 6px; }
+  #centered-target-pages .tp-field { display: grid; gap: 4px; min-width: 0; }
+  #centered-target-pages :is(input:not([type="checkbox"]),select,textarea) {
+    width: 100%; min-width: 0; min-height: 31px; padding: 4px 7px;
+    border: 1px solid var(--tp-line); border-radius: 4px; background: var(--tp-field);
+  }
+  #centered-target-pages [data-address] { font-family: var(--tp-mono); }
+  #centered-target-pages .tp-action-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  #centered-target-pages [data-layout="stack"] .tp-action-line { justify-content: center; }
+  #centered-target-pages .tp-command {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 31px;
+    padding: 4px 8px; border: 1px solid var(--tp-line); border-radius: 4px; background: var(--tp-btn);
+  }
+  #centered-target-pages .tp-command:not(:disabled):hover { background: var(--tp-hover); }
+  #centered-target-pages .tp-primary:not(:disabled) { color: #fff; background: var(--tp-primary); border-color: var(--tp-primary); }
+  #centered-target-pages .tp-primary:not(:disabled):hover { background: var(--tp-primary-hover); }
+  #centered-target-pages .tp-command:disabled { opacity: .49; }
+  #centered-target-pages .tp-setup { gap: 0; padding: 0; }
+  #centered-target-pages .tp-setting {
+    display: flex; gap: 7px; align-items: center; min-width: 0; min-height: 34px; width: 100%; padding: 5px 10px;
+    background: transparent; border: none; text-align: start;
+  }
+  #centered-target-pages .tp-setting:not([hidden]) ~ .tp-setting:not([hidden]) { border-block-start: 1px solid var(--tp-line); }
+  #centered-target-pages .tp-setting :is(i,svg):last-child { margin-inline-start: auto; color: var(--tp-muted); }
+  #centered-target-pages .tp-setting:hover { background: var(--tp-hover); }
+  #centered-target-pages .tp-setting .tp-note { margin-inline-start: auto; }
+  #centered-target-pages .tp-setting .tp-note + :is(i,svg) { margin-inline-start: 0; }
+  #centered-target-pages [data-layout="overview"] .tp-panels { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  #centered-target-pages [data-layout="overview"] .tp-setup { grid-column: 1 / -1; display: flex; flex-wrap: wrap; }
+  #centered-target-pages [data-layout="overview"] .tp-setting { flex: 1 1 140px; width: auto; }
+  #centered-target-pages [data-layout="overview"] .tp-setting:not([hidden]) ~ .tp-setting:not([hidden]) { border-block-start: 0; border-inline-start: 1px solid var(--tp-line); }
+  #centered-target-pages .tp-page-tabs { display: flex; justify-content: center; gap: 4px; border-bottom: 1px solid var(--tp-line); margin-bottom: 9px; }
+  #centered-target-pages .tp-page-tabs button { padding: 5px 11px; border: 1px solid transparent; border-radius: 4px 4px 0 0; color: var(--tp-muted); background: transparent; }
+  #centered-target-pages .tp-page-tabs button[aria-pressed="true"] { border-color: var(--tp-line); border-bottom-color: var(--tp-primary); background: var(--tp-section); color: var(--tp-text); }
+  #centered-target-pages .tp-page-tabs button:hover { background: var(--tp-hover); }
+  #centered-target-pages [data-layout="tabs"] [data-content="connection"] .tp-panel-heading { display: none; }
+  #centered-target-pages .tp-footer { justify-content: space-between; gap: 10px; border-top: 1px solid var(--tp-line); font-size: 12px; color: var(--tp-muted); }
+  #centered-target-pages .tp-dialog { padding: 0; width: min(410px, calc(100% - 22px)); max-height: 90%; color: var(--tp-text); background: var(--tp-dialog); border: 1px solid var(--tp-line); border-radius: 6px; }
+  #centered-target-pages .tp-dialog::backdrop { background: rgba(0,0,0,.42); }
+  #centered-target-pages .tp-dialog > header { padding: 9px 12px; border-bottom: 1px solid var(--tp-line); background: var(--tp-title); }
+  #centered-target-pages .tp-dialog > footer { display: flex; flex-wrap: wrap; justify-content: end; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--tp-line); background: var(--tp-band); }
+  #centered-target-pages .tp-dialog-body { display: grid; gap: 10px; padding: 11px 12px; }
+  #centered-target-pages .tp-dialog-body textarea { min-height: 84px; resize: vertical; }
+  #centered-target-pages .tp-facts { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); align-items: center; gap: 6px 12px; }
+  #centered-target-pages .tp-facts dt { color: var(--tp-muted); }
+  #centered-target-pages .tp-facts :is(dt,dd) { word-break: break-word; }
+  #centered-target-pages .tp-facts .tp-input { color: var(--tp-input-tag); font-family: var(--tp-mono); }
+  #centered-target-pages .tp-facts .tp-output { color: var(--tp-output-tag); font-family: var(--tp-mono); }
+  @media (max-width: 700px) {
+    #centered-target-pages .tp-shell { grid-template-columns: minmax(0,1fr); min-height: 492px; }
+    #centered-target-pages .tp-side { display: none; }
+    #centered-target-pages .tp-mobile-target { display: block; padding: 8px 12px; background: var(--tp-sidebar); border-bottom: 1px solid var(--tp-line); }
+  }
+  @media (max-width: 470px) {
+    #centered-target-pages .tp-window-controls { display: none; }
+    #centered-target-pages .tp-shell { min-height: 510px; }
+    #centered-target-pages [data-layout="overview"] .tp-panels { grid-template-columns: minmax(0,1fr); }
+    #centered-target-pages [data-layout="overview"] .tp-setup { display: grid; }
+    #centered-target-pages [data-layout="overview"] .tp-setting:not([hidden]) ~ .tp-setting:not([hidden]) { border-inline-start: 0; border-block-start: 1px solid var(--tp-line); }
+    #centered-target-pages .tp-panel { padding-inline: 9px; }
+    #centered-target-pages .tp-setup { padding: 0; }
+  }
+  @media (pointer: coarse) {
+    #centered-target-pages :is(button,input:not([type="checkbox"]),textarea,select) { min-height: 44px; }
+    #centered-target-pages :is(input:not([type="checkbox"]),textarea,select) { font-size: 16px; }
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.getElementById('centered-target-pages');
+    const shell = root.querySelector('[data-shell]');
+    const variants = Array.from(root.querySelectorAll('[data-variant]'));
+    const previews = variants.map(createPreview);
+    applySaved(window.openai?.widgetState);
+    window.addEventListener('openai:set_globals', event => applySaved(event.detail?.globals?.widgetState));
+
+    function applySaved(saved) {
+      const state = saved?.privateContent ?? saved;
+      previews.forEach((preview, index) => preview.restore(state?.targets?.[index], state?.panes?.[index]));
+    }
+
+    function remember() {
+      const state = previews.map(preview => preview.selection());
+      window.openai?.setWidgetState?.({
+        modelContent: null,
+        privateContent: { targets: state.map(item => item.target), panes: state.map(item => item.pane) }
+      })?.catch(() => {});
+    }
+
+    function createPreview(stage) {
+      stage.append(shell.content.cloneNode(true));
+      const mock = stage.querySelector('.tp-window');
+      const select = query => mock.querySelector(query);
+      const all = query => Array.from(mock.querySelectorAll(query));
+      const button = action => select('[data-action="' + action + '"]');
+      const isTabbed = stage.dataset.layout === 'tabs';
+      const variants = {
+        esp: { name: 'ESP32-DevKitC-32', system: 'Native Code', address: '192.168.1.40', flashed: true,
+          onboard: false, input: 'GPIO35', output: 'GPIO18', description: '' },
+        sim: { name: 'Simulator', system: 'Virtual Machine', address: 'localhost', flashed: true,
+          onboard: true, description: '' }
+      };
+      let target = 'esp';
+      let pane = 'connection';
+      let saveDialog;
+      const dialog = select('dialog');
+      const dialogBody = select('[data-dialog-body]');
+      const confirm = select('[data-confirm]');
+      const dismiss = select('[data-close]');
+      const status = select('[data-status]');
+      const address = select('[data-address]');
+      const boardPicker = select('[data-target-picker]');
+
+      function updateAddressActions(model) {
+        button('connect').disabled = !model.address.trim();
+        button('download').disabled = model.running || !model.address.trim() ||
+          Object.values(variants).some(item => item !== model && item.connected);
+      }
+
+      function render() {
+        const model = variants[target];
+        const simulator = target === 'sim';
+        const mode = model.connected ? model.running ? 'Run' : 'Stop' : 'Offline';
+        const shownTarget = Object.values(variants).find(item => item.connected);
+        select('[data-name]').textContent = model.name;
+        select('[data-system]').textContent = model.system;
+        select('[data-state]').textContent = mode;
+        select('[data-heading-state]').textContent = isTabbed ? '· ' + mode : '';
+        select('[data-content="connection"]').dataset.mode = mode.toLowerCase();
+        select('[data-controller-name]').textContent = shownTarget?.name ?? 'Offline';
+        select('[data-controller-mode]').textContent = shownTarget ? shownTarget.running ? 'Run' : 'Stop' : '';
+        select('.tp-controller').dataset.mode = shownTarget ? shownTarget.running ? 'run' : 'stop' : 'offline';
+        all('[data-target]').forEach(item => {
+          if (item.dataset.target === target) item.setAttribute('aria-current', 'page');
+          else item.removeAttribute('aria-current');
+        });
+        boardPicker.value = target;
+        address.value = model.address;
+        address.disabled = !!model.connected;
+        button('connect').querySelector('span').textContent = model.connected ? 'Disconnect' : 'Connect';
+        updateAddressActions(model);
+        button('run').querySelector('span').textContent = model.running ? 'Stop' : 'Run';
+        button('run').disabled = !model.connected || !model.flashed;
+        button('flash').disabled = !model.built || !!model.connected;
+        button('upload').hidden = !simulator && !model.onboard;
+        button('upload').disabled = !model.connected || !model.flashed;
+        all('[data-only]').forEach(item => item.hidden = item.dataset.only !== target);
+        select('[data-build-info]').hidden = simulator;
+        select('[data-build-info]').textContent = model.built ? 'Build complete' : 'No build yet';
+        select('[data-build-time]').hidden = simulator || !model.built;
+        select('[data-build-time]').textContent = model.built ? 'Last built · ' + model.built : '';
+        select('[data-assigned]').textContent = [model.input, model.output].filter(Boolean).length + ' assigned';
+        select('.tp-page-tabs').hidden = !isTabbed;
+        all('[data-pane]').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.pane === pane)));
+        all('[data-content]').forEach(item => item.hidden = isTabbed && item.dataset.content !== pane);
+      }
+
+      function chooseTarget(next) {
+        target = next;
+        status.textContent = 'Ready';
+        render();
+        remember();
+      }
+
+      function field(label, input) {
+        const container = document.createElement('label');
+        container.className = 'tp-field';
+        container.append(label, input);
+        return container;
+      }
+
+      function options(values, selected) {
+        const control = document.createElement('select');
+        values.forEach(([value, name]) => control.add(new Option(name, value, false, value === selected)));
+        return control;
+      }
+
+      function facts(rows) {
+        const list = document.createElement('dl');
+        list.className = 'tp-facts';
+        for (const [name, value, className] of rows) {
+          const key = document.createElement('dt');
+          const detail = document.createElement('dd');
+          if (className) key.className = className;
+          key.textContent = name;
+          detail.textContent = value;
+          list.append(key, detail);
+        }
+        return list;
+      }
+
+      function showDialog(title, content, label, onSave) {
+        select('[data-dialog-title]').textContent = title;
+        dialog.setAttribute('aria-label', title);
+        dialogBody.replaceChildren(...content);
+        confirm.hidden = !onSave;
+        confirm.textContent = label ?? '';
+        dismiss.textContent = onSave ? 'Cancel' : 'Close';
+        saveDialog = onSave;
+        dialog.showModal();
+      }
+
+      function flashSetup(model) {
+        const port = options([['COM3', 'COM3'], ['COM7', 'COM7']], model.port ?? 'COM3');
+        const store = document.createElement('input');
+        store.type = 'checkbox';
+        store.checked = model.onboard;
+        const storeRow = document.createElement('label');
+        storeRow.className = 'tp-inline';
+        storeRow.append(store, 'Store project for upload');
+        const wifi = document.createElement('input');
+        wifi.type = 'checkbox';
+        wifi.checked = model.wifi ?? true;
+        const wifiRow = document.createElement('label');
+        wifiRow.className = 'tp-inline';
+        wifiRow.append(wifi, 'Enable Wi-Fi');
+        showDialog('Flash & Set Up', [field('USB port', port), wifiRow, storeRow], 'Flash', () => {
+          model.port = port.value;
+          model.wifi = wifi.checked;
+          model.onboard = store.checked;
+          model.flashed = true;
+          if (!model.wifi) model.address = port.value;
+          status.textContent = 'Flash complete';
+        });
+      }
+
+      function setupMapping(model) {
+        if (model.connected) {
+          showDialog('I/O Mapping', [facts([
+            ['Input.Fan_Proven', model.input || 'Unassigned', 'tp-input'],
+            ['Output.Fan_Command', model.output || 'Unassigned', 'tp-output']
+          ])]);
+          return;
+        }
+        const pins = [['', 'Unassigned'], ['GPIO18', 'GPIO18'], ['GPIO35', 'GPIO35']];
+        const input = options(pins.filter(([value]) => value !== 'GPIO18'), model.input);
+        const output = options(pins.filter(([value]) => value !== 'GPIO35'), model.output);
+        showDialog('I/O Mapping', [field('Input.Fan_Proven', input), field('Output.Fan_Command', output)], 'Apply', () => {
+          model.input = input.value;
+          model.output = output.value;
+          status.textContent = 'I/O mappings updated';
+        });
+      }
+
+      function act(action) {
+        const model = variants[target];
+        if (action === 'connect') {
+          if (!model.connected && Object.values(variants).some(item => item !== model && item.connected)) {
+            status.textContent = 'Disconnect the other target first.';
+            return;
+          }
+          model.connected = !model.connected;
+          model.running = false;
+          status.textContent = model.connected ? 'Connected' : 'Disconnected';
+        } else if (action === 'run') {
+          model.running = !model.running;
+          status.textContent = model.running ? 'Controller running' : 'Controller stopped';
+        } else if (action === 'build') {
+          model.built = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          status.textContent = 'Build complete';
+        } else if (action === 'download') {
+          model.connected = true;
+          model.flashed = true;
+          model.running = false;
+          status.textContent = 'Download complete';
+        } else if (action === 'upload') {
+          status.textContent = 'Upload complete';
+        } else if (action === 'flash') {
+          flashSetup(model);
+        } else if (action === 'io') {
+          setupMapping(model);
+        } else if (action === 'description') {
+          const text = document.createElement('textarea');
+          text.value = model.description;
+          text.readOnly = !!model.connected;
+          showDialog('Target description', [field('Description', text)], 'Apply',
+            model.connected ? null : () => { model.description = text.value; });
+        } else if (action === 'platform') {
+          showDialog('Platform details', [facts([
+            ['Connection', target === 'sim' ? 'Localhost · TCP' : model.wifi === false ? 'USB serial' : 'Wi-Fi TCP / USB serial'],
+            ['Live values', 'Read / write'],
+            ['Program edits', 'Offline'],
+            ['Deployment', target === 'sim' ? 'Download in Stop' : 'USB flash'],
+            ...(target === 'esp' ? [['Mapped I/O', 'Digital input / output']] : [])
+          ])]);
+        }
+        render();
+      }
+
+      boardPicker.addEventListener('change', () => chooseTarget(boardPicker.value));
+      all('[data-target]').forEach(item => item.addEventListener('click', () => chooseTarget(item.dataset.target)));
+      all('[data-pane]').forEach(item => item.addEventListener('click', () => { pane = item.dataset.pane; render(); remember(); }));
+      all('[data-action]').forEach(item => item.addEventListener('click', () => act(item.dataset.action)));
+      address.addEventListener('input', () => {
+        variants[target].address = address.value;
+        updateAddressActions(variants[target]);
+      });
+      dismiss.addEventListener('click', () => dialog.close());
+      confirm.addEventListener('click', () => { saveDialog?.(); dialog.close(); render(); });
+      render();
+      if (globalThis.Tweak) {
+        const settings = { width: stage.dataset.layout === 'overview' ? 714 : isTabbed ? 572 : 540 };
+        const tweak = new Tweak({ container: mock, onChange: () => mock.style.setProperty('--tp-content-width', settings.width + 'px') });
+        tweak.addSlider(settings, 'width', { label: 'Content width', min: 410, max: 800, unit: 'px' });
+      }
+      return {
+        selection: () => ({ target, pane }),
+        restore(savedTarget, savedPane) {
+          if (savedTarget === 'esp' || savedTarget === 'sim') target = savedTarget;
+          if (['connection', 'program', 'setup'].includes(savedPane)) pane = savedPane;
+          render();
+        }
+      };
+    }
+
+    if (globalThis.lucide) lucide.createIcons({ attrs: { width: 15, height: 15 } });
+  })();
+</script>

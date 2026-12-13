@@ -1,0 +1,41 @@
+# Rungbrandt Quick Start
+
+Rungbrandt opens a blank project with one empty rung in **Main**. Press **F1** or choose **Help → Quick Start** to keep the guide beside the editor. The simulator runs locally without a board or any Arduino software.
+
+## Run your first example
+
+1. Choose **Help → Examples → Traffic Light Sequencer**. Each example opens as an editable copy. Use **File → Save As** to keep your changes.
+2. In the sidebar, open **Build and Connect → Simulator**. Leave **Port/Address** set to `localhost`.
+3. Choose **Build & Download**, then **Download** when the build finishes. If you need the simulator’s previous program, cancel and use **Connect → Upload** to retrieve it before continuing.
+4. Confirm **Download** to replace the simulator’s program and tag values. When the download succeeds, choose **OK**. The simulator starts running and the editor shows live values.
+5. Open **Routines → Main**. Watch `Cycle.ACC` count milliseconds. Green lasts four seconds, amber lasts two, and red lasts four. The cycle then repeats.
+
+Use **Stop** on the Simulator page to pause execution and **Run** to resume. Choose **Disconnect** before changing the ladder. To run your edited program, repeat the download and choose **OK**.
+
+## Try the other examples
+
+Open another project from **Help → Examples**, then follow the same simulator steps.
+
+| Example | What to try in Main | What to watch |
+| --- | --- | --- |
+| Car Wash Sequencer | Press **Next** twice for Foam. Try **Back**. Turn **Enable** off, then press **Next** and **Reset**. | The green dot on `SEQ` tracks the stage. Pausing holds the current stage. Reset always returns to Ready. |
+| Batch Counter | Switch `Part_Sensor` on and off three times. Then press and hold `Reset_Batch` briefly. | `Parts.ACC` counts each rising edge. `Batch_Complete` turns on at three. Reset clears both. |
+| Supply Fan | Right-click `Fan_Request` and choose **Toggle**. Wait five seconds, then toggle `Input.Fan_Proven`. | `Output.Fan_Command` turns on. Missing feedback raises `Fan_Proof_Alarm`. Feedback clears it. |
+
+## Write a switch and lamp rung
+
+1. Choose **File → New Project**. In **Main**, click the wire on the empty rung.
+2. On the **Logic** tab, choose **SW**. Double-click **Select operand**, type `Enable` and choose **Create Global**. This creates a Boolean tag for the switch.
+3. Click the wire to the right of the switch. Choose **Logic → OTE** and create another global Boolean tag named `Lamp` for the coil.
+4. In **Project**, name the project and choose **Apply**. Press **Ctrl+S** to save a `.ladder.json` file.
+5. Run the project using the simulator steps above. In **Main**, click the switch. The lamp should follow it on and off.
+
+## Set up a hardware build
+
+You can do this later. Rungbrandt uses tools already installed on your computer.
+
+1. Install [Arduino IDE 2](https://www.arduino.cc/en/software/) or the [standalone Arduino CLI](https://docs.arduino.cc/arduino-cli/installation/). For Linux, put `arduino-cli` on PATH or browse to it in Rungbrandt.
+2. Install the package for your board. In the IDE, use [Boards Manager](https://support.arduino.cc/hc/en-us/articles/360016119519-Add-boards-to-Arduino-IDE) for **Arduino AVR Boards** (classic Nano, Uno R3, Mega 2560 and Pro Mini). For the supported ESP32, ESP32-C3 and ESP32-S3 boards, follow [Espressif’s setup guide](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html) for **esp32 by Espressif Systems**.
+3. Rungbrandt detects Arduino IDE 2 at startup. If you installed it later, choose **Edit → Arduino Setup → Recheck** or build directly. Use **Advanced Configuration** only if you need to specify a different Arduino CLI.
+4. While offline, open **Build and Connect → + Target**. Search by brand, model or board ID. Check the header layout in the preview, then choose **Add**. For example, `KS0502` finds **Mega 2560 Pro Embed** and `NodeMCU-32S` finds **ESP32 DevKitC (38 Pin)**. For ESP32 boards, match the chip, memory size and header order. On the ESP32-S3-DevKitC-1 N16R8, use the UART connector. Rungbrandt selects the build environment automatically. Open the target and configure the physical pins in **I/O Mapping**. Use matching global `Input.*` and `Output.*` tags.
+5. Choose **Build** to compile without connecting to hardware. For a USB download on Windows, choose the COM port and **Build & Download**. After a successful transfer, choose **OK** to monitor the board on that port.

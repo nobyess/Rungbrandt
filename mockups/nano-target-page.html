@@ -1,0 +1,1107 @@
+<div id="nano-target-preview" aria-label="Rungbrandt hardware target page">
+  <header class="nano-window-bar">
+    <span><i data-lucide="circuit-board" aria-hidden="true"></i>Rungbrandt — Supply Fan</span>
+    <span class="nano-window-actions" aria-hidden="true">&#x2212;　&#x25a1;　&#x00d7;</span>
+  </header>
+  <div class="nano-menu">
+    <details class="nano-file-menu"><summary>File</summary><button type="button" class="cursor-interaction" data-save>Save</button></details>
+    <span>Edit</span><span>Help</span>
+  </div>
+  <div class="nano-shell">
+    <aside class="nano-sidebar" aria-label="Project tree">
+      <div class="nano-controller"><i data-lucide="cpu" aria-hidden="true"></i><span data-controller>Offline</span></div>
+      <ul>
+        <li><i data-lucide="list-tree" aria-hidden="true"></i>Cross Reference</li>
+        <li class="nano-tree-divider" aria-hidden="true"></li>
+        <li><i data-lucide="folder" aria-hidden="true"></i>Project</li>
+        <li><i data-lucide="tag" aria-hidden="true"></i>Global Tags</li>
+        <li><i data-lucide="folder" aria-hidden="true"></i>Routines</li>
+        <li class="nano-tree-child"><i data-lucide="rows-3" aria-hidden="true"></i>Main</li>
+        <li class="nano-tree-child"><i data-lucide="rows-3" aria-hidden="true"></i>Status</li>
+        <li><i data-lucide="layout-grid" aria-hidden="true"></i>Data Types</li>
+        <li><i data-lucide="box" aria-hidden="true"></i>Modules</li>
+        <li class="nano-tree-divider" aria-hidden="true"></li>
+        <li><i data-lucide="microchip" aria-hidden="true"></i>Build and Connect</li>
+        <li class="nano-tree-child" data-simulator><i data-lucide="monitor" aria-hidden="true"></i>Simulator</li>
+        <li class="nano-tree-target"><button class="cursor-interaction" type="button" data-target="nano" aria-current="page"><i data-lucide="cpu" aria-hidden="true"></i><span>Arduino Nano (ATmega328P)</span></button></li>
+        <li class="nano-tree-target"><button class="cursor-interaction" type="button" data-target="esp32"><i data-lucide="cpu" aria-hidden="true"></i><span>ESP32-DevKitC-32</span></button></li>
+      </ul>
+    </aside>
+
+    <main class="nano-workspace">
+      <header class="nano-page-title">
+        <h1 data-target-name tabindex="-1">Arduino Nano (ATmega328P)</h1>
+      </header>
+      <div class="nano-content" data-target-content>
+        <div class="nano-target-details">
+          <select class="nano-target-picker" aria-label="Target" data-target-picker><option value="nano">Arduino Nano (ATmega328P)</option><option value="esp32">ESP32-DevKitC-32</option></select>
+          <span data-target-platform>Arduino Nano (ATmega328P) · Native Code</span>
+          <button class="nano-quiet cursor-interaction" type="button" data-details aria-haspopup="dialog">Target Details…</button>
+        </div>
+
+        <section class="nano-panel nano-connect" aria-labelledby="nano-connect-heading">
+          <header class="nano-heading">
+            <h2 id="nano-connect-heading">Connect &amp; Monitor</h2>
+          </header>
+          <div class="nano-settings">
+            <div class="nano-settings-group">
+              <div class="nano-row nano-port-row">
+                <div class="nano-field nano-setting-field nano-path-field" data-connection-picker>
+                  <label for="nano-path">Port/Address</label>
+                  <div class="nano-field-controls">
+                    <input id="nano-path" type="text" placeholder="COM port (e.g. COM3)" autocomplete="off" spellcheck="false" aria-describedby="nano-connect-note">
+                    <button class="nano-picker cursor-interaction" type="button" aria-label="Detected controller ports" aria-controls="nano-port-picker" aria-expanded="false" data-port-picker><span class="nano-chevron" aria-hidden="true"></span></button>
+                  </div>
+                  <div class="nano-port-menu" id="nano-port-picker" hidden></div>
+                </div>
+                <div class="nano-actions">
+                  <button class="nano-command nano-connect-command cursor-interaction" type="button" data-connect><i data-lucide="link-2" aria-hidden="true"></i><span>Connect</span></button>
+                </div>
+              </div>
+              <div class="nano-row nano-setting-field nano-monitor-status">
+                <span id="nano-status-label">Controller Status</span>
+                <div class="nano-status-card" role="group" aria-labelledby="nano-status-label">
+                  <div class="nano-status-heading">
+                    <span id="nano-controller-status" role="status">Disconnected</span>
+                    <button class="nano-command nano-mode-command cursor-interaction" type="button" data-run hidden disabled>
+                      <svg class="nano-run-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1 14 8 3 15Z"/></svg>
+                      <svg class="nano-stop-icon" viewBox="0 0 16 16" aria-hidden="true" hidden><rect x="1" y="1" width="14" height="14"/></svg>
+                      <span>Run</span>
+                    </button>
+                  </div>
+                  <div data-controller-details tabindex="0" role="region" aria-label="Controller details"></div>
+                </div>
+              </div>
+            </div>
+            <p class="nano-inline-note nano-settings-note" id="nano-connect-note" data-connect-note role="status" hidden></p>
+          </div>
+        </section>
+
+        <section class="nano-panel nano-program" aria-labelledby="nano-program-heading">
+          <header class="nano-heading"><h2 id="nano-program-heading">Program &amp; Deploy</h2></header>
+          <div class="nano-settings">
+            <div class="nano-settings-group">
+              <div class="nano-row nano-setting-field">
+                <span>Arduino</span>
+                <div class="nano-tools">
+                  <div><span data-package></span><br><span class="nano-inline-note">Arduino IDE 2 · Arduino CLI 1.5.1</span></div>
+                  <button class="nano-command cursor-interaction" type="button" data-tools>Setup…</button>
+                </div>
+              </div>
+              <label class="nano-row nano-checkbox"><span>Store Project In Download</span><input type="checkbox" data-store></label>
+              <div class="nano-row nano-setting-field">
+                <label for="nano-bootloader" data-bootloader-label>Bootloader</label>
+                <select id="nano-bootloader"><option>Standard</option><option selected>Old Bootloader</option></select>
+                <input id="nano-fixed-bootloader" type="text" value="ESP32 default" readonly hidden>
+              </div>
+              <div class="nano-row nano-setting-field nano-path-field" data-deployment-picker>
+                <label for="nano-deployment-port">Port/Address</label>
+                <div class="nano-field-controls">
+                  <input id="nano-deployment-port" type="text" placeholder="USB COM port (e.g. COM3)" autocomplete="off" spellcheck="false" aria-describedby="nano-flash-note">
+                  <button class="nano-picker cursor-interaction" type="button" aria-label="Detected deployment ports" aria-controls="nano-deployment-port-picker" aria-expanded="false" data-deploy-picker><span class="nano-chevron" aria-hidden="true"></span></button>
+                </div>
+                <div class="nano-port-menu" id="nano-deployment-port-picker" hidden></div>
+              </div>
+              <label class="nano-row nano-checkbox" data-wifi-row hidden><input type="checkbox" aria-controls="nano-wifi-fields" data-enable-wifi><span>Enable Wi-Fi</span></label>
+              <div class="nano-wifi-fields" id="nano-wifi-fields" hidden>
+                <div class="nano-wifi-grid">
+                  <label class="nano-field">Wi-Fi access point<input type="text" placeholder="Network name (SSID)" autocomplete="off" data-network="ssid"></label>
+                  <label class="nano-field">Wi-Fi password<input type="password" placeholder="Enter Wi-Fi password" autocomplete="new-password" maxlength="64" data-network="password"></label>
+                  <label class="nano-field">IP assignment<select data-network="mode"><option value="dhcp">DHCP (automatic)</option><option value="manual">Manual IPv4</option></select></label>
+                  <label class="nano-field">TCP port<input type="text" inputmode="numeric" data-network="tcpPort"></label>
+                </div>
+                <div class="nano-wifi-grid" data-manual-wifi hidden>
+                  <label class="nano-field">IP address<input type="text" inputmode="decimal" data-network="ipAddress"></label>
+                  <label class="nano-field">Subnet mask<input type="text" inputmode="decimal" data-network="subnetMask"></label>
+                  <label class="nano-field">Gateway (optional)<input type="text" inputmode="decimal" data-network="gateway"></label>
+                  <label class="nano-field">DNS server (optional)<input type="text" inputmode="decimal" data-network="dns"></label>
+                </div>
+                <p class="nano-inline-note" data-network-note role="status" hidden></p>
+              </div>
+              <div class="nano-row">
+                <div class="nano-actions">
+                  <button class="nano-command cursor-interaction" type="button" data-upload hidden><i data-lucide="upload" aria-hidden="true"></i>Upload</button>
+                  <button class="nano-command cursor-interaction" type="button" data-build>Build</button>
+                  <button class="nano-command nano-primary cursor-interaction" type="button" data-flash><i data-lucide="download" aria-hidden="true"></i>Build &amp; Download</button>
+                </div>
+              </div>
+            </div>
+            <p class="nano-inline-note nano-settings-note" id="nano-flash-note" data-flash-note role="status" hidden></p>
+          </div>
+        </section>
+
+        <section class="nano-panel nano-mapping" aria-labelledby="nano-mapping-heading">
+          <header class="nano-mapping-heading">
+            <h2 id="nano-mapping-heading">I/O Mapping</h2>
+            <div class="nano-mapping-actions">
+              <span data-mapping-summary>1 of 3 assigned</span>
+              <button class="nano-command" type="button" aria-disabled="true" data-tooltip="Configure I/O Mapping in Rungbrandt."><i data-lucide="microchip" aria-hidden="true"></i>Configure…</button>
+            </div>
+          </header>
+          <div class="nano-map" role="img" aria-label="Arduino Nano pin map, USB at top. Output.LED is assigned to D13.">
+            <div class="nano-board-usb" aria-hidden="true"><b>USB</b><span></span></div>
+            <div class="nano-pins" aria-hidden="true">
+              <div class="nano-board"></div>
+              <span class="nano-pin-assignment">Output.LED</span>
+            </div>
+          </div>
+          <div class="nano-legend"><span><b class="nano-marker" aria-hidden="true"></b>Available</span><span><b class="nano-marker nano-reserved" aria-hidden="true"></b>Reserved / system</span></div>
+        </section>
+      </div>
+      <div id="nano-project-diagnostics" class="nano-content" hidden>
+        <table class="nano-diagnostics-table">
+          <thead><tr><th>Level</th><th>Location</th><th>Message</th></tr></thead>
+          <tbody>
+            <tr><td>Warning</td><td>Arduino Nano (ATmega328P)</td><td>Input.Fan_Proven has no assigned pin.</td></tr>
+            <tr><td>Warning</td><td>Arduino Nano (ATmega328P)</td><td>Input.Fan_Request has no assigned pin.</td></tr>
+            <tr><td>Warning</td><td>ESP32-DevKitC-32</td><td>Input.Fan_Proven has no assigned pin.</td></tr>
+            <tr><td>Warning</td><td>ESP32-DevKitC-32</td><td>Input.Fan_Request has no assigned pin.</td></tr>
+            <tr><td>Warning</td><td>ESP32-DevKitC-32</td><td>Output.LED has no assigned pin.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+  <footer class="nano-status-bar">
+    <span data-status role="status">Ready</span>
+    <span data-controller-summary hidden></span>
+    <button class="nano-diagnostics cursor-interaction" type="button" data-diagnostics aria-label="Project Diagnostics, 5 warnings, 0 errors" title="5 warnings, 0 errors">
+      <span aria-hidden="true"><svg class="nano-diagnostic-warning" viewBox="0 0 16 16"><path d="M8 1.5 L14.5 13.5 H1.5 Z M8 5.5 V9 M8 11 V11.25"/></svg>5</span>
+      <span aria-hidden="true"><svg class="nano-diagnostic-error" viewBox="0 0 16 16"><path d="M14.5 8 A6.5 6.5 0 1 1 1.5 8 A6.5 6.5 0 1 1 14.5 8 Z M6 6 L10 10 M10 6 L6 10"/></svg>0</span>
+    </button>
+  </footer>
+
+  <dialog class="nano-dialog" data-tools-dialog aria-labelledby="nano-tools-title">
+    <header><h2 id="nano-tools-title">Arduino Setup</h2></header>
+    <form method="dialog" class="nano-dialog-body">
+      <h2>Arduino Environment</h2>
+      <div class="nano-row"><span>Arduino IDE 2 detected</span><button type="button" class="nano-command">Recheck</button></div>
+      <div class="nano-row nano-setting-field"><span>Arduino CLI</span><span>1.5.1</span></div>
+      <div class="nano-row nano-setting-field"><span>Location</span><span style="overflow-wrap:anywhere">C:\Program Files\Arduino IDE\resources\app\lib\backend\resources\arduino-cli.exe</span></div>
+      <h2>Installed Platforms</h2>
+      <div class="nano-row"><span>Arduino AVR Boards</span><span>1.8.8</span></div>
+      <div class="nano-row"><span>esp32 by Espressif Systems</span><span>3.3.11</span></div>
+      <details><summary>Advanced Configuration</summary><label><input type="checkbox"> Use a custom Arduino CLI</label></details>
+      <div class="nano-actions"><button class="nano-command cursor-interaction">Close</button></div>
+    </form>
+  </dialog>
+  <dialog class="nano-dialog" data-details-dialog aria-labelledby="nano-details-title">
+    <header><h2 id="nano-details-title">Target Details</h2></header>
+    <form class="nano-dialog-body">
+      <div class="nano-field">
+        <label for="nano-target-name">Target name</label>
+        <input id="nano-target-name" type="text" required autofocus>
+        <p class="nano-inline-note" data-name-error role="status" hidden></p>
+      </div>
+      <div class="nano-field">
+        <label for="nano-description-text">Description</label>
+        <textarea id="nano-description-text" placeholder="Add a target description" rows="4"></textarea>
+      </div>
+      <div class="nano-actions">
+        <button class="nano-command cursor-interaction" type="button" data-close-details>Cancel</button>
+        <button class="nano-command nano-primary cursor-interaction" type="submit" data-apply-details>Apply</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="nano-dialog" data-mismatch-dialog aria-labelledby="nano-mismatch-title">
+    <header><h2 id="nano-mismatch-title">Project Mismatch</h2></header>
+    <div class="nano-dialog-body nano-download-prompt">
+      <p data-mismatch-message></p>
+      <div class="nano-actions">
+        <button class="nano-command cursor-interaction" type="button" data-mismatch-download>Download</button>
+        <button class="nano-command cursor-interaction" type="button" data-mismatch-cancel autofocus>Cancel</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="nano-dialog" data-flash-dialog aria-labelledby="nano-flash-title">
+    <header><h2 id="nano-flash-title">Download to controller?</h2></header>
+    <div class="nano-dialog-body nano-download-prompt">
+      <p data-flash-message></p>
+      <p>Warnings exist. Click <a href="#nano-project-diagnostics" data-warning-link>here</a> to view diagnostics.</p>
+      <div class="nano-actions">
+        <button class="nano-command nano-primary cursor-interaction" type="button" data-confirm-flash>Download</button>
+        <button class="nano-command cursor-interaction" type="button" data-cancel-flash autofocus>Cancel</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="nano-dialog nano-progress-dialog" data-progress-dialog aria-labelledby="nano-progress-title">
+    <header><h2 id="nano-progress-title" data-progress-title>Build</h2></header>
+    <div class="nano-dialog-body">
+      <h3 class="nano-progress-state" data-progress-state role="status"></h3>
+      <pre class="nano-progress-log" data-progress-log role="log" aria-label="Command output" tabindex="0"></pre>
+      <div class="nano-actions">
+        <button class="nano-command nano-primary cursor-interaction" type="button" data-progress-next hidden>Download</button>
+        <button class="nano-command cursor-interaction" type="button" data-progress-cancel autofocus>Cancel</button>
+        <button class="nano-command cursor-interaction" type="button" data-progress-close hidden>Close</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="nano-dialog" data-progress-cancel-dialog aria-labelledby="nano-progress-cancel-title">
+    <header><h2 id="nano-progress-cancel-title" data-progress-cancel-title>Cancel build?</h2></header>
+    <div class="nano-dialog-body nano-download-prompt">
+      <p data-progress-cancel-message>The current step will finish, then the window will close.</p>
+      <div class="nano-actions">
+        <button class="nano-command cursor-interaction" type="button" data-progress-confirm-cancel>Stop after this step</button>
+        <button class="nano-command cursor-interaction" type="button" data-progress-keep autofocus>Keep building</button>
+      </div>
+    </div>
+  </dialog>
+</div>
+
+<style>
+  #nano-target-preview {
+    color-scheme: light dark;
+    --nano-workspace: light-dark(#fafbfd, #23262b);
+    --nano-band: light-dark(#f1f2f5, #1b1d22);
+    --nano-sidebar: light-dark(#e8ecf1, #292b30);
+    --nano-section: light-dark(#eceef2, #25272b);
+    --nano-outline: light-dark(#cbd0d8, #3a3e47);
+    --nano-control: light-dark(#fff, #2c3037);
+    --nano-field: var(--nano-band);
+    --nano-hover: light-dark(#e5e8ee, #333740);
+    --nano-pressed: light-dark(#d7dce5, #40454f);
+    --nano-ribbon: light-dark(#f9fbfd, #24272e);
+    --nano-ink: light-dark(#17191d, #fff);
+    --nano-muted: light-dark(#536275, #a1abba);
+    --nano-primary: light-dark(#246294, #205d89);
+    --nano-primary-hover: light-dark(#184b77, #2b709e);
+    --nano-focus: light-dark(#2370a2, #84c9fa);
+    --nano-selected: light-dark(#91c1e5, #145b94);
+    --nano-run: light-dark(#186645, #83d6aa);
+    --nano-stop: light-dark(#8b5206, #e9bd6a);
+    --nano-run-fill: light-dark(#d6eedc, #20563c);
+    --nano-stop-fill: light-dark(#d7dae0, #cfd3da);
+    --nano-output: light-dark(#693e00, #ffd075);
+    --nano-mono: Consolas, 'Cascadia Mono', monospace;
+    --nano-settings-width: 520px;
+    color: var(--nano-ink);
+    background: var(--nano-workspace);
+    border: 1px solid var(--nano-outline);
+    border-radius: 6px;
+    font: 13px/1.35 'Segoe UI', system-ui, sans-serif;
+    overflow: hidden;
+  }
+  #nano-target-preview[data-theme="light"] { color-scheme: light; }
+  #nano-target-preview[data-theme="dark"] { color-scheme: dark; }
+  #nano-target-preview *, #nano-target-preview *::before, #nano-target-preview *::after { box-sizing: border-box; }
+  #nano-target-preview [hidden] { display: none !important; }
+  #nano-target-preview :is(h1, h2, p, ul) { margin: 0; }
+  #nano-target-preview :is(button, input, select, textarea) { font: inherit; color: inherit; }
+  #nano-target-preview :is(button, input, select, textarea):focus-visible { outline: 2px solid var(--nano-focus); outline-offset: 2px; }
+  #nano-target-preview svg.lucide { inline-size: 15px; block-size: 15px; flex: 0 0 15px; }
+  #nano-target-preview i[data-lucide] { display: none; }
+  #nano-target-preview :is(.nano-window-bar, .nano-menu, .nano-status-bar) { display: flex; align-items: center; gap: 16px; background: var(--nano-band); padding: 4px 10px; }
+  #nano-target-preview .nano-window-bar { min-height: 30px; justify-content: space-between; background: var(--nano-sidebar); }
+  #nano-target-preview .nano-window-bar > span:first-child { display: flex; align-items: center; gap: 6px; }
+  #nano-target-preview .nano-window-actions { color: var(--nano-muted); white-space: nowrap; }
+  #nano-target-preview .nano-menu { min-height: 27px; border-bottom: 1px solid var(--nano-outline); }
+  #nano-target-preview .nano-file-menu { position: relative; }
+  #nano-target-preview .nano-file-menu summary { list-style: none; cursor: pointer; }
+  #nano-target-preview .nano-file-menu summary::-webkit-details-marker { display: none; }
+  #nano-target-preview .nano-file-menu button { position: absolute; z-index: 3; inset-inline-start: 0; top: calc(100% + 4px); min-width: 100px; padding: 5px 10px; text-align: start; background: var(--nano-section); border: 1px solid var(--nano-outline); border-radius: 4px; }
+  #nano-target-preview .nano-shell { display: grid; grid-template-columns: 226px minmax(0, 1fr); }
+  #nano-target-preview .nano-sidebar { background: var(--nano-sidebar); border-inline-end: 1px solid var(--nano-outline); }
+  #nano-target-preview .nano-controller { min-height: 40px; display: flex; align-items: center; gap: 7px; padding: 5px 10px; font-weight: 600; background: var(--nano-band); }
+  #nano-target-preview[data-controller-mode="Run"] .nano-controller { background: var(--nano-run-fill); }
+  #nano-target-preview[data-controller-mode="Stop"] .nano-controller { color: #21252b; background: var(--nano-stop-fill); }
+  #nano-target-preview .nano-sidebar ul { list-style: none; padding: 4px; }
+  #nano-target-preview .nano-sidebar li { min-height: 25px; display: flex; align-items: center; gap: 7px; padding: 3px 6px; }
+  #nano-target-preview .nano-sidebar .nano-tree-child { padding-inline-start: 20px; }
+  #nano-target-preview .nano-sidebar .nano-tree-divider { display: block; min-height: 0; height: 1px; padding: 0; margin: 3px 5px; background: var(--nano-outline); }
+  #nano-target-preview .nano-sidebar .nano-tree-target { padding: 0; }
+  #nano-target-preview .nano-tree-target button { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 25px; padding: 3px 6px 3px 20px; text-align: start; border: 0; border-radius: 4px; background: transparent; }
+  #nano-target-preview .nano-tree-target button[aria-current="page"] { background: var(--nano-selected); }
+  #nano-target-preview .nano-tree-target button:disabled { pointer-events: none; }
+  #nano-target-preview [data-simulator][aria-disabled="true"] { opacity: .5; }
+  #nano-target-preview .nano-tree-target span, #nano-target-preview [data-controller] { overflow-wrap: anywhere; }
+  #nano-target-preview .nano-page-title { min-height: 40px; display: grid; place-items: center; padding: 5px 11px; text-align: center; background: var(--nano-band); }
+  #nano-target-preview h1 { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+  #nano-target-preview h2 { font-size: 13px; font-weight: 600; }
+  #nano-target-preview .nano-content { width: min(100%, 982px); margin-inline: auto; padding: 6px 11px 10px; display: grid; gap: 9px; }
+  #nano-target-preview .nano-target-details { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; min-height: 28px; color: var(--nano-muted); }
+  #nano-target-preview [data-target-platform] { min-width: 0; text-align: center; overflow-wrap: anywhere; }
+  #nano-target-preview .nano-target-picker { display: none; }
+  #nano-target-preview :is(.nano-command, .nano-quiet, .nano-picker) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--nano-outline); border-radius: 4px; background: var(--nano-control); padding: 4px 9px; min-height: 28px; white-space: nowrap; }
+  #nano-target-preview .nano-quiet { background: transparent; border-color: transparent; min-height: 26px; padding: 2px 6px; }
+  #nano-target-preview button:where(:not(:disabled, [aria-disabled="true"])):hover { background: var(--nano-hover); color: var(--nano-ink); }
+  #nano-target-preview button:where(:not(:disabled, [aria-disabled="true"])):active { background: var(--nano-pressed); }
+  #nano-target-preview button.nano-primary { color: #fff; background: var(--nano-primary); border-color: var(--nano-primary); }
+  #nano-target-preview button.nano-primary:not(:disabled):hover { color: #fff; background: var(--nano-primary-hover); }
+  #nano-target-preview :is(button, input, select, textarea):disabled { opacity: .5; }
+  #nano-target-preview .nano-panel { min-width: 0; padding-inline: 10px; border: 1px solid var(--nano-outline); border-radius: 4px; background: var(--nano-band); }
+  #nano-target-preview .nano-heading { min-height: 41px; display: grid; place-items: center; padding-block: 6px; border-bottom: 1px solid var(--nano-outline); }
+  #nano-target-preview .nano-heading h2 { text-align: center; font-weight: 700; }
+  #nano-target-preview .nano-settings { max-inline-size: var(--nano-settings-width); margin: 8px auto 10px; container-type: inline-size; }
+  #nano-target-preview .nano-settings-group { padding-inline: 10px; border-radius: 4px; background: var(--nano-section); }
+  #nano-target-preview .nano-settings-group > * + * { border-top: 1px solid var(--nano-outline); }
+  #nano-target-preview .nano-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; padding-block: 6px; }
+  #nano-target-preview .nano-field { flex: 1 1 235px; max-width: 440px; min-width: 0; display: grid; gap: 3px; }
+  #nano-target-preview .nano-setting-field { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 4px 8px; max-width: none; }
+  #nano-target-preview .nano-field-controls { display: flex; gap: 4px; }
+  #nano-target-preview :is(input[type="text"], input[type="password"], select, textarea) { min-width: 0; min-height: 28px; width: 100%; padding: 3px 7px; border: 1px solid var(--nano-outline); border-radius: 4px; background: var(--nano-field); }
+  #nano-target-preview input::placeholder { color: var(--nano-muted); }
+  #nano-target-preview .nano-path-field input, #nano-target-preview .nano-port-menu { font-family: var(--nano-mono); }
+  #nano-target-preview .nano-path-field { position: relative; flex-basis: 290px; }
+  #nano-target-preview .nano-panel:has(.nano-port-menu:not([hidden])) { position: relative; z-index: 1; }
+  #nano-target-preview .nano-picker { min-width: 28px; padding: 4px; }
+  #nano-target-preview .nano-chevron { width: 6px; height: 6px; border: solid currentColor; border-width: 0 1px 1px 0; transform: translateY(-1px) rotate(45deg); }
+  #nano-target-preview .nano-port-menu { position: absolute; z-index: 1; inset: calc(100% + 4px) 0 auto auto; display: grid; padding: 3px; min-width: 90px; border: 1px solid var(--nano-outline); border-radius: 4px; background: var(--nano-section); }
+  #nano-target-preview .nano-port-menu button { text-align: left; padding: 4px 8px; background: transparent; border: 0; border-radius: 4px; }
+  #nano-target-preview .nano-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; margin-inline-start: auto; }
+  #nano-target-preview .nano-connect-command { min-width: 108px; }
+  #nano-target-preview .nano-mode-command { min-width: 72px; }
+  #nano-target-preview .nano-monitor-status { align-items: start; }
+  #nano-target-preview #nano-status-label { padding-top: 4px; }
+  #nano-target-preview .nano-status-card { display: grid; gap: 4px; padding: 5px 8px; border: 1px solid var(--nano-outline); border-radius: 4px; background: var(--nano-band); }
+  #nano-target-preview .nano-status-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 20px; }
+  #nano-target-preview #nano-controller-status { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--nano-muted); }
+  #nano-target-preview #nano-controller-status::before, #nano-target-preview [data-package]::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  #nano-target-preview [data-controller-details] { height: 6lh; overflow: auto; overflow-wrap: anywhere; }
+  #nano-target-preview[data-controller-mode="Run"] #nano-controller-status { color: var(--nano-run); }
+  #nano-target-preview[data-controller-mode="Stop"] #nano-controller-status { color: var(--nano-stop); }
+  #nano-target-preview .nano-inline-note { color: var(--nano-muted); }
+  #nano-target-preview .nano-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; justify-content: space-between; }
+  #nano-target-preview [data-package] { display: inline-flex; align-items: center; gap: 6px; color: var(--nano-run); }
+  #nano-target-preview .nano-settings .nano-settings-note { margin-top: 6px; text-align: center; }
+  #nano-target-preview .nano-checkbox { min-height: 36px; }
+  #nano-target-preview .nano-checkbox input { width: 15px; height: 15px; margin: 0 6px; accent-color: var(--nano-primary); }
+  #nano-target-preview [data-wifi-row] { justify-content: flex-start; font-weight: 600; }
+  #nano-target-preview .nano-wifi-fields { display: grid; gap: 6px; padding-bottom: 6px; border-top: 0; }
+  #nano-target-preview .nano-wifi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; }
+  #nano-target-preview .nano-mapping { padding-bottom: 10px; container-type: inline-size; }
+  #nano-target-preview .nano-mapping-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; min-height: 42px; padding-block: 6px; border-bottom: 1px solid var(--nano-outline); }
+  #nano-target-preview .nano-mapping-heading h2 { grid-column: 2; text-align: center; font-weight: 700; }
+  #nano-target-preview .nano-mapping-actions { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--nano-muted); }
+  #nano-target-preview .nano-mapping-actions button { color: var(--nano-ink); }
+  #nano-target-preview .nano-map { margin-top: 7px; font: 11px/13px var(--nano-mono); }
+  #nano-target-preview .nano-map[data-board="esp32"] { display: flex; flex-direction: column; --nano-pin-rows: 19; }
+  #nano-target-preview .nano-map[data-board="esp32"] .nano-board-usb { order: 1; }
+  #nano-target-preview .nano-map[data-board="esp32"] .nano-board-usb b { order: 1; }
+  #nano-target-preview .nano-board-usb { display: grid; justify-items: center; }
+  #nano-target-preview .nano-board-usb span { width: 32px; height: 8px; border: 1px solid var(--nano-outline); border-radius: 2px; background: var(--nano-band); }
+  #nano-target-preview .nano-pins { display: grid; grid-template: 4px repeat(var(--nano-pin-rows, 15), 21px) 4px / minmax(0, 1fr) 57px 57px minmax(0, 1fr); }
+  #nano-target-preview .nano-board { grid-area: 1 / 2 / -1 / 4; border: 1px solid var(--nano-outline); border-radius: 4px; background: var(--nano-ribbon); }
+  #nano-target-preview :is(.nano-pin, .nano-pin-assignment) { z-index: 0; display: flex; align-items: center; gap: 3px; }
+  #nano-target-preview .nano-pin { gap: 5px; padding-inline: 2px; }
+  #nano-target-preview .nano-pin-right { flex-direction: row-reverse; }
+  #nano-target-preview .nano-pin-assignment { grid-area: 2 / 1; justify-content: end; white-space: nowrap; }
+  #nano-target-preview .nano-pin-assignment::after { content: ''; width: 9px; height: 1px; background: currentColor; }
+  #nano-target-preview :is(.nano-pin-assignment, .nano-pin-mapped) { color: var(--nano-output); }
+  #nano-target-preview .nano-pin-reserved { color: var(--nano-muted); }
+  #nano-target-preview .nano-marker { display: inline-block; flex: 0 0 7px; width: 7px; height: 7px; border: 1px solid currentColor; border-radius: 50%; }
+  #nano-target-preview .nano-marker.nano-reserved { border-radius: 1px; background: currentColor; }
+  #nano-target-preview .nano-pin-mapped .nano-marker { background: currentColor; }
+  #nano-target-preview .nano-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; min-height: 15px; color: var(--nano-muted); font-size: 11px; }
+  #nano-target-preview .nano-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+  #nano-target-preview .nano-status-bar { gap: 10px; min-height: 33px; border-top: 1px solid var(--nano-outline); }
+  #nano-target-preview :is([data-status], [data-controller-summary], [data-controller]) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+  #nano-target-preview [data-status] { flex: 1 1 0; min-width: 0; }
+  #nano-target-preview [data-controller-summary] { max-width: 50%; font-weight: 600; }
+  #nano-target-preview[data-controller-mode="Run"] [data-controller-summary] { color: var(--nano-run); }
+  #nano-target-preview[data-controller-mode="Stop"] [data-controller-summary] { color: var(--nano-stop); }
+  #nano-target-preview .nano-diagnostics { display: inline-flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; border: 1px solid var(--nano-outline); border-radius: 4px; padding: 3px 7px; background: var(--nano-control); }
+  #nano-target-preview .nano-diagnostics > span { display: inline-flex; align-items: center; gap: 4px; }
+  #nano-target-preview :is(.nano-diagnostics, .nano-mode-command) svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+  #nano-target-preview .nano-diagnostic-warning { color: var(--nano-stop); }
+  #nano-target-preview .nano-diagnostic-error { color: light-dark(#a92b42, #f49b9b); }
+  #nano-target-preview .nano-dialog { color: var(--nano-ink); background: var(--nano-section); width: min(420px, calc(100% - 24px)); padding: 0; border: 1px solid var(--nano-outline); border-radius: 4px; }
+  #nano-target-preview .nano-dialog::backdrop { background: rgb(0 0 0 / .34); }
+  #nano-target-preview .nano-dialog header { padding: 8px 10px; background: var(--nano-band); border-bottom: 1px solid var(--nano-outline); }
+  #nano-target-preview .nano-dialog-body { display: grid; gap: 10px; padding: 10px; }
+  #nano-target-preview .nano-dialog textarea { resize: vertical; }
+  #nano-target-preview [data-flash-dialog] { width: min(450px, calc(100% - 24px)); }
+  #nano-target-preview [data-mismatch-dialog] { width: min(520px, calc(100% - 24px)); }
+  #nano-target-preview .nano-download-prompt { padding: 18px; gap: 12px; text-align: center; }
+  #nano-target-preview .nano-download-prompt .nano-actions { justify-content: center; margin-inline: auto; }
+  #nano-target-preview .nano-download-prompt a { color: var(--nano-focus); }
+  #nano-target-preview .nano-progress-dialog { width: min(720px, calc(100% - 24px)); }
+  #nano-target-preview .nano-progress-dialog .nano-actions { justify-content: center; margin-inline: auto; }
+  #nano-target-preview .nano-progress-dialog .nano-actions button { min-width: 68px; }
+  #nano-target-preview .nano-progress-state { margin: 0; font-size: 15px; font-weight: 600; text-align: center; overflow-wrap: anywhere; }
+  #nano-target-preview .nano-progress-log { min-height: 100px; height: min(310px, 50vh); margin: 0; overflow: auto; padding: 8px; border: 1px solid var(--nano-outline); border-radius: 4px; background: var(--nano-field); font: 12px/1.5 var(--nano-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+  #nano-target-preview .nano-progress-log:focus-visible { outline: 2px solid var(--nano-focus); outline-offset: 2px; }
+  #nano-target-preview .nano-diagnostics-table { width: 100%; border-collapse: collapse; text-align: start; }
+  #nano-target-preview .nano-diagnostics-table th { background: var(--nano-band); text-align: start; }
+  #nano-target-preview .nano-diagnostics-table :is(th, td) { padding: 5px 8px; border-bottom: 1px solid var(--nano-outline); }
+  @media (max-width: 700px) {
+    #nano-target-preview .nano-shell { grid-template-columns: minmax(0, 1fr); }
+    #nano-target-preview .nano-sidebar { display: none; }
+    #nano-target-preview .nano-target-picker { display: block; flex-basis: 100%; max-width: 255px; }
+  }
+  @container (max-width: 480px) {
+    #nano-target-preview .nano-port-row .nano-field { flex-basis: 100%; }
+    #nano-target-preview .nano-port-row .nano-actions { margin-inline: auto; justify-content: center; }
+  }
+  @container (max-width: 349px) {
+    #nano-target-preview .nano-setting-field { grid-template-columns: minmax(0, 1fr); }
+    #nano-target-preview .nano-wifi-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @container (max-width: 498px) {
+    #nano-target-preview .nano-mapping-heading { grid-template-columns: minmax(0, 1fr); }
+    #nano-target-preview .nano-mapping-heading :is(h2, .nano-mapping-actions) { grid-column: 1; }
+  }
+  @media (pointer: coarse) {
+    #nano-target-preview :is(button, select, input[type="text"]) { min-height: 44px; }
+  }
+</style>
+
+<script>
+  (() => {
+    const preview = document.getElementById('nano-target-preview');
+    const get = (selector) => preview.querySelector(selector);
+    const action = (name, handler) => get(`[data-${name}]`).addEventListener('click', handler);
+
+    const targets = {
+      nano: {
+        boardName: 'Arduino Nano (ATmega328P)', shortName: 'Arduino Nano', bootloader: 'Old Bootloader', wifiEnabled: false,
+        pins: [
+          ['D13', '3V3*', 'AREF*', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6*', 'A7*', '5V*', 'RST*', 'GND*', 'VIN*'],
+          ['D12', 'D11', 'D10', 'D9', 'D8', 'D7', 'D6', 'D5', 'D4', 'D3', 'D2', 'GND*', 'RST*', 'D0/RX*', 'D1/TX*'],
+        ],
+      },
+      esp32: {
+        boardName: 'ESP32-DevKitC-32', shortName: 'ESP32-DevKitC-32', bootloader: 'ESP32 default', wifiEnabled: true,
+        pins: [
+          ['3V3*', 'EN*', 'VP', 'VN', 'IO34', 'IO35', 'IO32', 'IO33', 'IO25', 'IO26', 'IO27', 'IO14', 'IO12', 'GND*', 'IO13', 'D2*', 'D3*', 'CMD*', '5V*'],
+          ['GND*', 'IO23', 'IO22', 'TX*', 'RX*', 'IO21', 'GND*', 'IO19', 'IO18', 'IO5*', 'IO17*', 'IO16*', 'IO4', 'IO0', 'IO2', 'IO15', 'D1*', 'D0*', 'CLK*'],
+        ],
+      },
+    };
+    for (const item of Object.values(targets)) {
+      Object.assign(item, { name: item.boardName, endpoint: '', deploymentPort: '', mode: 'Run', build: null, store: false,
+        flashedWithProject: false, description: '', network: null });
+    }
+    const defaultNetwork = { ssid: '', mode: 'dhcp', tcpPort: '47632', ipAddress: '', subnetMask: '', gateway: '', dns: '' };
+
+    const path = get('#nano-path');
+    const port = get('#nano-deployment-port');
+    const bootloader = get('#nano-bootloader');
+    const store = get('[data-store]');
+    const enableWifi = get('[data-enable-wifi]');
+    const networkFields = Object.fromEntries(Array.from(preview.querySelectorAll('[data-network]'), (field) => [field.dataset.network, field]));
+    const monitorStatus = get('#nano-controller-status');
+    const targetPicker = get('[data-target-picker]');
+    const targetButtons = preview.querySelectorAll('[data-target]');
+    const detailsDialog = get('[data-details-dialog]');
+    const targetNameInput = get('#nano-target-name');
+    const descriptionText = get('#nano-description-text');
+    const mismatchDialog = get('[data-mismatch-dialog]');
+    const flashDialog = get('[data-flash-dialog]');
+    const progressDialog = get('[data-progress-dialog]');
+    const progressState = get('[data-progress-state]');
+    const progressLog = get('[data-progress-log]');
+    const cancelProgressDialog = get('[data-progress-cancel-dialog]');
+    let board = 'nano';
+    let target = targets.nano;
+    let connected = false;
+    let downloading = false;
+    let pendingDownload = null;
+    let progress = null;
+
+    function notify(text) {
+      const status = get('[data-status]');
+      status.textContent = text;
+      status.title = text;
+    }
+
+    function showNote(selector, message) {
+      const note = get(selector);
+      note.textContent = message;
+      note.hidden = !message;
+    }
+
+    function serialPort(value) {
+      const match = /^COM(\d+)$/i.exec(value.trim());
+      const number = match ? Number(match[1]) : 0;
+      return number > 0 && number <= 65535 ? `COM${number}` : '';
+    }
+
+    function controllerEndpoint() {
+      const address = target.endpoint.trim();
+      const serial = serialPort(address);
+      if (serial || !target.wifiEnabled || !address) return serial;
+
+      try {
+        const literal = !address.startsWith('[') && address.split(':').length > 2 ? `[${address}]` : address;
+        const endpoint = new URL(`tcp://${literal}`);
+        const ipv4 = endpoint.hostname.split('.');
+        const isIpv4 = ipv4.length === 4 && ipv4.every((part) => /^\d{1,3}$/.test(part) && Number(part) <= 255);
+        if (!isIpv4 && !endpoint.hostname.startsWith('[')) return '';
+        if (endpoint.username || endpoint.password || endpoint.pathname || endpoint.search || endpoint.hash || endpoint.port === '0') return '';
+        return `${endpoint.hostname}:${endpoint.port || '47632'}`;
+      } catch {
+        return '';
+      }
+    }
+
+    function flashPort() { return serialPort(target.deploymentPort); }
+
+    function renderMapping() {
+      const map = get('.nano-map');
+      map.dataset.board = board;
+      map.setAttribute('aria-label', board === 'nano'
+        ? 'Arduino Nano pin map, USB at top. Output.LED is assigned to D13.'
+        : 'ESP32-DevKitC-32 pin map, USB at bottom. No pins are assigned.');
+      get('[data-mapping-summary]').textContent = board === 'nano' ? '1 of 3 assigned' : '0 of 3 assigned';
+      get('.nano-pin-assignment').hidden = board !== 'nano';
+      const pins = get('.nano-pins');
+      pins.querySelectorAll('.nano-pin').forEach((pin) => pin.remove());
+      target.pins.forEach((column, side) => column.forEach((label, index) => {
+        const reserved = label.endsWith('*');
+        const pin = document.createElement('span');
+        const marker = document.createElement('b');
+        pin.className = 'nano-pin';
+        pin.style.gridArea = `${index + 2} / ${side + 2}`;
+        if (side === 1) pin.classList.add('nano-pin-right');
+        if (reserved) pin.classList.add('nano-pin-reserved');
+        if (label === 'D13') pin.classList.add('nano-pin-mapped');
+        marker.className = reserved ? 'nano-marker nano-reserved' : 'nano-marker';
+        pin.append(marker, label.replace('*', ''));
+        pins.append(pin);
+      }));
+    }
+
+    function renderConnection() {
+      const running = connected && target.mode === 'Run';
+      const download = get('[data-flash]');
+      get('[data-package]').textContent = board === 'nano' ? 'Arduino AVR Boards 1.8.8' : 'esp32 by Espressif Systems 3.3.11';
+      get('[data-build]').disabled = connected || downloading;
+      get('[data-tools]').disabled = downloading;
+      preview.dataset.controllerMode = connected ? target.mode : '';
+      const summary = get('[data-controller-summary]');
+      summary.hidden = !connected;
+      summary.textContent = connected ? `${target.name} · ${target.mode}` : '';
+      summary.title = summary.textContent;
+      const controller = get('[data-controller]');
+      controller.textContent = summary.textContent || 'Offline';
+      controller.title = controller.textContent;
+      monitorStatus.textContent = connected ? (running ? 'Running' : 'Stopped') : 'Disconnected';
+      const details = get('[data-controller-details]');
+      details.textContent = connected ? `Connected on ${controllerEndpoint()}` : '';
+      get('[data-connect] span').textContent = connected ? 'Disconnect' : 'Connect';
+      get('[data-run]').hidden = !connected;
+      get('[data-run] span').textContent = running ? 'Stop' : 'Run';
+      get('.nano-run-icon').toggleAttribute('hidden', running);
+      get('.nano-stop-icon').toggleAttribute('hidden', !running);
+      path.readOnly = connected || downloading;
+      get('[data-port-picker]').disabled = connected || downloading;
+      get('[data-run]').disabled = !connected || downloading;
+      get('[data-connect]').disabled = downloading;
+      for (const control of [port, bootloader, store, enableWifi, get('[data-deploy-picker]'), download,
+        targetPicker, ...Object.values(networkFields)]) {
+        control.disabled = connected || downloading;
+      }
+      const accessTip = connected ? `Disconnect from ${target.name} to open another target.` : '';
+      const simulator = get('[data-simulator]');
+      simulator.setAttribute('aria-disabled', String(connected));
+      simulator.title = accessTip;
+      for (const button of targetButtons) {
+        const inactive = button.dataset.target !== board;
+        button.disabled = downloading || (connected && inactive);
+        button.parentElement.title = inactive ? accessTip : '';
+      }
+      get('[data-upload]').hidden = !connected || !target.flashedWithProject;
+      download.disabled = connected || downloading || !flashPort();
+      if (connected) download.dataset.tooltip = 'Disconnect before downloading.';
+      else download.removeAttribute('data-tooltip');
+      showNote('[data-flash-note]', '');
+    }
+
+    function buildIsCurrent() {
+      return target.build?.bootloader === target.bootloader && target.build.store === target.store && target.build.wifiEnabled === target.wifiEnabled;
+    }
+
+    function finishBuild() {
+      target.build = { bootloader: target.bootloader, store: target.store, wifiEnabled: target.wifiEnabled };
+    }
+
+    function updateControllerPath(value) {
+      target.endpoint = value;
+      path.value = value;
+      showNote('[data-connect-note]', '');
+    }
+
+    function updateDeploymentPort(value) {
+      port.value = target.deploymentPort = value;
+      get('[data-flash]').disabled = connected || downloading || !flashPort();
+      showNote('[data-flash-note]', '');
+    }
+
+    function renderWifi() {
+      get('[data-wifi-row]').hidden = board !== 'esp32';
+      enableWifi.checked = target.wifiEnabled;
+      get('#nano-wifi-fields').hidden = !target.wifiEnabled;
+      get('[data-manual-wifi]').hidden = networkFields.mode.value !== 'manual';
+      path.placeholder = target.wifiEnabled ? '192.168.1.50 or COM3' : 'COM port (e.g. COM3)';
+    }
+
+    function loadNetworkSettings() {
+      const settings = target.networkDraft ?? target.network ?? defaultNetwork;
+      for (const [key, field] of Object.entries(networkFields)) field.value = settings[key] ?? '';
+      networkFields.password.placeholder = target.network ? 'Saved password' : 'Enter Wi-Fi password';
+      renderWifi();
+    }
+
+    function readNetworkDraft() {
+      return Object.fromEntries(Object.entries(networkFields).map(([key, field]) => [key, field.value]));
+    }
+
+    function prepareNetwork(item) {
+      if (!item.wifiEnabled) return null;
+      const draft = item.networkDraft ?? item.network ?? defaultNetwork;
+      if (!item.network && !draft.ssid.trim() && !draft.password && draft.mode === 'dhcp' &&
+          draft.tcpPort.trim() === defaultNetwork.tcpPort) return null;
+      const { password, ...settings } = draft;
+      const report = (key, message) => {
+        if (item !== target) showTarget('esp32');
+        if (item === target) {
+          showNote('[data-network-note]', message);
+          networkFields[key].focus();
+        } else notify(message);
+        return false;
+      };
+      if (!settings.ssid.trim() || new TextEncoder().encode(settings.ssid).length > 32) {
+        return report('ssid', 'Enter a Wi-Fi network name of 1 to 32 UTF-8 bytes.');
+      }
+      const hasSavedPassword = !password && item.network?.ssid === settings.ssid;
+      if (!hasSavedPassword && !/^(?:[\x20-\x7e]{8,63}|[\da-f]{64})$/i.test(password ?? '')) {
+        return report('password', 'Enter a Wi-Fi password of 8 to 63 characters or a 64-digit hexadecimal key.');
+      }
+      if (!/^\d+$/.test(settings.tcpPort) || Number(settings.tcpPort) < 1 || Number(settings.tcpPort) > 65535) {
+        return report('tcpPort', 'Enter a TCP port from 1 to 65535.');
+      }
+      if (settings.mode === 'manual') {
+        for (const key of ['ipAddress', 'subnetMask', 'gateway', 'dns']) {
+          const value = settings[key].trim();
+          if (!value && (key === 'gateway' || key === 'dns')) continue;
+          if (!/^\d{1,3}(?:\.\d{1,3}){3}$/.test(value) || value.split('.').some((part) => Number(part) > 255)) {
+            return report(key, 'Enter a valid IPv4 address or subnet mask.');
+          }
+        }
+      }
+      showNote('[data-network-note]', '');
+      return settings;
+    }
+
+    function bindPortPicker(field, onSelect) {
+      const trigger = field.querySelector('.nano-picker');
+      const list = field.querySelector('.nano-port-menu');
+      function close(restoreFocus = false) {
+        list.hidden = true;
+        trigger.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) trigger.focus();
+      }
+
+      trigger.addEventListener('click', () => {
+        if (!list.hidden) {
+          close();
+          return;
+        }
+
+        // Rebuild the menu on each open, using the preview's simulated USB scan.
+        const detectedPorts = board === 'esp32' ? ['COM5', 'COM7'] : ['COM3', 'COM7'];
+        list.replaceChildren(...detectedPorts.map((name) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'cursor-interaction';
+          button.dataset.port = name;
+          button.textContent = name;
+          return button;
+        }));
+        list.hidden = false;
+        trigger.setAttribute('aria-expanded', 'true');
+        list.firstElementChild.focus();
+      });
+      list.addEventListener('click', (event) => {
+        const item = event.target.closest('[data-port]');
+        if (!item) return;
+        onSelect(item.dataset.port);
+        close(true);
+      });
+      field.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !list.hidden) close(true);
+      });
+      field.addEventListener('focusout', (event) => {
+        if (!field.contains(event.relatedTarget)) close();
+      });
+    }
+
+    bindPortPicker(get('[data-connection-picker]'), updateControllerPath);
+    bindPortPicker(get('[data-deployment-picker]'), updateDeploymentPort);
+    path.addEventListener('input', () => updateControllerPath(path.value));
+    port.addEventListener('input', () => updateDeploymentPort(port.value));
+    action('connect', () => {
+      const endpoint = controllerEndpoint();
+      if (!connected && !endpoint) {
+        showNote('[data-connect-note]', target.wifiEnabled ? 'Enter a COM port or an IP address.' : 'Enter or select a COM port.');
+        path.focus();
+        return;
+      }
+      if (!connected && (!buildIsCurrent() || target.installedBuild !== target.build)) {
+        const selected = serialPort(endpoint) || flashPort();
+        const download = get('[data-mismatch-download]');
+        get('[data-mismatch-message]').textContent = `${target.name} is running a different project.`;
+        download.disabled = !selected;
+        download.title = selected ? '' : 'Set the download COM port in Program & Deploy.';
+        mismatchDialog.showModal();
+        return;
+      }
+      connected = !connected;
+      renderConnection();
+      notify(connected ? `Connected on ${endpoint}.` : 'Disconnected.');
+    });
+    path.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !connected) get('[data-connect]').click();
+    });
+    action('run', () => {
+      target.mode = target.mode === 'Run' ? 'Stop' : 'Run';
+      renderConnection();
+      notify(target.mode === 'Run' ? 'Controller running.' : 'Controller stopped.');
+    });
+    bootloader.addEventListener('change', () => {
+      target.bootloader = bootloader.value;
+    });
+    store.addEventListener('change', () => {
+      target.store = store.checked;
+    });
+    enableWifi.addEventListener('change', () => {
+      target.wifiEnabled = enableWifi.checked;
+      renderWifi();
+      showNote('[data-connect-note]', '');
+    });
+    networkFields.mode.addEventListener('change', renderWifi);
+    get('#nano-wifi-fields').addEventListener('input', () => {
+      target.networkDraft = readNetworkDraft();
+      showNote('[data-network-note]', '');
+    });
+    action('save', () => {
+      get('.nano-file-menu').open = false;
+      const esp = targets.esp32;
+      if (esp.wifiEnabled && esp.networkDraft) {
+        const settings = prepareNetwork(esp);
+        if (settings === false) return;
+        esp.network = settings;
+        esp.networkDraft = null;
+        if (target === esp) loadNetworkSettings();
+      }
+      notify('Saved Supply Fan.ladder.json');
+    });
+    action('mismatch-cancel', () => mismatchDialog.close());
+    action('mismatch-download', () => {
+      const monitoredPort = serialPort(controllerEndpoint());
+      const selected = monitoredPort || flashPort();
+      if (!selected) return;
+      mismatchDialog.close();
+      beginBuildForDownload(selected, Boolean(monitoredPort));
+    });
+    action('tools', () => get('[data-tools-dialog]').showModal());
+    action('build', () => {
+      pendingDownload = null;
+      startBuild();
+    });
+    action('flash', () => {
+      const selected = flashPort();
+      if (!selected) {
+        showNote('[data-flash-note]', 'Enter or select a USB COM port to flash.');
+        port.focus();
+        return;
+      }
+      beginBuildForDownload(selected);
+    });
+
+    function beginBuildForDownload(selected, rememberPort = false) {
+      const network = prepareNetwork(target);
+      if (network === false) return;
+      pendingDownload = { selected, network, rememberPort };
+      startBuild();
+    }
+
+    function startBuild() {
+      const stage = openProgress('Build');
+      if (pendingDownload && buildIsCurrent()) {
+        appendProgress('The current firmware build is ready.');
+        finishProgress(stage, 'complete');
+        return;
+      }
+      notify('Building firmware…');
+      runProgress(stage, [
+        { start: 'Preparing build inputs…', result: 'Build inputs are ready.' },
+        { start: 'Compiling firmware…', result: 'Firmware compiled.' },
+        { start: 'Preparing firmware image…', result: 'Firmware image is ready.' },
+      ], finishBuild);
+    }
+
+    function openProgress(kind) {
+      const stage = { kind, state: 'running', stop: false, cancelDecision: null, resolveCancel: null };
+      progress = stage;
+      downloading = true;
+      renderConnection();
+      get('[data-progress-title]').textContent = kind;
+      progressState.textContent = `${kind === 'Build' ? 'Building' : 'Downloading to'} ${target.name}…`;
+      progressLog.textContent = '';
+      get('[data-progress-cancel]').hidden = false;
+      get('[data-progress-cancel]').disabled = false;
+      get('[data-progress-next]').hidden = true;
+      get('[data-progress-close]').hidden = true;
+      progressDialog.showModal();
+      return stage;
+    }
+
+    function appendProgress(message) {
+      const following = progressLog.scrollTop + progressLog.clientHeight >= progressLog.scrollHeight - 1;
+      progressLog.append(`${message}\n`);
+      if (following) progressLog.scrollTop = progressLog.scrollHeight;
+    }
+
+    async function runProgress(stage, steps, completed) {
+      try {
+        for (const step of steps) {
+          appendProgress(step.start);
+          await new Promise((resolve) => window.setTimeout(resolve, 500));
+          step.apply?.();
+          appendProgress(step.result);
+          if (stage.cancelDecision) await stage.cancelDecision;
+          if (stage.stop) {
+            finishProgress(stage, 'canceled');
+            return;
+          }
+        }
+        completed?.();
+        finishProgress(stage, 'complete');
+      } catch (error) {
+        if (stage.cancelDecision) await stage.cancelDecision;
+        appendProgress(error instanceof Error ? error.message : String(error));
+        finishProgress(stage, 'failed');
+      }
+    }
+
+    function finishProgress(stage, state) {
+      stage.state = state;
+      const readyToDownload = stage.kind === 'Build' && !!pendingDownload && state === 'complete';
+      const message = `${stage.kind} ${state} for ${target.name}`;
+      notify(`${message}.`);
+      if (state === 'canceled') {
+        leaveProgress();
+        return;
+      }
+      let summary = `${stage.kind} failed.`;
+      if (state === 'complete') {
+        let nextStep = 'Click OK, then Connect to monitor the controller.';
+        if (readyToDownload) nextStep = 'Click Download to review and confirm the transfer.';
+        else if (stage.kind === 'Build') nextStep = 'Click OK to return to Program & Deploy.';
+        summary = `${stage.kind} successful. ${nextStep}`;
+      }
+      appendProgress(`\n${summary}`);
+      progressState.textContent = message;
+      get('[data-progress-cancel]').hidden = !readyToDownload;
+      get('[data-progress-next]').hidden = !readyToDownload;
+      const close = get('[data-progress-close]');
+      close.hidden = readyToDownload;
+      close.textContent = state === 'complete' ? 'OK' : 'Close';
+      close.classList.toggle('nano-primary', state === 'complete');
+      get(readyToDownload ? '[data-progress-cancel]' : '[data-progress-close]').focus();
+    }
+
+    function leaveProgress(continueToDownload = false) {
+      const note = progress.resultNote;
+      progress = null;
+      progressDialog.close();
+      downloading = false;
+      renderConnection();
+      if (continueToDownload) return;
+      pendingDownload = null;
+      if (note) showNote('[data-flash-note]', note);
+      get('[data-flash]').disabled ? get('[data-build]').focus() : get('[data-flash]').focus();
+    }
+
+    function askProgressCancel() {
+      if (!progress || progress.state !== 'running' || progress.stop || cancelProgressDialog.open) return;
+      const stage = progress;
+      const name = stage.kind.toLowerCase();
+      get('[data-progress-cancel-title]').textContent = `Cancel ${name}?`;
+      const controllerChanges = stage.kind === 'Download' ? ' Changes already sent to the controller will stay in place.' : '';
+      get('[data-progress-cancel-message]').textContent = `The current step will finish, then the window will close.${controllerChanges}`;
+      get('[data-progress-keep]').textContent = stage.kind === 'Build' ? 'Keep building' : 'Keep downloading';
+      stage.cancelDecision = new Promise((resolve) => { stage.resolveCancel = resolve; });
+      cancelProgressDialog.showModal();
+    }
+
+    function decideProgressCancel(stop) {
+      const stage = progress;
+      cancelProgressDialog.close();
+      if (stop) {
+        stage.stop = true;
+        get('[data-progress-cancel]').disabled = true;
+        progressState.textContent = 'Stopping after the current step…';
+        appendProgress('Cancel requested.');
+      }
+      stage.resolveCancel();
+      stage.cancelDecision = stage.resolveCancel = null;
+    }
+
+    action('progress-cancel', () => {
+      if (progress.state === 'running') askProgressCancel();
+      else leaveProgress();
+    });
+    action('progress-keep', () => decideProgressCancel(false));
+    action('progress-confirm-cancel', () => decideProgressCancel(true));
+    action('progress-close', () => leaveProgress());
+    progressDialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      if (progress.state === 'running') askProgressCancel();
+      else leaveProgress();
+    });
+    cancelProgressDialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      decideProgressCancel(false);
+    });
+    action('progress-next', () => {
+      const { selected, network } = pendingDownload;
+      leaveProgress(true);
+      const wifiMessage = network ? ' The editor will also apply the Wi-Fi settings over USB.' : '';
+      get('[data-flash-message]').textContent = `Download ${target.name} to ${selected}? This takes the controller offline and replaces its firmware and running program.${wifiMessage}`;
+      flashDialog.showModal();
+    });
+    flashDialog.addEventListener('cancel', () => { pendingDownload = null; });
+    action('cancel-flash', () => {
+      pendingDownload = null;
+      flashDialog.close();
+    });
+    action('confirm-flash', () => {
+      if (!pendingDownload) return;
+      const { selected, network, rememberPort } = pendingDownload;
+      pendingDownload = null;
+      flashDialog.close();
+      const stage = openProgress('Download');
+      notify('Downloading firmware…');
+      const steps = [
+        { start: `Preparing ${selected}…`, result: 'USB connection is ready.' },
+        {
+          start: `Writing firmware to ${selected}…`, result: 'Firmware written.',
+          apply: () => {
+            target.installedBuild = target.build;
+            target.flashedWithProject = target.store;
+            target.mode = 'Run';
+          },
+        },
+        { start: 'Verifying firmware…', result: 'Firmware verified.' },
+      ];
+      if (network) steps.push({ start: 'Applying Wi-Fi settings over USB…', result: 'Wi-Fi settings applied.' });
+      runProgress(stage, steps, () => {
+        if (rememberPort) updateDeploymentPort(selected);
+        const wifiMessage = network ? ' Wi-Fi settings applied.' : '';
+        stage.resultNote = `Downloaded on ${selected}.${wifiMessage}`;
+      });
+    });
+    action('upload', () => notify('Stored project uploaded in preview.'));
+    action('diagnostics', openDiagnostics);
+    get('[data-warning-link]').addEventListener('click', (event) => {
+      event.preventDefault();
+      pendingDownload = null;
+      flashDialog.close();
+      openDiagnostics();
+    });
+
+    function openDiagnostics() {
+      const title = get('[data-target-name]');
+      title.textContent = 'Project Diagnostics';
+      get('[data-target-content]').hidden = true;
+      get('#nano-project-diagnostics').hidden = false;
+      for (const button of targetButtons) button.removeAttribute('aria-current');
+      title.focus();
+    }
+
+    function renderTargetName() {
+      get('[data-target-name]').textContent = target.name;
+      get(`[data-target="${board}"] span`).textContent = target.name;
+      targetPicker.querySelector(`option[value="${board}"]`).textContent = target.name;
+    }
+
+    function showTarget(requested) {
+      if (downloading || (connected && requested !== board)) return;
+      board = requested;
+      target = targets[board];
+      get('[data-target-content]').hidden = false;
+      get('#nano-project-diagnostics').hidden = true;
+      targetPicker.value = board;
+      for (const button of targetButtons) {
+        if (button.dataset.target === board) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      }
+
+      const nano = board === 'nano';
+      const fixedBootloader = get('#nano-fixed-bootloader');
+      bootloader.hidden = !nano;
+      fixedBootloader.hidden = nano;
+      get('[data-bootloader-label]').htmlFor = nano ? bootloader.id : fixedBootloader.id;
+      if (nano) bootloader.value = target.bootloader;
+      else fixedBootloader.value = target.bootloader;
+      store.checked = target.store;
+      get('[data-target-platform]').textContent = `${target.boardName} · Native Code`;
+      path.value = target.endpoint;
+      port.value = target.deploymentPort;
+      loadNetworkSettings();
+      renderTargetName();
+      renderMapping();
+      renderConnection();
+      showNote('[data-connect-note]', '');
+      showNote('[data-network-note]', '');
+      notify('Ready');
+    }
+
+    for (const button of targetButtons) {
+      button.addEventListener('click', () => showTarget(button.dataset.target));
+    }
+    targetPicker.addEventListener('change', () => showTarget(targetPicker.value));
+
+    const detailsForm = detailsDialog.querySelector('form');
+    const applyDetails = get('[data-apply-details]');
+    function validateDetails() {
+      const name = targetNameInput.value.trim();
+      const duplicate = Object.values(targets).some((item) => item !== target && item.name.toLowerCase() === name.toLowerCase());
+      const message = !name || duplicate || name.toLowerCase() === 'simulator' ? 'Enter a unique target name.' : '';
+      targetNameInput.setCustomValidity(message);
+      showNote('[data-name-error]', message);
+      applyDetails.disabled = !targetNameInput.validity.valid || (name === target.name && descriptionText.value === target.description);
+    }
+
+    action('details', () => {
+      const readOnly = connected || downloading;
+      targetNameInput.value = target.name;
+      descriptionText.value = target.description;
+      targetNameInput.readOnly = readOnly;
+      descriptionText.readOnly = readOnly;
+      applyDetails.hidden = readOnly;
+      get('[data-close-details]').textContent = readOnly ? 'Close' : 'Cancel';
+      validateDetails();
+      detailsDialog.showModal();
+    });
+    targetNameInput.addEventListener('input', validateDetails);
+    targetNameInput.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      if (!applyDetails.disabled) detailsForm.requestSubmit();
+    });
+    descriptionText.addEventListener('input', validateDetails);
+    action('close-details', () => detailsDialog.close());
+    detailsForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (connected || downloading || applyDetails.disabled) return;
+      target.name = targetNameInput.value.trim();
+      target.description = descriptionText.value;
+      renderTargetName();
+      detailsDialog.close();
+      notify('Target details updated.');
+    });
+
+    showTarget('nano');
+
+    if (globalThis.Tweak) {
+      const display = { theme: 'system' };
+      const tweak = new Tweak({ container: preview, onChange: () => { preview.dataset.theme = display.theme; } });
+      tweak.addSelect(display, 'theme', { label: 'Appearance', options: [
+        { label: 'System', value: 'system' }, { label: 'Light', value: 'light' }, { label: 'Dark', value: 'dark' },
+      ] });
+    }
+  })();
+</script>

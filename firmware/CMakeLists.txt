@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16)
+set(IDF_TARGET esp32 CACHE STRING "DevKitC chip")
+option(PLC_EMPTY_FIRMWARE "Build without an embedded ladder project" OFF)
+set(PROJECT_VER "0.14.0")
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+project(ladder-plc)

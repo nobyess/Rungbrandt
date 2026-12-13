@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest a workflow improvement, instruction, or board profile.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use a small example with fictional tag names. Keep private ladder projects, port details, network settings, and credentials out of the request.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: Describe the task and where the current workflow gets in your way.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: How should it work?
+      description: A short example of the expected result helps us test the change.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Additional details
+      description: For an instruction, include sample inputs and outputs. For a board, include the exact model, header layout, and a link to a pinout if available.

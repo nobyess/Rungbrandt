@@ -1,0 +1,630 @@
+<div id="ladder-build-center-focus" aria-label="Build Center only, revised">
+  <article class="lc-window" aria-label="Rungbrandt">
+    <header class="lc-title"><span><i data-lucide="circuit-board" aria-hidden="true"></i>Rungbrandt — Supply Fan</span><span class="lc-window-buttons" aria-hidden="true"><i data-lucide="minus"></i><i data-lucide="square"></i><i data-lucide="x"></i></span></header>
+    <div class="lc-menu"><span>File</span><span>Edit</span></div>
+    <div class="lc-app">
+      <aside class="lc-sidebar" aria-label="Project tree">
+        <strong class="lc-project"><i data-lucide="folder" aria-hidden="true"></i>Supply Fan</strong>
+        <div class="lc-tree">
+          <span><i data-lucide="folder-open" aria-hidden="true"></i>Routines</span>
+          <span class="lc-indent"><i data-lucide="list-tree" aria-hidden="true"></i>Main</span>
+          <span class="lc-indent lc-muted"><i data-lucide="tag" aria-hidden="true"></i>Private Tags</span>
+          <span><i data-lucide="tag" aria-hidden="true"></i>Global Tags</span>
+          <span><i data-lucide="layout-grid" aria-hidden="true"></i>Data Types</span>
+          <span class="lc-muted"><i data-lucide="folder" aria-hidden="true"></i>System</span>
+          <span class="lc-indent lc-current" aria-current="page"><i data-lucide="wrench" aria-hidden="true"></i>Build Center</span>
+        </div>
+      </aside>
+      <main class="lc-main">
+        <h2 class="lc-page-title">Build Center</h2>
+        <div class="lc-center">
+          <section class="lc-catalog" aria-label="Targets">
+            <header class="lc-line"><h3>Targets</h3><button type="button" data-action="add-open" aria-haspopup="dialog"><i data-lucide="plus" aria-hidden="true"></i>Add Target</button></header>
+            <div data-targets class="lc-targets"></div>
+          </section>
+          <section data-target-panel class="lc-target-panel" aria-label="Selected target">
+            <header class="lc-target-heading">
+              <div class="lc-identity">
+                <h3 data-target-title>
+                  <button type="button" class="lc-rename" data-action="rename" aria-label="Rename target">
+                    <span data-target-name>Fan controller</span><i data-lucide="pencil" aria-hidden="true"></i>
+                  </button>
+                </h3>
+                <div class="lc-rename-editor" data-rename-editor hidden>
+                  <input type="text" data-name-input maxlength="42" aria-label="Target name">
+                  <button type="button" class="lc-primary" data-action="rename-save">Save</button>
+                  <button type="button" data-action="rename-cancel">Cancel</button>
+                </div>
+                <span class="lc-muted" data-platform-name>ESP32-DevKitC-32 · VM Limited</span>
+              </div>
+              <button type="button" data-action="remove-open" aria-haspopup="dialog">Remove Target</button>
+            </header>
+            <div class="lc-error" data-name-error role="alert" hidden></div>
+            <label class="lc-field">Description<textarea data-description rows="2" maxlength="400" placeholder="Add a target description"></textarea></label>
+
+            <section class="lc-section" aria-label="Program">
+              <header class="lc-line"><h3>Program</h3><button type="button" class="lc-primary" data-action="build"><i data-lucide="hammer" aria-hidden="true"></i>Build</button></header>
+              <div class="lc-line"><span data-artifact>ESP32 program package</span><span data-build-state class="lc-muted">No build yet</span></div>
+              <div class="lc-line lc-last-built"><span>Last built</span><time data-last-built>—</time></div>
+              <dl class="lc-specs" data-specs></dl>
+            </section>
+
+            <section class="lc-section" aria-label="Deployment">
+              <header class="lc-line"><h3>Deployment</h3><span class="lc-muted" data-runtime>Offline</span></header>
+              <div data-online>
+                <div class="lc-end-row">
+                  <label class="lc-field">Address<input type="text" data-address spellcheck="false" autocomplete="off" aria-label="Address"></label>
+                  <button type="button" data-action="connect">Connect</button>
+                  <button type="button" data-action="mode" disabled>Run</button>
+                </div>
+                <div class="lc-actions lc-transfer"><button type="button" data-action="download" disabled><i data-lucide="download" aria-hidden="true"></i>Download</button><button type="button" data-action="upload" disabled><i data-lucide="upload" aria-hidden="true"></i>Upload</button></div>
+              </div>
+              <div data-native-usb class="lc-end-row" hidden>
+                <label class="lc-field">USB port<select data-usb><option value="">Select a port</option><option>COM3</option><option>COM4</option></select></label>
+                <button type="button" data-action="flash" disabled><i data-lucide="usb" aria-hidden="true"></i>Flash</button>
+              </div>
+              <details class="lc-fold lc-wifi" data-wifi>
+                <summary class="cursor-interaction">Wi-Fi &amp; USB setup</summary>
+                <div class="lc-fields">
+                  <label class="lc-field">Wi-Fi network<input type="text" autocomplete="off" placeholder="Network name"></label>
+                  <label class="lc-field">Wi-Fi password<input type="password" autocomplete="off" placeholder="Enter password"></label>
+                  <label class="lc-field">IP assignment<select data-ip-mode><option value="dhcp">DHCP</option><option value="manual">Manual IPv4</option></select></label>
+                  <label class="lc-field">TCP port<input type="number" min="1" max="65535" value="47632"></label>
+                </div>
+                <div class="lc-fields" data-manual-ip hidden>
+                  <label class="lc-field">IPv4 address<input type="text" placeholder="192.168.1.40"></label>
+                  <label class="lc-field">Subnet mask<input type="text" placeholder="255.255.255.0"></label>
+                  <label class="lc-field">Gateway<input type="text" placeholder="192.168.1.1"></label>
+                  <label class="lc-field">DNS server<input type="text"></label>
+                </div>
+                <div class="lc-end-row lc-usb-setup">
+                  <label class="lc-field">USB port<select data-usb><option value="">Select a port</option><option>COM3</option><option>COM4</option></select></label>
+                  <button type="button" data-action="flash" disabled><i data-lucide="usb" aria-hidden="true"></i>Flash &amp; Set Up</button>
+                </div>
+              </details>
+            </section>
+
+            <section class="lc-mapping lc-line" data-mapping aria-label="I/O Mapping">
+              <h3>I/O Mapping</h3>
+              <div class="lc-actions"><span class="lc-muted" data-mapping-status>2 assigned</span><button type="button" data-action="io-open" aria-haspopup="dialog"><i data-lucide="sliders-horizontal" aria-hidden="true"></i>Configure…</button></div>
+            </section>
+
+            <details data-platform class="lc-fold lc-platform">
+              <summary class="cursor-interaction">Platform details</summary>
+              <dl class="lc-specs" data-capabilities></dl>
+              <label class="lc-field">Supported instructions<textarea data-instructions rows="2" readonly></textarea></label>
+            </details>
+          </section>
+        </div>
+      </main>
+    </div>
+    <footer class="lc-footer"><span data-feedback aria-live="polite">Ready</span><span data-session class="lc-session"></span></footer>
+
+    <dialog data-io-dialog aria-labelledby="lc-io-heading">
+      <div class="lc-dialog-content">
+        <header>
+          <h3 id="lc-io-heading">I/O Mapping</h3>
+          <p class="lc-muted" data-io-target></p>
+        </header>
+        <label class="lc-field">Tag<select data-io-tag><option value="input">Input.Fan_Proven</option><option value="output">Output.Fan_Command</option></select></label>
+        <div class="lc-fields">
+          <label class="lc-field">Pin<select data-io-param="pin"></select></label>
+          <div class="lc-field">Function<span class="lc-readonly-field" data-io-function>Digital Input</span></div>
+        </div>
+        <div data-io-parameters>
+          <label class="lc-field">Polarity<select data-io-param="polarity"><option>Active high</option><option>Active low</option></select></label>
+          <div class="lc-fields lc-direction" data-input-parameters>
+            <label class="lc-field">Pull resistor<select data-io-param="pull"><option>None</option><option>Pull-up</option><option>Pull-down</option></select></label>
+            <div></div>
+            <label class="lc-field">On debounce (ms)<input type="number" min="0" step="1" data-io-param="on"></label>
+            <label class="lc-field">Off debounce (ms)<input type="number" min="0" step="1" data-io-param="off"></label>
+          </div>
+          <div class="lc-fields lc-direction" data-output-parameters hidden>
+            <label class="lc-field">On Stop<select data-io-param="stop"><option>Off</option><option>On</option><option>Hold last</option></select></label>
+            <label class="lc-field">On Fault<select data-io-param="fault"><option>Off</option><option>On</option><option>Hold last</option></select></label>
+          </div>
+        </div>
+        <p data-io-error class="lc-error" role="alert" hidden></p>
+        <div class="lc-actions lc-dialog-actions">
+          <button type="button" data-action="dialog-cancel">Cancel</button>
+          <button type="button" class="lc-primary" data-action="io-apply">Apply</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog data-add-dialog aria-label="Add Target">
+      <div class="lc-dialog-content">
+        <h3>Add Target</h3>
+        <label class="lc-field">Name<input type="text" data-add-name maxlength="42" placeholder="Use board name"></label>
+        <label class="lc-field">Platform<select data-add-platform></select></label>
+        <p data-add-error class="lc-error" role="alert" hidden></p>
+        <div class="lc-actions lc-dialog-actions"><button type="button" data-action="dialog-cancel">Cancel</button><button type="button" class="lc-primary" data-action="add-apply">Add</button></div>
+      </div>
+    </dialog>
+    <dialog data-remove-dialog aria-label="Remove Target">
+      <div class="lc-dialog-content">
+        <h3>Remove Target</h3>
+        <p data-remove-target></p>
+        <div class="lc-actions lc-dialog-actions"><button type="button" data-action="dialog-cancel">Cancel</button><button type="button" class="lc-primary" data-action="remove-apply">Remove</button></div>
+      </div>
+    </dialog>
+  </article>
+</div>
+
+<template id="ladder-build-center-focus-target">
+  <button type="button" class="lc-target" data-action="select">
+    <i data-platform-icon aria-hidden="true"></i>
+    <span><strong data-name></strong><small data-board></small><small data-status></small></span>
+  </button>
+</template>
+
+<style>
+  #ladder-build-center-focus {
+    color-scheme: light dark;
+    /* ShellStyle owns the product palette. Keep these preview values in sync. */
+    --lc-chrome: light-dark(#F1F2F5,#1B1D22);
+    --lc-side: light-dark(#E8ECF1,#292B30);
+    --lc-body: light-dark(#FAFBFD,#23262B);
+    --lc-surface: light-dark(#ECEEF2,#25272B);
+    --lc-raised: light-dark(#FFFFFF,#2C3037);
+    --lc-ink: light-dark(#222a35,#eef1f7);
+    --lc-muted: light-dark(#536275,#A1ABBA);
+    --lc-border: light-dark(#CBD0D8,#3A3E47);
+    --lc-hover: light-dark(#E5E8EE,#333740);
+    --lc-pressed: light-dark(#D7DCE5,#40454F);
+    --lc-selected: light-dark(#d2e8f8,#164061);
+    --lc-accent: light-dark(#1a5b8c,#8cccfa);
+    --lc-primary: light-dark(#246294,#205D89);
+    --lc-primary-hover: light-dark(#184B77,#2B709E);
+    --lc-run: light-dark(#186645,#83D6AA);
+    --lc-stop: light-dark(#8B5206,#E9BD6A);
+    --lc-error: light-dark(#A92B42,#F49B9B);
+    color: var(--lc-ink);
+    font: 13px/1.4 "Segoe UI",system-ui,sans-serif;
+  }
+  #ladder-build-center-focus *, #ladder-build-center-focus article { box-sizing: border-box; }
+  #ladder-build-center-focus [hidden] { display: none !important; }
+  #ladder-build-center-focus :is(h2,h3,p,dl,dd) { margin: 0; }
+  #ladder-build-center-focus h2 { font-size: 16px; font-weight: 600; }
+  #ladder-build-center-focus h3 { font-size: 13px; font-weight: 600; }
+  #ladder-build-center-focus :is(svg,i[data-lucide]) { width: 15px; height: 15px; flex: none; vertical-align: middle; }
+  #ladder-build-center-focus .lc-window { background: var(--lc-body); border: 1px solid var(--lc-border); border-radius: 8px; display: flex; flex-direction: column; min-height: 654px; }
+  #ladder-build-center-focus :is(.lc-title,.lc-menu,.lc-footer) { display: flex; align-items: center; gap: 13px; padding: 5px 10px; background: var(--lc-chrome); border-bottom: 1px solid var(--lc-border); }
+  #ladder-build-center-focus .lc-title { min-height: 31px; justify-content: space-between; border-radius: 8px 8px 0 0; }
+  #ladder-build-center-focus .lc-title span { display: inline-flex; gap: 7px; align-items: center; }
+  #ladder-build-center-focus .lc-window-buttons { color: var(--lc-muted); }
+  #ladder-build-center-focus .lc-window-buttons svg { width: 12px; height: 12px; }
+  #ladder-build-center-focus .lc-footer { margin-top: auto; border-bottom: 0; border-top: 1px solid var(--lc-border); border-radius: 0 0 8px 8px; justify-content: space-between; }
+  #ladder-build-center-focus .lc-session { text-align: right; }
+  #ladder-build-center-focus .lc-app { display: grid; grid-template-columns: 226px minmax(0,1fr); flex: 1; }
+  #ladder-build-center-focus .lc-sidebar { background: var(--lc-side); border-right: 1px solid var(--lc-border); min-width: 0; }
+  #ladder-build-center-focus .lc-project { display: flex; gap: 6px; align-items: center; min-height: 32px; padding: 5px 9px; background: var(--lc-chrome); border-bottom: 1px solid var(--lc-border); }
+  #ladder-build-center-focus .lc-tree { display: grid; padding: 6px; gap: 1px; }
+  #ladder-build-center-focus .lc-tree span { display: flex; align-items: center; gap: 6px; padding: 3px 5px; border-radius: 4px; }
+  #ladder-build-center-focus .lc-indent { margin-inline-start: 10px; }
+  #ladder-build-center-focus .lc-current { background: var(--lc-selected); }
+  #ladder-build-center-focus .lc-page-title { text-align: center; padding: 7px 10px; background: var(--lc-chrome); border-bottom: 1px solid var(--lc-border); }
+  #ladder-build-center-focus .lc-center { display: grid; grid-template-columns: 210px minmax(0,1fr); gap: 11px; padding: 11px; align-items: start; }
+  #ladder-build-center-focus .lc-catalog, #ladder-build-center-focus .lc-target-panel { min-width: 0; }
+  #ladder-build-center-focus .lc-targets { display: grid; gap: 6px; margin-top: 8px; }
+  #ladder-build-center-focus .lc-target-panel { display: grid; gap: 9px; }
+  #ladder-build-center-focus :is(.lc-line,.lc-target-heading) { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
+  #ladder-build-center-focus .lc-target-heading { align-items: start; }
+  #ladder-build-center-focus .lc-identity { flex: 1 1 170px; min-width: 0; }
+  #ladder-build-center-focus .lc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  #ladder-build-center-focus .lc-muted { color: var(--lc-muted); }
+  #ladder-build-center-focus .lc-error { color: var(--lc-error); }
+  #ladder-build-center-focus button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 28px; padding: 4px 9px;
+    border: 1px solid var(--lc-border); border-radius: 4px; color: inherit; background: var(--lc-raised); font: inherit;
+  }
+  #ladder-build-center-focus button:hover:enabled { background: var(--lc-hover); }
+  #ladder-build-center-focus button:active:enabled { background: var(--lc-pressed); }
+  #ladder-build-center-focus button:disabled { opacity: .56; }
+  #ladder-build-center-focus button.lc-primary { background: var(--lc-primary); color: #fff; border-color: var(--lc-primary); }
+  #ladder-build-center-focus button.lc-primary:hover:enabled { background: var(--lc-primary-hover); border-color: var(--lc-primary-hover); }
+  #ladder-build-center-focus button.lc-primary:active:enabled { background: var(--lc-primary); border-color: var(--lc-primary); }
+  #ladder-build-center-focus button.lc-target { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: start; text-align: left; justify-content: stretch; padding: 8px; gap: 7px; width: 100%; }
+  #ladder-build-center-focus button.lc-target[aria-current] { background: var(--lc-selected); }
+  #ladder-build-center-focus .lc-target > span { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+  #ladder-build-center-focus .lc-target small { color: var(--lc-muted); font-size: 11px; }
+  #ladder-build-center-focus :is([data-runtime],[data-session],[data-status])[data-controller-mode="run"] { color: var(--lc-run); }
+  #ladder-build-center-focus :is([data-runtime],[data-session],[data-status])[data-controller-mode="stop"] { color: var(--lc-stop); }
+  #ladder-build-center-focus button.lc-rename { justify-content: start; text-align: left; min-height: 26px; padding: 1px 4px 1px 0; border-color: transparent; background: transparent; font-weight: 600; font-size: 15px; overflow-wrap: anywhere; max-width: 100%; }
+  #ladder-build-center-focus .lc-rename svg { color: var(--lc-accent); }
+  #ladder-build-center-focus .lc-rename-editor { display: grid; grid-template-columns: minmax(80px,1fr) auto auto; gap: 4px; margin-bottom: 3px; }
+  #ladder-build-center-focus :is(input,select,textarea) {
+    min-width: 0; width: 100%; border: 1px solid var(--lc-border); border-radius: 4px; min-height: 28px; padding: 4px 7px;
+    background: var(--lc-chrome); color: inherit; font: inherit;
+  }
+  #ladder-build-center-focus textarea { resize: vertical; }
+  #ladder-build-center-focus [data-instructions] { font: 12px/1.45 Consolas,monospace; }
+  #ladder-build-center-focus .lc-field { display: grid; gap: 3px; min-width: 0; }
+  #ladder-build-center-focus .lc-section {
+    display: grid; gap: 7px; padding: 9px; background: var(--lc-chrome); border: 1px solid var(--lc-border); border-radius: 4px;
+  }
+  #ladder-build-center-focus .lc-last-built { border-bottom: 1px solid var(--lc-border); padding-bottom: 5px; }
+  #ladder-build-center-focus .lc-last-built time, #ladder-build-center-focus .lc-specs dd { font-variant-numeric: tabular-nums; }
+  #ladder-build-center-focus .lc-specs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 3px 14px; }
+  #ladder-build-center-focus .lc-specs > div { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; min-width: 0; }
+  #ladder-build-center-focus .lc-specs dt { color: var(--lc-muted); overflow-wrap: anywhere; }
+  #ladder-build-center-focus .lc-specs dd { text-align: right; overflow-wrap: anywhere; }
+  #ladder-build-center-focus .lc-end-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: end; }
+  #ladder-build-center-focus .lc-end-row .lc-field { flex: 1 1 116px; }
+  #ladder-build-center-focus .lc-transfer, #ladder-build-center-focus .lc-usb-setup { margin-top: 7px; }
+  #ladder-build-center-focus .lc-fold { border-top: 1px solid var(--lc-border); }
+  #ladder-build-center-focus .lc-fold > summary { padding: 7px 0; font-weight: 600; }
+  #ladder-build-center-focus .lc-platform .lc-specs { padding-bottom: 9px; }
+  #ladder-build-center-focus .lc-mapping { border-top: 1px solid var(--lc-border); padding-top: 7px; }
+  #ladder-build-center-focus .lc-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+  #ladder-build-center-focus .lc-wifi .lc-fields + .lc-fields, #ladder-build-center-focus .lc-direction { margin-top: 7px; }
+  #ladder-build-center-focus .lc-readonly-field { min-height: 28px; padding: 4px 0; color: var(--lc-muted); }
+  #ladder-build-center-focus dialog { background: var(--lc-surface); color: var(--lc-ink); border: 1px solid var(--lc-border); border-radius: 4px; padding: 15px; width: min(440px,calc(100% - 20px)); }
+  #ladder-build-center-focus dialog::backdrop { background: rgb(0 0 0 / .45); }
+  #ladder-build-center-focus .lc-dialog-content { display: grid; gap: 9px; }
+  #ladder-build-center-focus .lc-dialog-actions { justify-content: end; }
+  #ladder-build-center-focus [data-compact="true"] button.lc-target { padding-block: 5px; }
+  @media(max-width: 870px) {
+    #ladder-build-center-focus .lc-app { grid-template-columns: 149px minmax(0,1fr); }
+    #ladder-build-center-focus .lc-center { grid-template-columns: minmax(0,1fr); }
+    #ladder-build-center-focus .lc-targets { grid-template-columns: repeat(auto-fit,minmax(min(100%,125px),1fr)); }
+  }
+  @media(max-width: 520px) {
+    #ladder-build-center-focus .lc-app { display: block; }
+    #ladder-build-center-focus .lc-sidebar { border-right: 0; border-bottom: 1px solid var(--lc-border); }
+    #ladder-build-center-focus .lc-tree { display: none; }
+    #ladder-build-center-focus .lc-center { padding: 8px; }
+    #ladder-build-center-focus .lc-specs { grid-template-columns: minmax(0,1fr); }
+  }
+  @media(pointer: coarse) {
+    #ladder-build-center-focus :is(button,summary,input,select) { min-height: 44px; }
+    #ladder-build-center-focus :is(input,select,textarea) { font-size: 16px; }
+  }
+</style>
+
+<script>
+(() => {
+  const root = document.getElementById("ladder-build-center-focus");
+  const at = selector => root.querySelector(selector);
+  const all = selector => [...root.querySelectorAll(selector)];
+  const show = (selector, visible) => { at(selector).hidden = !visible; };
+  const text = (selector, value) => { at(selector).textContent = value; };
+  const rows = at("[data-targets]");
+  const platformFold = at("[data-platform]");
+  const description = at("[data-description]");
+  const nameInput = at("[data-name-input]");
+  const ioDialog = at("[data-io-dialog]");
+  const ioTag = at("[data-io-tag]");
+  const address = at("[data-address]");
+  const addDialog = at("[data-add-dialog]");
+  const addName = at("[data-add-name]");
+  const addPlatform = at("[data-add-platform]");
+  const removeDialog = at("[data-remove-dialog]");
+  const catalogTemplate = document.getElementById("ladder-build-center-focus-target");
+  const supported = "XIC  XIO  OTE  OTL  OTU  ONS  TOG  BTN  TON  TOFF  MOV  ADD  SUB  MUL  DIV  EQU  NEQ  GRT  LES  GEQ  LEQ  SRO";
+  const profiles = {
+    esp: { board:"ESP32-DevKitC-32", system:"VM Limited", icon:"cpu", artifact:"ESP32 program package", transport:"Wi-Fi · TCP", online:true, wifi:true, path:"192.168.1.40", pins:{input:["GPIO36","GPIO33"],output:["GPIO18","GPIO19"]}, specs:["Download package","Program image","Instruction stream","Operations","Scalar value slots","Operand references"], sample:["2,838 B","1,642 B","714 B","14 / 256","14 / 128","7 / 256"] },
+    uno: { board:"Arduino Uno R3", system:"Native Code", icon:"usb", artifact:"Arduino firmware image", transport:"USB serial", online:false, path:"", pins:{input:["D2","D3"],output:["D8","D9"]}, specs:["Flash usage","Static RAM"] },
+    sim: { board:"Simulator", system:"VM Advanced", icon:"monitor", artifact:"Simulator program", transport:"Localhost · TCP", online:true, path:"127.0.0.1", pins:null, specs:["Download payload","Instruction stream"] }
+  };
+  const states = { compact:true };
+  const timestamp = new Intl.DateTimeFormat(undefined, { dateStyle:"medium", timeStyle:"medium" });
+  const buildOptions = Object.entries(profiles).map(([id, p]) => new Option(p.board + " · " + p.system, id));
+  addPlatform.replaceChildren(...buildOptions);
+  const makeTarget = (id, name, profile, notes = "", assigned = false) => {
+    const p = profiles[profile];
+    const mapping = p.pins ? {
+      input: { pin:assigned ? p.pins.input[0] : "", polarity:"Active high", pull:"None", on:"0", off:"0" },
+      output: { pin:assigned ? p.pins.output[0] : "", polarity:"Active high", stop:"Off", fault:"Off" }
+    } : null;
+    return { id, name, profile, notes, address:p.path, usb:"", mapping, originalMapping:JSON.stringify(mapping), sample:assigned, built:null, stale:false };
+  };
+  const targets = [
+    makeTarget("fan","Fan controller","esp","Runs the supply fan and watches its proof input.\nBench controller for the Supply Fan project.",true),
+    makeTarget("uno","Arduino bench","uno","USB deployment for local bench testing.",true),
+    makeTarget("sim","Local simulator","sim","Test the ladder locally before deployment.")
+  ];
+  const find = id => targets.find(target => target.id === id);
+  const selected = () => find(selection);
+  let selection = "fan";
+  let nextId = 0;
+  let session = null;
+  let renaming = false;
+  let ioDraft = null;
+  let ioTarget = null;
+
+  function restore(value) {
+    if (find(value?.selected)) selection = value.selected;
+    platformFold.open = value?.platformOpen === true;
+  }
+  restore(window.openai?.widgetState?.privateContent);
+
+  function persist() {
+    window.openai?.setWidgetState?.({
+      modelContent: { board:profiles[selected()?.profile]?.board, section:platformFold.open ? "Platform details" : "Overview" },
+      privateContent: { selected:selection, platformOpen:platformFold.open }
+    })?.catch(() => {});
+  }
+
+  function facts(list, pairs) {
+    list.replaceChildren(...pairs.map(([name,value]) => {
+      const row = document.createElement("div");
+      const label = document.createElement("dt");
+      const result = document.createElement("dd");
+      label.textContent = name;
+      result.textContent = value;
+      row.append(label,result);
+      return row;
+    }));
+  }
+
+  function rebuildCatalog() {
+    rows.replaceChildren(...targets.map(target => {
+      const row = catalogTemplate.content.firstElementChild.cloneNode(true);
+      const p = profiles[target.profile];
+      row.dataset.id = target.id;
+      row.querySelector("[data-platform-icon]").dataset.lucide = p.icon;
+      row.querySelector("[data-name]").textContent = target.name;
+      row.querySelector("[data-board]").textContent = p.board + " · " + p.system;
+      return row;
+    }));
+    globalThis.lucide?.createIcons({ attrs:{width:15,height:15} });
+  }
+
+  function render() {
+    const target = selected();
+    const active = find(session?.id);
+    const connected = !!target && target === active;
+    const running = connected && session.running;
+    at(".lc-window").dataset.compact = String(states.compact);
+    const sessionMode = active ? (session.running ? "run" : "stop") : "";
+    at("[data-session]").dataset.controllerMode = sessionMode;
+    text("[data-session]", active ? active.name + " · " + (session.running ? "Run" : "Stop") : "");
+    for (const row of rows.children) {
+      const item = find(row.dataset.id);
+      if (item === target) row.setAttribute("aria-current","true");
+      else row.removeAttribute("aria-current");
+      const status = row.querySelector("[data-status]");
+      status.dataset.controllerMode = item === active ? sessionMode : "";
+      status.textContent = item === active ? "Online · " + (session.running ? "Run" : "Stop")
+        : item.stale ? "Rebuild needed" : item.built ? "Build ready" : profiles[item.profile].online ? "Offline" : "USB flash";
+    }
+    show("[data-target-panel]", !!target);
+    if (!target) return;
+
+    const profile = profiles[target.profile];
+    text("[data-target-name]", target.name);
+    text("[data-platform-name]", profile.board + " · " + profile.system);
+    show("[data-target-title]", !renaming);
+    show("[data-rename-editor]", renaming);
+    if (description.value !== target.notes) description.value = target.notes;
+    text("[data-artifact]", profile.artifact);
+    text("[data-build-state]", target.stale ? "Rebuild needed" : target.built ? "Preview build ready" : "No build yet");
+    const time = at("[data-last-built]");
+    time.textContent = target.built ? timestamp.format(new Date(target.built.time)) : "—";
+    if (target.built) time.dateTime = target.built.time;
+    else time.removeAttribute("datetime");
+    facts(at("[data-specs]"), profile.specs.map((label, index) => [label,target.built?.specs?.[index] || "—"]));
+    at("[data-runtime]").dataset.controllerMode = connected ? sessionMode : "";
+    text("[data-runtime]", connected ? "Online · " + (running ? "Run" : "Stop") : profile.online ? (active ? "Online with " + active.name : "Offline") : "USB");
+    show("[data-online]", profile.online);
+    show("[data-wifi]", !!profile.wifi);
+    show("[data-native-usb]", !profile.online);
+    show("[data-mapping]", !!target.mapping);
+    if (target.mapping) {
+      const count = Object.values(target.mapping).filter(binding => binding.pin).length;
+      text("[data-mapping-status]", count === 2 ? "2 assigned" : count + " of 2 assigned");
+    }
+    if (document.activeElement !== address) address.value = target.address;
+    address.disabled = connected;
+    const connect = at("[data-action='connect']");
+    connect.textContent = connected ? "Disconnect" : "Connect";
+    connect.disabled = (!!active && !connected) || !target.address;
+    const mode = at("[data-action='mode']");
+    mode.textContent = running ? "Stop" : "Run";
+    mode.disabled = !connected;
+    at("[data-action='download']").disabled = !connected || running || !target.built || target.stale;
+    at("[data-action='upload']").disabled = !connected;
+    at("[data-action='remove-open']").disabled = connected;
+    at("[data-action='io-open']").disabled = !!active;
+    for (const field of all("[data-wifi] :is(input,select)")) field.disabled = !!active;
+    for (const port of all("[data-usb]")) port.value = target.usb;
+    for (const flash of all("[data-action='flash']")) flash.disabled = !target.usb || (profile.online ? !!active : !target.built || target.stale);
+    facts(at("[data-capabilities]"), [
+      ["Connection",profile.transport],
+      ["Deployment",profile.online ? (profile.wifi ? "Stop & download · USB setup" : "Stop & download") : "USB flash"],
+      ["Online tag values",profile.online ? "Read / write" : "Unavailable"],
+      ["Online rung edits",target.profile === "sim" ? "Available" : "Unavailable"],
+      ["Project upload",profile.online ? "Available" : "Unavailable"]
+    ]);
+    at("[data-instructions]").value = profile.online ? supported : "Pending platform support";
+  }
+
+  function choose(id) {
+    selection = id;
+    renaming = false;
+    show("[data-name-error]",false);
+    at("[data-wifi]").open = false;
+    address.value = selected()?.address || "";
+    render();
+    persist();
+  }
+
+  function rename() {
+    const target = selected();
+    const name = nameInput.value.trim();
+    if (!name || targets.some(item => item !== target && item.name.toLowerCase() === name.toLowerCase())) {
+      text("[data-name-error]","Enter a unique target name.");
+      show("[data-name-error]",true);
+      return;
+    }
+    target.name = name;
+    renaming = false;
+    show("[data-name-error]",false);
+    rebuildCatalog();
+    render();
+    at("[data-action='rename']").focus();
+  }
+
+  function ioRender() {
+    const direction = ioTag.value;
+    const input = direction === "input";
+    const binding = ioDraft[direction];
+    const p = profiles[ioTarget.profile];
+    const pins = at("[data-io-param='pin']");
+    pins.replaceChildren(new Option("Unassigned",""), ...p.pins[direction].map(pin => new Option(pin,pin)));
+    text("[data-io-function]",input ? "Digital Input" : "Digital Output");
+    show("[data-input-parameters]",input);
+    show("[data-output-parameters]",!input);
+    show("[data-io-parameters]",!!binding.pin);
+    for (const field of all("[data-io-param]")) field.value = binding[field.dataset.ioParam] ?? "";
+    const pull = at("[data-io-param='pull']");
+    pull.disabled = binding.pin === "GPIO36";
+    if (pull.disabled) pull.value = "None";
+    show("[data-io-error]",false);
+  }
+
+  function openIo(target) {
+    ioTarget = target;
+    ioDraft = { input:{...target.mapping.input}, output:{...target.mapping.output} };
+    text("[data-io-target]",target.name + " · " + profiles[target.profile].board);
+    ioTag.value = "input";
+    ioRender();
+    ioDialog.showModal();
+    ioTag.focus();
+  }
+
+  function applyIo() {
+    const input = ioDraft.input;
+    if (input.pin && [input.on,input.off].some(value => value === "" || !Number.isInteger(Number(value)) || Number(value) < 0)) {
+      ioTag.value = "input";
+      ioRender();
+      text("[data-io-error]","Enter a nonnegative whole number for each debounce time.");
+      show("[data-io-error]",true);
+      return;
+    }
+    if (JSON.stringify(ioDraft) !== JSON.stringify(ioTarget.mapping)) {
+      ioTarget.mapping = ioDraft;
+      ioTarget.stale = !!ioTarget.built;
+      text("[data-feedback]","I/O mapping applied.");
+    }
+    ioDialog.close();
+    render();
+  }
+
+  function applyAdd() {
+    const name = addName.value.trim() || profiles[addPlatform.value].board;
+    if (targets.some(item => item.name.toLowerCase() === name.toLowerCase())) {
+      text("[data-add-error]","Enter a unique target name.");
+      show("[data-add-error]",true);
+      return;
+    }
+    const target = makeTarget("new-" + (++nextId),name,addPlatform.value);
+    targets.push(target);
+    addDialog.close();
+    rebuildCatalog();
+    choose(target.id);
+  }
+
+  root.addEventListener("click", event => {
+    const button = event.target.closest("button[data-action]");
+    if (!button || button.disabled) return;
+    const target = selected();
+    const action = button.dataset.action;
+    switch(action) {
+      case "select": choose(button.dataset.id); return;
+      case "rename":
+        renaming = true;
+        nameInput.value = target.name;
+        render();
+        nameInput.focus();
+        nameInput.select();
+        return;
+      case "rename-save": rename(); return;
+      case "rename-cancel":
+        renaming = false; show("[data-name-error]",false); render(); at("[data-action='rename']").focus(); return;
+      case "io-open": openIo(target); return;
+      case "io-apply": applyIo(); return;
+      case "add-open":
+        addName.value = "";
+        addPlatform.value = target?.profile || "esp";
+        show("[data-add-error]",false);
+        addDialog.showModal();
+        addName.focus();
+        return;
+      case "add-apply": applyAdd(); return;
+      case "remove-open":
+        text("[data-remove-target]","Remove " + target.name + " and its target settings?");
+        removeDialog.showModal();
+        return;
+      case "remove-apply":
+        targets.splice(targets.indexOf(target),1);
+        removeDialog.close();
+        rebuildCatalog();
+        choose(targets[0]?.id);
+        return;
+      case "dialog-cancel": button.closest("dialog").close(); return;
+      case "build": {
+        const sameSample = target.sample && JSON.stringify(target.mapping) === target.originalMapping;
+        target.built = { time:new Date().toISOString(), specs:sameSample ? profiles[target.profile].sample : null };
+        target.stale = false;
+        text("[data-feedback]","Preview build complete.");
+        break;
+      }
+      case "connect":
+        session = session?.id === target.id ? null : { id:target.id, running:false };
+        text("[data-feedback]",session ? "Connected to " + target.name + "." : "Disconnected from " + target.name + ".");
+        break;
+      case "mode":
+        session.running = !session.running;
+        text("[data-feedback]",target.name + " · " + (session.running ? "Run" : "Stop"));
+        break;
+      case "download": text("[data-feedback]","Preview download complete."); break;
+      case "upload": text("[data-feedback]","Preview upload from " + target.name + "."); break;
+      case "flash": text("[data-feedback]",(target.profile === "uno" ? "Preview flash complete on " : "Preview USB setup complete on ") + target.usb + "."); break;
+    }
+    render();
+  });
+
+  root.addEventListener("input", event => {
+    const field = event.target;
+    const target = selected();
+    if (field === description) target.notes = field.value;
+    if (field === address) { target.address = field.value.trim(); render(); }
+    if (field === nameInput) show("[data-name-error]",false);
+    if (field === addName) show("[data-add-error]",false);
+    if (field.matches("input[data-io-param]")) ioDraft[ioTag.value][field.dataset.ioParam] = field.value;
+  });
+  root.addEventListener("change", event => {
+    const field = event.target;
+    if (field === ioTag) ioRender();
+    else if (field.matches("select[data-io-param]")) {
+      const binding = ioDraft[ioTag.value];
+      binding[field.dataset.ioParam] = field.value;
+      if (binding.pin === "GPIO36") binding.pull = "None";
+      ioRender();
+    } else if (field.matches("[data-usb]")) { selected().usb = field.value; render(); }
+    else if (field.matches("[data-ip-mode]")) show("[data-manual-ip]",field.value === "manual");
+  });
+  nameInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") { event.preventDefault(); rename(); }
+    if (event.key === "Escape") { event.preventDefault(); at("[data-action='rename-cancel']").click(); }
+  });
+  addName.addEventListener("keydown", event => {
+    if (event.key === "Enter") { event.preventDefault(); applyAdd(); }
+  });
+  ioDialog.addEventListener("close", () => { if (!ioDialog.open) { ioDraft = null; ioTarget = null; } });
+  platformFold.addEventListener("click", event => {
+    if (event.target.closest("summary")) requestAnimationFrame(persist);
+  });
+  window.addEventListener("openai:set_globals", event => {
+    const state = event.detail?.globals?.widgetState?.privateContent;
+    if (state) { restore(state); render(); }
+  });
+  rebuildCatalog();
+  render();
+  if (globalThis.Tweak) {
+    const tweak = new Tweak({container:root,onChange:render});
+    tweak.addToggle(states,"compact",{label:"Compact target rows"});
+  }
+})();
+</script>

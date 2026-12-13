@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/LadderEditor.Core/LadderEditor.Core.csproj" />
+    <Compile Include="../../src/LadderEditor/ArduinoCliProvider.cs" Link="ArduinoCliProvider.cs" />
+    <Compile Include="../../src/LadderEditor/ArduinoCliToolchain.cs" Link="ArduinoCliToolchain.cs" />
+    <Compile Include="../../src/LadderEditor/ArduinoTargets.cs" Link="ArduinoTargets.cs" />
+    <Compile Include="../../src/LadderEditor/FlashToolOutput.cs" Link="FlashToolOutput.cs" />
+    <Compile Include="../../src/LadderEditor/ToolchainManager.cs" Link="ToolchainManager.cs" />
+    <Compile Include="../../src/LadderEditor/ToolchainSettingsStore.cs" Link="ToolchainSettingsStore.cs" />
+    <None Include="../../samples/Nano Supply Fan.ladder.json" Link="Nano Supply Fan.ladder.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

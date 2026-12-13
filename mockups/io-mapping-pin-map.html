@@ -1,0 +1,329 @@
+<div class="viz-dotted-background">
+  <div id="ladder-io-map-preview" class="viz-carousel" aria-label="I/O Mapping by board">
+    <section class="io-stage" data-variant="Arduino Nano" data-board="nano" aria-label="Arduino Nano I/O Mapping"></section>
+    <section class="io-stage" data-variant="ESP32 DevKitC" data-board="esp" aria-label="ESP32 DevKitC I/O Mapping" hidden></section>
+  </div>
+</div>
+<style>
+  #ladder-io-map-preview {
+    color-scheme: light dark;
+    --io-band: light-dark(#f1f2f5,#1b1d22);
+    --io-surface: light-dark(#eceef2,#25272b);
+    --io-workspace: light-dark(#fafbfd,#23262b);
+    --io-board: light-dark(#f9fbfd,#24272e);
+    --io-border: light-dark(#cbd0d8,#3a3e47);
+    --io-field: light-dark(#fff,#1b1d22);
+    --io-button: light-dark(#fff,#2c3037);
+    --io-hover: light-dark(#e5e8ee,#333740);
+    --io-text: light-dark(#1d2733,#eef1f6);
+    --io-secondary: light-dark(#536275,#a1abba);
+    --io-accent: light-dark(#246294,#5aaddb);
+    --io-primary: light-dark(#246294,#205d89);
+    --io-input: light-dark(#005346,#68ded6);
+    --io-output: light-dark(#693e00,#ffd075);
+    color: var(--io-text);
+    font: 13px/1.35 'Segoe UI', system-ui, sans-serif;
+  }
+  #ladder-io-map-preview * { box-sizing: border-box; }
+  #ladder-io-map-preview [hidden] { display: none !important; }
+  #ladder-io-map-preview .io-stage { min-height: 624px; padding: 16px 0; }
+  #ladder-io-map-preview .dialog {
+    max-width: 840px; margin: 0 auto; background: var(--io-surface);
+    border: 1px solid var(--io-border); border-radius: 6px; overflow: hidden;
+    box-shadow: 0 10px 24px light-dark(#25364b26,#0007);
+  }
+  #ladder-io-map-preview .title-bar {
+    min-height: 34px; padding: 8px 12px; display: flex; align-items: center; gap: 7px;
+    background: var(--io-band); border-bottom: 1px solid var(--io-border); font-weight: 500;
+  }
+  #ladder-io-map-preview .title-bar svg { width: 14px; height: 14px; color: var(--io-accent); }
+  #ladder-io-map-preview .board-name { margin: 0; font-size: 14px; font-weight: 500; }
+  #ladder-io-map-preview .body { padding: 14px 14px 0; }
+  #ladder-io-map-preview .layout { display: grid; grid-template-columns: minmax(0,1fr) 310px; gap: 12px; margin-top: 9px; }
+  #ladder-io-map-preview .diagram {
+    background: var(--io-workspace); border: 1px solid var(--io-border); border-radius: 4px;
+    padding: 8px; min-width: 0; container-type: inline-size; align-self: start;
+  }
+  #ladder-io-map-preview .diagram-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  #ladder-io-map-preview .diagram-head strong { font-weight: 600; }
+  #ladder-io-map-preview .subtle { color: var(--io-secondary); }
+  #ladder-io-map-preview .pinmap {
+    --mm: min(8px, (100cqw - 116px) / var(--width));
+    width: calc(var(--width) * var(--mm)); height: calc(var(--height) * var(--mm));
+    margin: 8px auto 6px; position: relative; font: 11px/1 Consolas, monospace;
+  }
+  #ladder-io-map-preview .outline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: var(--io-board); stroke: var(--io-border); }
+  #ladder-io-map-preview .board-label { position: absolute; translate: -50% -50%; white-space: nowrap; font-weight: 600; }
+  #ladder-io-map-preview .pin {
+    position: absolute; display: flex; align-items: center; justify-content: center; gap: 4px;
+    translate: -50% -50%; border: 0; border-radius: 3px; color: inherit; background: transparent;
+    padding: 0 4.5px; min-height: calc(var(--mm) * 2.45); font: inherit; white-space: nowrap;
+  }
+  #ladder-io-map-preview .pin.right { translate: -8px -50%; }
+  #ladder-io-map-preview .pin.left { translate: calc(8px - 100%) -50%; flex-direction: row-reverse; }
+  #ladder-io-map-preview .pin:is(.above,.below) { padding: 4.5px 0; min-width: 16px; }
+  #ladder-io-map-preview .pin.above { translate: -50% calc(8px - 100%); flex-direction: column-reverse; }
+  #ladder-io-map-preview .pin.below { translate: -50% -8px; flex-direction: column; }
+  #ladder-io-map-preview .pin:focus-visible { outline: 2px solid var(--io-accent); outline-offset: -2px; z-index: 1; }
+  #ladder-io-map-preview .pin:hover { background: color-mix(in srgb, var(--io-hover) 63%, transparent); }
+  #ladder-io-map-preview .tag-name {
+    position: absolute; display: none; overflow: hidden; text-overflow: ellipsis;
+    max-width: calc((100cqw - var(--width) * var(--mm)) / 2 - 12px);
+  }
+  #ladder-io-map-preview .assigned:is(.left,.right) .tag-name { display: block; }
+  #ladder-io-map-preview .assigned:is(.left,.right)::after { content: ''; position: absolute; width: 9px; border-top: 1px solid currentColor; }
+  #ladder-io-map-preview .right .tag-name { right: calc(100% + 14px); }
+  #ladder-io-map-preview .left .tag-name { left: calc(100% + 14px); }
+  #ladder-io-map-preview .right::after { right: calc(100% + 2px); }
+  #ladder-io-map-preview .left::after { left: calc(100% + 2px); }
+  #ladder-io-map-preview .pad { flex: none; width: 7px; height: 7px; border: 1px solid var(--io-secondary); border-radius: 50%; }
+  #ladder-io-map-preview .reserved .pad { border-radius: 1px; background: var(--io-secondary); }
+  #ladder-io-map-preview .pin.reserved { color: var(--io-secondary); }
+  #ladder-io-map-preview .assigned .pad { background: currentColor; border-color: currentColor; }
+  #ladder-io-map-preview .tag-input { color: var(--io-input); }
+  #ladder-io-map-preview .tag-output { color: var(--io-output); }
+  #ladder-io-map-preview .pin[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--io-accent); }
+  #ladder-io-map-preview .legend { display: flex; flex-wrap: wrap; gap: 5px 12px; color: var(--io-secondary); font-size: 11px; }
+  #ladder-io-map-preview .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  #ladder-io-map-preview .legend .power { background: var(--io-secondary); border-radius: 1px; }
+  #ladder-io-map-preview .inspector { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  #ladder-io-map-preview .field { display: grid; gap: 3px; min-width: 0; }
+  #ladder-io-map-preview .readout, #ladder-io-map-preview select {
+    width: 100%; min-width: 0; padding: 5px 7px; min-height: 29px; margin: 0;
+    border: 1px solid var(--io-border); border-radius: 4px; color: var(--io-text);
+    background: var(--io-field); font: inherit;
+  }
+  #ladder-io-map-preview .readout { overflow-wrap: anywhere; }
+  #ladder-io-map-preview .readout.tag-input { color: var(--io-input); }
+  #ladder-io-map-preview .readout.tag-output { color: var(--io-output); }
+  #ladder-io-map-preview select:disabled { opacity: 1; color: var(--io-secondary); background: var(--io-button); }
+  #ladder-io-map-preview .field-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+  #ladder-io-map-preview .actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 9px 12px; min-height: 47px; }
+  #ladder-io-map-preview .actions button {
+    padding: 5px 9px; border: 1px solid var(--io-border); border-radius: 4px;
+    background: var(--io-button); color: var(--io-text); font: inherit;
+  }
+  #ladder-io-map-preview .actions button:hover { background: var(--io-hover); }
+  #ladder-io-map-preview .actions .apply { background: var(--io-primary); color: #fff; border-color: var(--io-primary); }
+  #ladder-io-map-preview .actions .apply:hover { background: light-dark(#184b77,#2b709e); }
+  #ladder-io-map-preview button, #ladder-io-map-preview select { cursor: var(--cursor-interaction, auto); }
+  #ladder-io-map-preview .status { margin-right: auto; color: var(--io-secondary); }
+  @media (max-width: 690px) {
+    #ladder-io-map-preview .layout { grid-template-columns: 1fr; }
+    #ladder-io-map-preview .inspector { grid-row: 1; }
+  }
+  @media (max-width: 370px) {
+    #ladder-io-map-preview .body { padding-inline: 8px; }
+    #ladder-io-map-preview .diagram { padding-inline: 5px; }
+  }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('ladder-io-map-preview');
+  const preview = new URLSearchParams(location.search);
+  if (['light', 'dark'].includes(preview.get('theme'))) root.style.colorScheme = preview.get('theme');
+  const rectangle = (width, height) => [[0,0], [width,0], [width,height], [0,height]];
+  const profiles = {
+    nano: {
+      name: 'Arduino Nano (ATmega328P)', selected: 'D2',
+      outline: rectangle(17.78, 43.18), labels: [['USB', 8.89, 1.65], ['ICSP', 8.89, 36.5]],
+      headers: [
+        { origin: [1.27, 3.81], labelPosition: 'right',
+          pins: ['D13','3V3','AREF','A0','A1','A2','A3','A4','A5','A6','A7','5V','RST','GND','VIN'] },
+        { origin: [16.51, 3.81], labelPosition: 'left',
+          pins: ['D12','D11','D10','D9','D8','D7','D6','D5','D4','D3','D2','GND','RST','D0','D1'] },
+        { origin: [6.35, 39.2684], columns: 3,
+          pins: ['5V',['MOSI','D11'],'GND',['MISO','D12'],['SCK','D13'],'RST'] }
+      ],
+      bindings: { D2: 'Input.Fan_Request', D3: 'Input.Fan_Proven', D13: 'Output.Fan_Command' },
+      notes: { D13: 'Onboard LED.', A6: 'Analog input only. Native Code uses digital I/O.', A7: 'Analog input only. Native Code uses digital I/O.', D0: 'Reserved for USB serial and flashing.', D1: 'Reserved for USB serial and flashing.' }
+    },
+    esp: {
+      name: 'ESP32-DevKitC-32', selected: 'VP',
+      outline: [[0,6.04],[5,6.04],[5,0],[23,0],[23,6.04],[27.94,6.04],[27.94,54.3],[0,54.3]],
+      labels: [['USB', 13.97, 53.05]],
+      headers: [
+        { origin: [1.245, 7.29], labelPosition: 'right',
+          pins: ['3V3','EN','VP','VN','IO34','IO35','IO32','IO33','IO25','IO26','IO27','IO14','IO12','GND','IO13','D2','D3','CMD','5V'] },
+        { origin: [26.645, 7.29], labelPosition: 'left',
+          pins: ['GND','IO23','IO22','TX','RX','IO21','GND','IO19','IO18','IO5','IO17','IO16','IO4','IO0','IO2','IO15','D1','D0','CLK'] }
+      ],
+      bindings: { VP: 'Input.Fan_Proven', IO18: 'Output.Fan_Command' },
+      notes: { IO12: 'Boot strap. Available for SRO Serial Data only.', TX: 'Reserved for USB serial and flashing.', RX: 'Reserved for USB serial and flashing.', IO16: 'Reserved for module variants that use this pin internally.', IO17: 'Reserved for module variants that use this pin internally.' }
+    }
+  };
+
+  for (const stage of root.querySelectorAll('[data-board]')) {
+    const key = stage.dataset.board;
+    if (['nano', 'esp'].includes(preview.get('board'))) stage.hidden = key !== preview.get('board');
+    const profile = profiles[key];
+    const nano = key === 'nano';
+    const tags = Object.values(profile.bindings);
+    let saved = { ...profile.bindings };
+    let draft = { ...saved };
+    let selection = profile.selected;
+    let settings = {};
+    let savedSettings = {};
+    const menu = label => `<label class="field" data-field="${label}">${label}<select></select></label>`;
+    stage.innerHTML = `<section class="dialog" aria-label="I/O Mapping dialog">
+      <div class="title-bar"><i data-lucide="cpu" aria-hidden="true"></i><span>I/O Mapping</span></div>
+      <div class="body">
+        <h2 class="board-name">${profile.name}</h2>
+        <div class="layout">
+          <section class="diagram" aria-label="Board pin map">
+            <div class="diagram-head"><strong>Pin map</strong><span class="subtle" data-count></span></div>
+            <div class="pinmap"></div>
+            <div class="legend"><span><i class="pad" aria-hidden="true"></i>Available</span><span><i class="pad power" aria-hidden="true"></i>Reserved / system</span></div>
+          </section>
+          <section class="inspector" aria-label="Selected pin settings">
+            <div class="field wide"><span>Pin</span><div class="readout" data-pin></div></div>
+            <label class="field wide">Tag<select data-tag></select></label>
+            <div class="field wide"><span>Function</span><div class="readout" data-function></div></div>
+            <div class="field wide" data-notes><span>Pin notes</span><div class="readout" data-note></div></div>
+            ${menu('Polarity')}${menu('Pull resistor')}
+            <div class="field-pair wide" data-debounce>
+              <label class="field">On debounce (ms)<input class="readout" type="number" min="0" max="60000" step="1" data-on></label>
+              <label class="field">Off debounce (ms)<input class="readout" type="number" min="0" max="60000" step="1" data-off></label>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div class="actions"><span class="status" data-status role="status"></span><button type="button" data-cancel>Cancel</button><button class="apply" type="button" data-apply>Apply</button></div>
+    </section>`;
+
+    const control = name => stage.querySelector(name);
+    const map = control('.pinmap');
+    const width = Math.max(...profile.outline.map(([x]) => x));
+    const height = Math.max(...profile.outline.map(([,y]) => y));
+    map.style.setProperty('--width', width);
+    map.style.setProperty('--height', height);
+    map.innerHTML = `<svg class="outline" viewBox="0 0 ${width} ${height}" aria-hidden="true">
+      <polygon points="${profile.outline.join(' ')}" vector-effect="non-scaling-stroke"/>
+    </svg>`;
+    function place(element, x, y) {
+      element.style.left = 100 * x / width + '%';
+      element.style.top = 100 * y / height + '%';
+      map.append(element);
+    }
+    for (const [text, x, y] of profile.labels) {
+      const label = document.createElement('span');
+      label.className = 'board-label';
+      label.textContent = text;
+      place(label, x, y);
+    }
+    const list = [];
+    for (const [header, group] of profile.headers.entries()) {
+      const { origin, columns = 1, pitchX = 2.54, pitchY = 2.54, rotation = 0, labelPosition = 'none' } = group;
+      const radians = rotation * Math.PI / 180;
+      const cos = Math.cos(radians), sin = Math.sin(radians);
+      for (const [index, entry] of group.pins.entries()) {
+        const [label, pin] = Array.isArray(entry) ? entry : [entry, entry];
+        const dx = index % columns * pitchX, dy = Math.floor(index / columns) * pitchY;
+        const id = details(pin).reserved ? `${header}-${index}` : pin;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `pin ${labelPosition}`;
+        button.innerHTML = '<span class="pad" aria-hidden="true"></span><span class="tag-name"></span>';
+        if (labelPosition !== 'none') button.append(label);
+        button.addEventListener('click', () => { selection = id; render(); });
+        list.push({ pin, label, id, header, index, button });
+        place(button, origin[0] + dx * cos - dy * sin, origin[1] + dx * sin + dy * cos);
+      }
+    }
+
+    function details(pin) {
+      const power = ['3V3','5V','VIN','GND','AREF','EN','RST'].includes(pin);
+      const flash = !nano && ['D0','D1','D2','D3','CMD','CLK'].includes(pin);
+      const boot = !nano && ['IO0','IO2','IO5','IO15'].includes(pin);
+      const inputOnly = !nano && ['VP','VN','IO34','IO35'].includes(pin);
+      const reserved = power || flash || boot || (nano ? ['A6','A7','D0','D1'] : ['TX','RX','IO12','IO16','IO17']).includes(pin);
+      const note = (power && (pin === 'RST' || pin === 'EN' ? 'Reset pin.' : 'Board power or reference pin.')) ||
+        (flash && 'Reserved for module flash.') || (boot && 'Reserved by this profile for boot strapping.') ||
+        (inputOnly && 'Input only. Internal pull-up and pull-down are unavailable.') || profile.notes[pin] || '';
+      const name = nano ? ({ D0: 'D0 (RX)', D1: 'D1 (TX)' })[pin] || pin :
+        ({ VP: 'GPIO36 (VP)', VN: 'GPIO39 (VN)', TX: 'GPIO1 (TX)', RX: 'GPIO3 (RX)' })[pin] || pin.replace(/^IO/, 'GPIO');
+      return { reserved, inputOnly, note, name };
+    }
+
+    const selected = () => list.find(item => item.id === selection);
+    const polarity = control('[data-field="Polarity"] select');
+    const pull = control('[data-field="Pull resistor"] select');
+    const on = control('[data-on]');
+    const off = control('[data-off]');
+    const tagPicker = control('[data-tag]');
+    function fill(select, choices, value) {
+      select.replaceChildren(...choices.map(([id, label]) => new Option(label, id, false, id === value)));
+    }
+
+    function render() {
+      for (const item of list) {
+        const { pin, label, id, button, header, index } = item;
+        const tag = draft[pin];
+        const pinInfo = details(pin);
+        button.setAttribute('aria-pressed', String(id === selection));
+        const name = label === pin ? pinInfo.name : `${label} (${pinInfo.name})`;
+        button.title = [name, tag || (pinInfo.reserved ? 'Reserved / system' : 'Available'), pinInfo.note].filter(Boolean).join(' · ');
+        button.setAttribute('aria-label', `${button.title}, header ${header + 1}, position ${index + 1}`);
+        button.classList.toggle('reserved', pinInfo.reserved);
+        button.classList.toggle('assigned', !!tag);
+        button.classList.toggle('tag-input', !!tag?.startsWith('Input.'));
+        button.classList.toggle('tag-output', !!tag?.startsWith('Output.'));
+        button.querySelector('.tag-name').textContent = tag || '';
+      }
+      const { pin } = selected();
+      const info = details(pin);
+      const tag = draft[pin];
+      const input = !!tag?.startsWith('Input.');
+      const available = tags.filter(item => (!info.inputOnly || item.startsWith('Input.')) &&
+        !Object.entries(draft).some(([other, value]) => other !== pin && value === item));
+      fill(tagPicker, [['','Unassigned'], ...available.map(item => [item,item])], tag || '');
+      tagPicker.disabled = info.reserved || available.length === 0;
+      tagPicker.classList.toggle('tag-input', input);
+      tagPicker.classList.toggle('tag-output', !!tag && !input);
+      control('[data-count]').textContent = `${Object.keys(draft).length} assigned`;
+      control('[data-pin]').textContent = info.name;
+      control('[data-function]').textContent = info.reserved ? 'Unavailable' : tag ? `Digital ${input ? 'Input' : 'Output'}` : '—';
+      control('[data-notes]').hidden = !info.note;
+      control('[data-note]').textContent = info.note;
+      const defaults = { polarity: nano && input ? 'low' : 'high', pull: nano && input ? 'up' : 'none', on: nano && input ? '15' : '0', off: nano && input ? '15' : '0' };
+      const values = { ...defaults, ...settings[pin] };
+      fill(polarity, [['high','Active high'], ['low','Active low']], values.polarity);
+      polarity.disabled = !tag;
+      fill(pull, !input || info.inputOnly ? [['none','Unavailable']] : [['none','None'], ['up','Pull-up'], ...(!nano ? [['down','Pull-down']] : [])], !input || info.inputOnly ? 'none' : values.pull);
+      pull.disabled = !input || info.inputOnly;
+      on.disabled = off.disabled = !input;
+      on.value = input ? values.on : '';
+      off.value = input ? values.off : '';
+    }
+
+    tagPicker.addEventListener('change', () => {
+      const { pin } = selected();
+      if (tagPicker.value) draft[pin] = tagPicker.value;
+      else delete draft[pin];
+      control('[data-status]').textContent = '';
+      render();
+    });
+    for (const [name, field] of Object.entries({ polarity, pull, on, off })) {
+      field.addEventListener('change', () => {
+        const { pin } = selected();
+        if (field.checkValidity()) settings[pin] = { ...settings[pin], [name]: field.value };
+        else render();
+        control('[data-status]').textContent = '';
+      });
+    }
+    control('[data-apply]').addEventListener('click', () => {
+      saved = { ...draft };
+      savedSettings = { ...settings };
+      control('[data-status]').textContent = 'Preview mapping applied.';
+    });
+    control('[data-cancel]').addEventListener('click', () => {
+      draft = { ...saved };
+      settings = { ...savedSettings };
+      control('[data-status]').textContent = '';
+      render();
+    });
+    render();
+  }
+  globalThis.lucide?.createIcons({ attrs: { width: 14, height: 14 } });
+})();
+</script>

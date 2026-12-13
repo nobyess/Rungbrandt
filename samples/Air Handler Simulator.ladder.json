@@ -1,0 +1,3462 @@
+{
+  "formatVersion": 2,
+  "id": "11eddda8-f00e-570b-8d1c-7a636a493571",
+  "revision": "9f526109-29e8-5647-a332-412520951b39",
+  "name": "Air Handler Simulator",
+  "controllerPath": "localhost",
+  "activeBuildTargetId": "3d4da011-f46e-5794-a7c7-8042c25746af",
+  "buildTargets": [
+    {
+      "id": "3d4da011-f46e-5794-a7c7-8042c25746af",
+      "name": "Simulator",
+      "system": "vmAdvanced",
+      "description": "Open Operator in Run. Press Auto_PB to start with virtual proof. Warmer_PB and Colder_PB step the zone temperature. Use the failure buttons and Reset_PB to test the interlocks.",
+      "controllerPath": "localhost",
+      "ioBindings": []
+    }
+  ],
+  "customTypes": [
+    {
+      "id": "3bc8b52e-90e4-5e87-bfea-2cf44778a8a1",
+      "name": "AHU_SETTINGS",
+      "members": [
+        {
+          "id": "85620f1a-77ee-5de8-90a7-2c30fd823d30",
+          "name": "Heat_Setpoint_F",
+          "type": {
+            "typeId": "00000004-0000-0000-0000-000000000000"
+          },
+          "description": "Temperature at or below which heating starts. Valid range is 50 to 90."
+        },
+        {
+          "id": "215930df-5a07-5ddb-bb4a-ff14f4f1f82d",
+          "name": "Cool_Setpoint_F",
+          "type": {
+            "typeId": "00000004-0000-0000-0000-000000000000"
+          },
+          "description": "Temperature at or above which cooling starts. Valid range is 50 to 90."
+        },
+        {
+          "id": "b4eb44ee-d5fd-5713-ba2f-e9f6c5f6b235",
+          "name": "Hysteresis_F",
+          "type": {
+            "typeId": "00000004-0000-0000-0000-000000000000"
+          },
+          "description": "Degrees between each start and release point. Valid range is 1 to 8."
+        },
+        {
+          "id": "ec2c032f-9794-560a-9fd4-240a7ec64678",
+          "name": "Economizer_Enabled",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "Allow free cooling when outside air is cool enough."
+        }
+      ]
+    },
+    {
+      "id": "ba567fc3-472f-56ea-87a0-034f0279b748",
+      "name": "AHU_ALARMS",
+      "members": [
+        {
+          "id": "6bfd64d9-cb02-5b1f-b74a-ba4e05de6c7f",
+          "name": "Safety",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "Latched smoke or freeze trip."
+        },
+        {
+          "id": "22e25cf4-b7ad-5844-a640-27eca5a8b0fd",
+          "name": "Damper_Proof",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "Latched damper proof timeout."
+        },
+        {
+          "id": "81a1f179-95a7-5012-a61a-752444fe20a9",
+          "name": "Fan_Proof",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "Latched fan proof timeout."
+        },
+        {
+          "id": "bed0dbf4-1125-5354-b6dd-ac16951190ab",
+          "name": "Invalid_Setpoints",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "Active if settings are out of range or the release thresholds overlap."
+        },
+        {
+          "id": "b849ce06-2cbd-5f4b-a264-c07a7f827344",
+          "name": "Any",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "Summary of all four alarm states."
+        }
+      ]
+    }
+  ],
+  "globalTags": [
+    {
+      "id": "fd5c147d-5059-5303-9813-4c8597ef8ba4",
+      "name": "Damper_Open_Proof",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Manual damper-open feedback when Virtual_Proof is 0.",
+      "value": {},
+      "ioScope": "input"
+    },
+    {
+      "id": "794061cd-2e00-59ad-b745-8d7835dd54cf",
+      "name": "Fan_Run_Proof",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Manual fan-running feedback when Virtual_Proof is 0.",
+      "value": {},
+      "ioScope": "input"
+    },
+    {
+      "id": "20456309-52b0-592c-b768-6342ef75ba1c",
+      "name": "Freeze_Trip",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "External freeze trip. A trip shuts down the air handler and latches the safety alarm.",
+      "value": {},
+      "ioScope": "input"
+    },
+    {
+      "id": "528eeee3-ac3d-5b76-9d7f-4acec106a9bf",
+      "name": "Smoke_Trip",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "External smoke trip. Clear the source before pressing Reset.",
+      "value": {},
+      "ioScope": "input"
+    },
+    {
+      "id": "241cee99-2c80-5ee0-a4ab-be0bc8ac2c6f",
+      "name": "Outdoor_Temp_F",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "Outside air temperature in degrees Fahrenheit. Set to 55 for free cooling.",
+      "value": {
+        "scalar": "86"
+      },
+      "ioScope": "input"
+    },
+    {
+      "id": "e55bd890-0dec-5650-b138-2c20864f3608",
+      "name": "OA_Damper",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Outside-air damper open command.",
+      "value": {},
+      "ioScope": "output"
+    },
+    {
+      "id": "a481fdd9-bc29-5f2c-aa46-86573063b4e2",
+      "name": "Supply_Fan",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Supply fan command once the outside-air damper is proven open.",
+      "value": {},
+      "ioScope": "output"
+    },
+    {
+      "id": "753cb1d4-8254-5b24-9fe8-ae16ceb0f31a",
+      "name": "Heating",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Heating command with proven airflow.",
+      "value": {},
+      "ioScope": "output"
+    },
+    {
+      "id": "821d836d-4953-50ef-9790-fd80c06f4e51",
+      "name": "Cooling",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Mechanical cooling command with proven airflow and restart delay.",
+      "value": {},
+      "ioScope": "output"
+    },
+    {
+      "id": "3fd07767-cf33-5c3b-bc2f-210cd325832a",
+      "name": "Economizer",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Request free cooling with cool outside air.",
+      "value": {},
+      "ioScope": "output"
+    },
+    {
+      "id": "7ca5cd81-071c-5c48-8636-2edcc55abd42",
+      "name": "Alarm",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Any active or latched alarm.",
+      "value": {},
+      "ioScope": "output"
+    },
+    {
+      "id": "08305967-c487-5f61-bd4f-59fbefa1baf7",
+      "name": "Auto_Enable",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Master enable. Toggle it with Auto_PB while the simulator is in Run.",
+      "value": {
+        "scalar": "false"
+      }
+    },
+    {
+      "id": "e635d5e6-de2e-5a90-a937-73602f7e9aa4",
+      "name": "Occupied",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Simulated occupied schedule. Toggle it with Occupancy_PB.",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "1c1c40ec-0a66-5064-b53a-d914ca95278e",
+      "name": "Override_Active",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "After-hours ventilation request. Times out after 30 seconds.",
+      "value": {
+        "scalar": "false"
+      }
+    },
+    {
+      "id": "75576fd8-7a19-5701-81fe-e133c975c62c",
+      "name": "Zone_Temp_F",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "Simulated zone temperature in degrees Fahrenheit. Change it in five-degree steps from Operator.",
+      "value": {
+        "scalar": "72"
+      }
+    },
+    {
+      "id": "68980eaf-98ec-5a8b-a0ee-4c624368088a",
+      "name": "Virtual_Proof",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Use the virtual damper and fan. Turn off to drive both proof inputs manually.",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "ae2d5a22-abe3-51ae-9eec-56199cef9e5f",
+      "name": "Test_Fan_Fail",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "With Virtual_Proof on, suppress the simulated fan proof.",
+      "value": {
+        "scalar": "false"
+      }
+    },
+    {
+      "id": "abbe31f7-e762-5dc2-91a1-2b5a9267f531",
+      "name": "Test_Damper_Fail",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "With Virtual_Proof on, suppress the simulated damper proof.",
+      "value": {
+        "scalar": "false"
+      }
+    },
+    {
+      "id": "f809fe47-c238-5a18-ac3a-01cdd3030aea",
+      "name": "Test_Freeze",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Inject a freeze trip from the Operator routine.",
+      "value": {
+        "scalar": "false"
+      }
+    },
+    {
+      "id": "bea81261-21d9-54f5-b68e-c537a941ddd9",
+      "name": "Reset_Request",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "One-scan alarm reset request.",
+      "value": {
+        "scalar": "false"
+      }
+    },
+    {
+      "id": "085e9e37-169a-5185-a354-60ee89df3137",
+      "name": "Damper_Proven",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Selected virtual or manual outside-air damper feedback.",
+      "value": {
+        "scalar": "false"
+      }
+    },
+    {
+      "id": "9425b397-372e-5fc9-b742-694b2c1ce859",
+      "name": "Fan_Proven",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Selected virtual or manual fan-running feedback.",
+      "value": {
+        "scalar": "false"
+      }
+    },
+    {
+      "id": "ff2f046b-bb36-56ef-8cd5-0c017c4d4bee",
+      "name": "Airflow_OK",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Supply fan commanded with both damper and fan proof present.",
+      "value": {
+        "scalar": "false"
+      }
+    },
+    {
+      "id": "e0458523-7854-5989-a67d-4f81f9f6622d",
+      "name": "Heat_Demand",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Zone is below the heating band. Hysteresis holds the call until the release point.",
+      "value": {
+        "scalar": "false"
+      }
+    },
+    {
+      "id": "c55193f7-fb27-55d9-aed6-c4c2a4430b12",
+      "name": "Cool_Demand",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Zone is above the cooling band. Hysteresis holds the call until the release point.",
+      "value": {
+        "scalar": "false"
+      }
+    },
+    {
+      "id": "4d51c81a-adc1-59ba-9f7c-4a8def265ba7",
+      "name": "Economizer_Available",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Outside air is between 45 and 65 degrees Fahrenheit and economizer is enabled.",
+      "value": {
+        "scalar": "false"
+      }
+    },
+    {
+      "id": "6dc61123-8bc9-54d0-9fcc-377812480287",
+      "name": "Cooling_Wait",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Mechanical cooling is requested with proven airflow and waiting for its restart delay.",
+      "value": {
+        "scalar": "false"
+      }
+    },
+    {
+      "id": "bb52c2de-c3db-5ffc-a1f4-7d4199023899",
+      "name": "Settings",
+      "type": {
+        "typeId": "3bc8b52e-90e4-5e87-bfea-2cf44778a8a1"
+      },
+      "description": "Temperature settings for the air handler. Expand to view or edit.",
+      "value": {
+        "members": {
+          "85620f1a-77ee-5de8-90a7-2c30fd823d30": {
+            "scalar": "68"
+          },
+          "215930df-5a07-5ddb-bb4a-ff14f4f1f82d": {
+            "scalar": "75"
+          },
+          "b4eb44ee-d5fd-5713-ba2f-e9f6c5f6b235": {
+            "scalar": "2"
+          },
+          "ec2c032f-9794-560a-9fd4-240a7ec64678": {
+            "scalar": "true"
+          }
+        }
+      }
+    },
+    {
+      "id": "b2cec076-21c2-5db7-bd6e-9341083f590b",
+      "name": "Alarms",
+      "type": {
+        "typeId": "ba567fc3-472f-56ea-87a0-034f0279b748"
+      },
+      "description": "Alarm status. Use Reset_PB to clear latched alarms after their causes clear.",
+      "value": {}
+    }
+  ],
+  "routines": [
+    {
+      "id": "cced0540-b5ec-5fb0-96cb-c64c765f5b79",
+      "name": "Operator",
+      "privateTags": [
+        {
+          "id": "e2b5bc80-48b8-57c4-ab4c-2f5badafd906",
+          "name": "Auto_PB",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "Press once to enable or disable Auto.",
+          "value": {}
+        },
+        {
+          "id": "c59e7489-2b2d-591d-8c6d-bd28b30ccda7",
+          "name": "Occupancy_PB",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "Press once to toggle the simulated occupied schedule.",
+          "value": {}
+        },
+        {
+          "id": "9e722dbe-3261-557e-9ac4-3e7896d6051e",
+          "name": "Override_PB",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "Press to start a 30-second after-hours override while Auto is enabled.",
+          "value": {}
+        },
+        {
+          "id": "69ad46e5-60b6-5b23-80e3-be07782c9d06",
+          "name": "Reset_PB",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "Press after clearing a trip or virtual proof failure.",
+          "value": {}
+        },
+        {
+          "id": "fe886d5c-5389-57c3-8a28-d0af6920d1dc",
+          "name": "Warmer_PB",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "Raise the simulated zone temperature by 5 degrees on each press.",
+          "value": {}
+        },
+        {
+          "id": "a801c192-5287-51a6-96f6-f6dcb246cac6",
+          "name": "Colder_PB",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "Lower the simulated zone temperature by 5 degrees on each press.",
+          "value": {}
+        },
+        {
+          "id": "f510c48f-6b7f-5dfb-9034-89b5ed6e4364",
+          "name": "Fan_Fail_PB",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "Suppress or restore virtual fan proof.",
+          "value": {}
+        },
+        {
+          "id": "0da2717a-e024-509d-a336-d7c8ccc05696",
+          "name": "Damper_Fail_PB",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "Suppress or restore virtual damper proof.",
+          "value": {}
+        },
+        {
+          "id": "5e9ed5d5-d31d-5048-937f-0ad529a48a23",
+          "name": "Freeze_PB",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "Toggle a simulated freeze trip.",
+          "value": {}
+        },
+        {
+          "id": "42004bf8-f050-53b9-96b1-a92fdb678cb9",
+          "name": "Override_Edge",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "One-shot storage for the override button.",
+          "value": {}
+        },
+        {
+          "id": "6f3444f6-ae44-5356-9e2e-0996ca5e312d",
+          "name": "Reset_Edge",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "One-shot storage for the reset button.",
+          "value": {}
+        },
+        {
+          "id": "7ab1e9b2-52ce-52d1-be8b-17ebd1191392",
+          "name": "Warmer_Edge",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "One-shot storage for the warmer button.",
+          "value": {}
+        },
+        {
+          "id": "d15b2ca2-ce5b-5a82-b832-4bc3ce3a2a6d",
+          "name": "Colder_Edge",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "One-shot storage for the colder button.",
+          "value": {}
+        },
+        {
+          "id": "e3d0e475-9734-51c6-b3bb-26bda414a440",
+          "name": "Override_Timer",
+          "type": {
+            "typeId": "00000014-0000-0000-0000-000000000000"
+          },
+          "description": "After-hours override duration in milliseconds.",
+          "value": {
+            "members": {
+              "0000001e-0000-0000-0000-000000000000": {
+                "scalar": "30000"
+              }
+            }
+          }
+        }
+      ],
+      "rungs": [
+        {
+          "id": "825da4a3-04e0-58da-b060-eb7171c01eb3",
+          "comment": "AUTO. Click Hold on Auto_PB to enable or disable the air handler. Auto starts off.",
+          "body": {
+            "id": "a6fc6ebe-09de-54ce-9046-9c76ab56937c",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "BTN",
+                "operands": {
+                  "Tag": {
+                    "tagId": "e2b5bc80-48b8-57c4-ab4c-2f5badafd906",
+                    "steps": []
+                  }
+                },
+                "id": "efbce2fb-2870-5299-bfae-ecbefb4876ba"
+              },
+              {
+                "kind": "instruction",
+                "definition": "TOG",
+                "operands": {
+                  "Tag": {
+                    "tagId": "08305967-c487-5f61-bd4f-59fbefa1baf7",
+                    "steps": []
+                  }
+                },
+                "id": "9c9243d3-e4a5-521a-a1a0-0260eb6cd4be"
+              }
+            ]
+          }
+        },
+        {
+          "id": "84226e22-7bf9-5daa-a1b1-a8f557d0fbab",
+          "comment": "OCCUPANCY. Toggle the simulated occupied schedule. A new download starts occupied.",
+          "body": {
+            "id": "ab47f8a4-a3cc-5b7f-ab5c-826def8d9848",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "BTN",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c59e7489-2b2d-591d-8c6d-bd28b30ccda7",
+                    "steps": []
+                  }
+                },
+                "id": "7b8e2410-2806-5125-b6d1-b633246a714d"
+              },
+              {
+                "kind": "instruction",
+                "definition": "TOG",
+                "operands": {
+                  "Tag": {
+                    "tagId": "e635d5e6-de2e-5a90-a937-73602f7e9aa4",
+                    "steps": []
+                  }
+                },
+                "id": "4d3e165a-5d08-55e9-903c-2af1064ca5b9"
+              }
+            ]
+          }
+        },
+        {
+          "id": "a19ade22-a730-5df2-a755-9b6cf306e02e",
+          "comment": "OVERRIDE. With Auto on and occupancy off, start 30 seconds of after-hours ventilation.",
+          "body": {
+            "id": "aeb56b9e-4e6b-57ca-aee2-7ae21424c83d",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "BTN",
+                "operands": {
+                  "Tag": {
+                    "tagId": "9e722dbe-3261-557e-9ac4-3e7896d6051e",
+                    "steps": []
+                  }
+                },
+                "id": "efc7dd30-1692-526b-82d3-a1c9cecac01c"
+              },
+              {
+                "kind": "instruction",
+                "definition": "ONS",
+                "operands": {
+                  "Storage": {
+                    "tagId": "42004bf8-f050-53b9-96b1-a92fdb678cb9",
+                    "steps": []
+                  }
+                },
+                "id": "51775732-e59d-56d9-a0e0-2d1cde1d7787"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "08305967-c487-5f61-bd4f-59fbefa1baf7",
+                    "steps": []
+                  }
+                },
+                "id": "f8f1a4d4-2839-5a95-8a6b-4d10b31a53fc"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIO",
+                "operands": {
+                  "Tag": {
+                    "tagId": "e635d5e6-de2e-5a90-a937-73602f7e9aa4",
+                    "steps": []
+                  }
+                },
+                "id": "fbf8afa8-8c53-5285-9b3c-d72754101290"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTL",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1c1c40ec-0a66-5064-b53a-d914ca95278e",
+                    "steps": []
+                  }
+                },
+                "id": "6cdd6fc8-de50-51ae-b0ea-fe29bd353ba7"
+              }
+            ]
+          }
+        },
+        {
+          "id": "6b2b309e-e202-50d0-8299-0af435ef1ba6",
+          "comment": "RESET. Clear the fault source first. A reset can restart the sequence while Auto is on.",
+          "body": {
+            "id": "50c1d08c-7a21-5d34-9b34-eeb77e91f25a",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "BTN",
+                "operands": {
+                  "Tag": {
+                    "tagId": "69ad46e5-60b6-5b23-80e3-be07782c9d06",
+                    "steps": []
+                  }
+                },
+                "id": "e7fb1e70-ab16-519b-8a9d-4435f1e05da6"
+              },
+              {
+                "kind": "instruction",
+                "definition": "ONS",
+                "operands": {
+                  "Storage": {
+                    "tagId": "6f3444f6-ae44-5356-9e2e-0996ca5e312d",
+                    "steps": []
+                  }
+                },
+                "id": "b242ea86-ef76-5ebf-81c5-24cbd066bfe1"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "bea81261-21d9-54f5-b68e-c537a941ddd9",
+                    "steps": []
+                  }
+                },
+                "id": "2c097b32-3b90-5cf6-91f2-a77ecdfa59e4"
+              }
+            ]
+          }
+        },
+        {
+          "id": "e200478e-a7ec-57b9-a825-fa4cf32aa47f",
+          "comment": "WARMER. One press adds 5°F. From 72°F, one press calls for cooling.",
+          "body": {
+            "id": "c0f8b468-969d-5c69-8be8-56cf13f1a054",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "BTN",
+                "operands": {
+                  "Tag": {
+                    "tagId": "fe886d5c-5389-57c3-8a28-d0af6920d1dc",
+                    "steps": []
+                  }
+                },
+                "id": "9fecca46-9f54-595a-adfe-2b7c6eec962c"
+              },
+              {
+                "kind": "instruction",
+                "definition": "ONS",
+                "operands": {
+                  "Storage": {
+                    "tagId": "7ab1e9b2-52ce-52d1-be8b-17ebd1191392",
+                    "steps": []
+                  }
+                },
+                "id": "1e6221b8-9e9d-590d-a51a-8c042964c55d"
+              },
+              {
+                "kind": "instruction",
+                "definition": "LEQ",
+                "operands": {
+                  "Source A": {
+                    "tagId": "75576fd8-7a19-5701-81fe-e133c975c62c",
+                    "steps": []
+                  },
+                  "Source B": {
+                    "tagId": "00000000-0000-0000-0000-000000000000",
+                    "steps": [],
+                    "literal": "105"
+                  }
+                },
+                "id": "d2dd64ca-9f13-5658-9168-58f655fa1a25"
+              },
+              {
+                "kind": "instruction",
+                "definition": "ADD",
+                "operands": {
+                  "Source A": {
+                    "tagId": "75576fd8-7a19-5701-81fe-e133c975c62c",
+                    "steps": []
+                  },
+                  "Source B": {
+                    "tagId": "00000000-0000-0000-0000-000000000000",
+                    "steps": [],
+                    "literal": "5"
+                  },
+                  "Destination": {
+                    "tagId": "75576fd8-7a19-5701-81fe-e133c975c62c",
+                    "steps": []
+                  }
+                },
+                "id": "1156f0d6-5187-593d-a329-5c03435a201a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "69bd180c-c8a2-52d3-97d9-d3e71a83c710",
+          "comment": "COLDER. One press subtracts 5°F. From 72°F, one press calls for heat.",
+          "body": {
+            "id": "cc952724-d8f4-5d98-8673-d4ade6f2f682",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "BTN",
+                "operands": {
+                  "Tag": {
+                    "tagId": "a801c192-5287-51a6-96f6-f6dcb246cac6",
+                    "steps": []
+                  }
+                },
+                "id": "bfb38b62-ace2-5de1-baca-c43aa9150f4f"
+              },
+              {
+                "kind": "instruction",
+                "definition": "ONS",
+                "operands": {
+                  "Storage": {
+                    "tagId": "d15b2ca2-ce5b-5a82-b832-4bc3ce3a2a6d",
+                    "steps": []
+                  }
+                },
+                "id": "f0d7671b-1d73-5b49-b14b-68a5eabbd5b6"
+              },
+              {
+                "kind": "instruction",
+                "definition": "GEQ",
+                "operands": {
+                  "Source A": {
+                    "tagId": "75576fd8-7a19-5701-81fe-e133c975c62c",
+                    "steps": []
+                  },
+                  "Source B": {
+                    "tagId": "00000000-0000-0000-0000-000000000000",
+                    "steps": [],
+                    "literal": "45"
+                  }
+                },
+                "id": "f5624031-f639-5564-a6ed-cd764521c5c1"
+              },
+              {
+                "kind": "instruction",
+                "definition": "SUB",
+                "operands": {
+                  "Source A": {
+                    "tagId": "75576fd8-7a19-5701-81fe-e133c975c62c",
+                    "steps": []
+                  },
+                  "Source B": {
+                    "tagId": "00000000-0000-0000-0000-000000000000",
+                    "steps": [],
+                    "literal": "5"
+                  },
+                  "Destination": {
+                    "tagId": "75576fd8-7a19-5701-81fe-e133c975c62c",
+                    "steps": []
+                  }
+                },
+                "id": "890fabdb-da6f-5aec-89ac-dc627ff1bd4d"
+              }
+            ]
+          }
+        },
+        {
+          "id": "e65b9e0c-03ec-5cca-8dc6-63b60454684f",
+          "comment": "FAN PROOF TEST. Press once to lose virtual fan proof, then press again to restore it before Reset.",
+          "body": {
+            "id": "b5d68b4a-4b85-5ce0-820d-1660263e7716",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "BTN",
+                "operands": {
+                  "Tag": {
+                    "tagId": "f510c48f-6b7f-5dfb-9034-89b5ed6e4364",
+                    "steps": []
+                  }
+                },
+                "id": "1462965d-9b46-585e-b3f8-2c44eaa9d38c"
+              },
+              {
+                "kind": "instruction",
+                "definition": "TOG",
+                "operands": {
+                  "Tag": {
+                    "tagId": "ae2d5a22-abe3-51ae-9eec-56199cef9e5f",
+                    "steps": []
+                  }
+                },
+                "id": "0d14a307-ad9a-5c27-ae2d-ad96e1f9dd86"
+              }
+            ]
+          }
+        },
+        {
+          "id": "b28a05cb-1062-5def-afdc-d26c93180976",
+          "comment": "DAMPER PROOF TEST. Press once to lose virtual damper proof, then press again to restore it before Reset.",
+          "body": {
+            "id": "a119f0f9-30b7-508a-8216-7b0cd14060d0",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "BTN",
+                "operands": {
+                  "Tag": {
+                    "tagId": "0da2717a-e024-509d-a336-d7c8ccc05696",
+                    "steps": []
+                  }
+                },
+                "id": "18574452-c8d6-5308-b1a6-be5a1328cc35"
+              },
+              {
+                "kind": "instruction",
+                "definition": "TOG",
+                "operands": {
+                  "Tag": {
+                    "tagId": "abbe31f7-e762-5dc2-91a1-2b5a9267f531",
+                    "steps": []
+                  }
+                },
+                "id": "c9611ee1-012f-5d6e-871a-12c3c35e0e83"
+              }
+            ]
+          }
+        },
+        {
+          "id": "57b28b00-47ce-55ca-9926-4a84b9f30fe0",
+          "comment": "FREEZE TEST. Toggle a freeze trip. The running air handler shuts down and requires Reset after the trip clears.",
+          "body": {
+            "id": "110393f9-4b2a-580e-b45d-152662a94d3c",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "BTN",
+                "operands": {
+                  "Tag": {
+                    "tagId": "5e9ed5d5-d31d-5048-937f-0ad529a48a23",
+                    "steps": []
+                  }
+                },
+                "id": "59151796-540d-5db4-8c9c-cb9b72cf3e90"
+              },
+              {
+                "kind": "instruction",
+                "definition": "TOG",
+                "operands": {
+                  "Tag": {
+                    "tagId": "f809fe47-c238-5a18-ac3a-01cdd3030aea",
+                    "steps": []
+                  }
+                },
+                "id": "2fcef7f0-eb83-563d-921e-02f62b7c3fd8"
+              }
+            ]
+          }
+        },
+        {
+          "id": "dc89fa20-e583-5e4d-9669-822c94c54a7d",
+          "comment": "Count up while the after-hours override is active.",
+          "body": {
+            "id": "fe2a7e91-9978-5609-856b-5fa802953cd8",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1c1c40ec-0a66-5064-b53a-d914ca95278e",
+                    "steps": []
+                  }
+                },
+                "id": "bb39dd33-c341-51a8-9dfa-bfef378a7026"
+              },
+              {
+                "kind": "instruction",
+                "definition": "TON",
+                "operands": {
+                  "Timer": {
+                    "tagId": "e3d0e475-9734-51c6-b3bb-26bda414a440",
+                    "steps": []
+                  }
+                },
+                "id": "75e6ec38-e9c1-58a3-a8fe-976761402178"
+              }
+            ]
+          }
+        },
+        {
+          "id": "d757e9d9-503f-53c8-b430-278fae93ac43",
+          "comment": "Clear the override on timeout or when Auto is disabled.",
+          "body": {
+            "id": "1d9fadbd-3cf3-50ab-bfdd-db807ed2f711",
+            "elements": [
+              {
+                "kind": "branch",
+                "paths": [
+                  {
+                    "id": "bf08362e-f9c9-5f3f-97eb-51be4d75a065",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIC",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "e3d0e475-9734-51c6-b3bb-26bda414a440",
+                            "steps": [
+                              {
+                                "kind": "member",
+                                "memberId": "00000022-0000-0000-0000-000000000000"
+                              }
+                            ]
+                          }
+                        },
+                        "id": "ad43b3e4-9c4c-54db-bbab-eaf9920748c7"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "98253ea8-efa0-514c-b3ca-4b152f542eb6",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIO",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "08305967-c487-5f61-bd4f-59fbefa1baf7",
+                            "steps": []
+                          }
+                        },
+                        "id": "f993799b-6499-5ee9-9cdc-173fcd50162e"
+                      }
+                    ]
+                  }
+                ],
+                "id": "db93ae7c-89db-513e-9fd0-ce2f29ffd83b"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTU",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1c1c40ec-0a66-5064-b53a-d914ca95278e",
+                    "steps": []
+                  }
+                },
+                "id": "948967ee-d4e6-50e0-8396-a353deb62fd1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "abfe518c-585f-56f9-9d76-ffa61c3331f6",
+      "name": "Feedback",
+      "privateTags": [
+        {
+          "id": "7b468d0a-8658-5e23-a1fb-8fe60923604c",
+          "name": "Damper_Travel",
+          "type": {
+            "typeId": "00000014-0000-0000-0000-000000000000"
+          },
+          "description": "Damper travel time for the virtual field device.",
+          "value": {
+            "members": {
+              "0000001e-0000-0000-0000-000000000000": {
+                "scalar": "1000"
+              }
+            }
+          }
+        },
+        {
+          "id": "b14ad607-ecf2-5cdc-8812-17ba717a6ffa",
+          "name": "Fan_Acceleration",
+          "type": {
+            "typeId": "00000014-0000-0000-0000-000000000000"
+          },
+          "description": "Fan acceleration time for the virtual field device.",
+          "value": {
+            "members": {
+              "0000001e-0000-0000-0000-000000000000": {
+                "scalar": "800"
+              }
+            }
+          }
+        }
+      ],
+      "rungs": [
+        {
+          "id": "099910ff-5b61-5501-b5bf-d609c028fc5b",
+          "comment": "Virtual damper feedback arrives after one second unless the damper failure test is active.",
+          "body": {
+            "id": "1ce8a8a9-cc0f-5cb1-9da3-3375a4a98e2a",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "68980eaf-98ec-5a8b-a0ee-4c624368088a",
+                    "steps": []
+                  }
+                },
+                "id": "d76e24f1-cbf2-5085-b9d0-1b1b3d98c614"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "e55bd890-0dec-5650-b138-2c20864f3608",
+                    "steps": []
+                  }
+                },
+                "id": "0e892580-a37f-5a99-abcc-e333d99f977f"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIO",
+                "operands": {
+                  "Tag": {
+                    "tagId": "abbe31f7-e762-5dc2-91a1-2b5a9267f531",
+                    "steps": []
+                  }
+                },
+                "id": "bb479d5e-73be-582e-9aeb-7f22cacdb284"
+              },
+              {
+                "kind": "instruction",
+                "definition": "TON",
+                "operands": {
+                  "Timer": {
+                    "tagId": "7b468d0a-8658-5e23-a1fb-8fe60923604c",
+                    "steps": []
+                  }
+                },
+                "id": "97f87f3c-d29c-5a14-8d22-cf713cf17293"
+              }
+            ]
+          }
+        },
+        {
+          "id": "e819c4b8-dd98-5049-b2e5-81222b6d1fa9",
+          "comment": "Virtual fan proof arrives 800 ms after the fan is commanded with the virtual damper open.",
+          "body": {
+            "id": "be79a669-ddb0-513e-9845-9713143675fe",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "68980eaf-98ec-5a8b-a0ee-4c624368088a",
+                    "steps": []
+                  }
+                },
+                "id": "769350fa-b67f-57c5-963c-4f0b9e004de9"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "a481fdd9-bc29-5f2c-aa46-86573063b4e2",
+                    "steps": []
+                  }
+                },
+                "id": "b3c974bf-ea48-56d6-8453-3a7e74208d94"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "7b468d0a-8658-5e23-a1fb-8fe60923604c",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "00000022-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "566795d9-4733-52df-ada2-f516ac7c190b"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIO",
+                "operands": {
+                  "Tag": {
+                    "tagId": "ae2d5a22-abe3-51ae-9eec-56199cef9e5f",
+                    "steps": []
+                  }
+                },
+                "id": "d337d388-5519-5a72-aa97-ee71917fc0a9"
+              },
+              {
+                "kind": "instruction",
+                "definition": "TON",
+                "operands": {
+                  "Timer": {
+                    "tagId": "b14ad607-ecf2-5cdc-8812-17ba717a6ffa",
+                    "steps": []
+                  }
+                },
+                "id": "4fc931b8-6a66-57ae-95ba-df2054842277"
+              }
+            ]
+          }
+        },
+        {
+          "id": "c0311aad-b020-5856-aae1-832997cf01fa",
+          "comment": "Use virtual damper proof by default. Turn Virtual_Proof off to drive the Input tag in Global Tags.",
+          "body": {
+            "id": "14916abe-c493-5ee5-b16e-332ce74d034f",
+            "elements": [
+              {
+                "kind": "branch",
+                "paths": [
+                  {
+                    "id": "1eb5c4d6-a8d7-52d0-b532-67d23c881d88",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIC",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "68980eaf-98ec-5a8b-a0ee-4c624368088a",
+                            "steps": []
+                          }
+                        },
+                        "id": "43e422bc-78c4-5450-a85b-a0ec6f52d77c"
+                      },
+                      {
+                        "kind": "instruction",
+                        "definition": "XIC",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "7b468d0a-8658-5e23-a1fb-8fe60923604c",
+                            "steps": [
+                              {
+                                "kind": "member",
+                                "memberId": "00000022-0000-0000-0000-000000000000"
+                              }
+                            ]
+                          }
+                        },
+                        "id": "b7169dd2-a8ac-5036-82c8-2b21c7acbd76"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "1babe3a7-741b-59fd-a489-c3658aaf11c2",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIO",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "68980eaf-98ec-5a8b-a0ee-4c624368088a",
+                            "steps": []
+                          }
+                        },
+                        "id": "176f7191-d056-54c6-87d4-6bd656889d0a"
+                      },
+                      {
+                        "kind": "instruction",
+                        "definition": "XIC",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "fd5c147d-5059-5303-9813-4c8597ef8ba4",
+                            "steps": []
+                          }
+                        },
+                        "id": "3d8239f8-2283-554a-ba40-d1d123f75d5f"
+                      }
+                    ]
+                  }
+                ],
+                "id": "9068572c-2751-57fc-8be4-84e5da1929b7"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "085e9e37-169a-5185-a354-60ee89df3137",
+                    "steps": []
+                  }
+                },
+                "id": "f85e2d55-6001-52b4-9cdd-bd63d381716d"
+              }
+            ]
+          }
+        },
+        {
+          "id": "613ad9e7-4fd1-5705-bc0d-fd068f7a417d",
+          "comment": "Use virtual fan proof by default. In manual mode, drive Input.Fan_Run_Proof.",
+          "body": {
+            "id": "5c243796-8104-5397-b158-ca0835968a02",
+            "elements": [
+              {
+                "kind": "branch",
+                "paths": [
+                  {
+                    "id": "9a44618a-5145-5704-8a28-1a080f792a09",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIC",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "68980eaf-98ec-5a8b-a0ee-4c624368088a",
+                            "steps": []
+                          }
+                        },
+                        "id": "cd4cff5e-b7c5-5881-92a9-367ea92a9dd5"
+                      },
+                      {
+                        "kind": "instruction",
+                        "definition": "XIC",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "b14ad607-ecf2-5cdc-8812-17ba717a6ffa",
+                            "steps": [
+                              {
+                                "kind": "member",
+                                "memberId": "00000022-0000-0000-0000-000000000000"
+                              }
+                            ]
+                          }
+                        },
+                        "id": "f7fd7fa8-050b-52f5-b5f6-a621ce71a2d9"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "911fe6a0-58b0-53c3-868c-7bc4baf5a81a",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIO",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "68980eaf-98ec-5a8b-a0ee-4c624368088a",
+                            "steps": []
+                          }
+                        },
+                        "id": "6d5d6acc-f784-5522-b7e0-7d8d76071e4b"
+                      },
+                      {
+                        "kind": "instruction",
+                        "definition": "XIC",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "794061cd-2e00-59ad-b745-8d7835dd54cf",
+                            "steps": []
+                          }
+                        },
+                        "id": "a901a74e-eb48-50b4-a7b0-7b513e541f80"
+                      }
+                    ]
+                  }
+                ],
+                "id": "ec48a553-33bb-5cba-916b-331f9befef53"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "9425b397-372e-5fc9-b742-694b2c1ce859",
+                    "steps": []
+                  }
+                },
+                "id": "1df85a74-71a7-5436-8f92-fc8b312519e7"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "990549c4-38ec-5577-ba69-5053b71f1f5e",
+      "name": "Interlocks",
+      "privateTags": [
+        {
+          "id": "a0e1ddf8-68e3-5637-8d8f-7309ba43c688",
+          "name": "Safety_Trip",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "Raw trip request from smoke, freeze or the test button.",
+          "value": {}
+        },
+        {
+          "id": "d485bf7a-625a-56f5-a929-0a2c671abcb1",
+          "name": "Damper_Timeout",
+          "type": {
+            "typeId": "00000014-0000-0000-0000-000000000000"
+          },
+          "description": "Maximum time to prove the commanded damper open.",
+          "value": {
+            "members": {
+              "0000001e-0000-0000-0000-000000000000": {
+                "scalar": "4000"
+              }
+            }
+          }
+        },
+        {
+          "id": "9f06239d-c890-5bd4-8f3e-d57829a9ebb0",
+          "name": "Fan_Timeout",
+          "type": {
+            "typeId": "00000014-0000-0000-0000-000000000000"
+          },
+          "description": "Maximum time to prove fan operation with the damper open.",
+          "value": {
+            "members": {
+              "0000001e-0000-0000-0000-000000000000": {
+                "scalar": "3500"
+              }
+            }
+          }
+        }
+      ],
+      "rungs": [
+        {
+          "id": "c77b6ffd-5747-531d-8892-41aa365773a6",
+          "comment": "Combine the freeze input, smoke input and operator freeze test.",
+          "body": {
+            "id": "13cf471f-2c90-5d7a-a329-66ac99109395",
+            "elements": [
+              {
+                "kind": "branch",
+                "paths": [
+                  {
+                    "id": "cadf6b18-3462-5ef6-bcf7-33e237bdab05",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIC",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "20456309-52b0-592c-b768-6342ef75ba1c",
+                            "steps": []
+                          }
+                        },
+                        "id": "6422b36b-a2c7-5b88-8c4c-81d47a976c2d"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "68f6c2e9-70a4-5378-bb1c-106fb11d4a24",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIC",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "528eeee3-ac3d-5b76-9d7f-4acec106a9bf",
+                            "steps": []
+                          }
+                        },
+                        "id": "cd8abfc1-f878-5c9a-84a5-b86d133df28a"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "8a5abc9e-15c1-55ae-a7ff-d64e0a834115",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIC",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "f809fe47-c238-5a18-ac3a-01cdd3030aea",
+                            "steps": []
+                          }
+                        },
+                        "id": "31e02e27-5a81-5b2b-8ae0-ddeb68da83fc"
+                      }
+                    ]
+                  }
+                ],
+                "id": "6d8f0f8c-81bc-508e-bfb0-5299a86567b0"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "a0e1ddf8-68e3-5637-8d8f-7309ba43c688",
+                    "steps": []
+                  }
+                },
+                "id": "7c2dbfd6-e993-58a2-badc-1e6dcd5d0933"
+              }
+            ]
+          }
+        },
+        {
+          "id": "07bfe34a-bd47-55d2-9b4e-d25f488344a7",
+          "comment": "Latch a trip immediately so clearing the source alone cannot restart the air handler.",
+          "body": {
+            "id": "120a2d71-65ab-545b-9abb-4b8090c9ad70",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "a0e1ddf8-68e3-5637-8d8f-7309ba43c688",
+                    "steps": []
+                  }
+                },
+                "id": "a20fa375-9be4-5715-bf21-59c66395d7c5"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTL",
+                "operands": {
+                  "Tag": {
+                    "tagId": "b2cec076-21c2-5db7-bd6e-9341083f590b",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "6bfd64d9-cb02-5b1f-b74a-ba4e05de6c7f"
+                      }
+                    ]
+                  }
+                },
+                "id": "75cdd423-389e-5e44-b351-a375d84dd229"
+              }
+            ]
+          }
+        },
+        {
+          "id": "c4e12b59-700b-5689-9c9d-4c1e999dbb28",
+          "comment": "Reset the safety alarm only when every trip source is clear.",
+          "body": {
+            "id": "c1899bb8-551d-5986-a86a-46abef7f157e",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "bea81261-21d9-54f5-b68e-c537a941ddd9",
+                    "steps": []
+                  }
+                },
+                "id": "ab2f1bd7-014e-5ea4-bc7c-ee0b7523c82e"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIO",
+                "operands": {
+                  "Tag": {
+                    "tagId": "a0e1ddf8-68e3-5637-8d8f-7309ba43c688",
+                    "steps": []
+                  }
+                },
+                "id": "c51fd097-dfbb-51ad-a0b6-f294acea93ea"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTU",
+                "operands": {
+                  "Tag": {
+                    "tagId": "b2cec076-21c2-5db7-bd6e-9341083f590b",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "6bfd64d9-cb02-5b1f-b74a-ba4e05de6c7f"
+                      }
+                    ]
+                  }
+                },
+                "id": "173a013c-b7a7-564f-98a7-9c48d65ed60b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "f3c9a926-17c1-5f30-a1f0-3d3299cf7c5c",
+          "comment": "Allow four seconds for the commanded damper to prove open.",
+          "body": {
+            "id": "77b9d8ee-3152-501b-8182-eca0f6c02a85",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "08305967-c487-5f61-bd4f-59fbefa1baf7",
+                    "steps": []
+                  }
+                },
+                "id": "bdec0b16-7db6-512c-8bc1-ce70d95659d5"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "e55bd890-0dec-5650-b138-2c20864f3608",
+                    "steps": []
+                  }
+                },
+                "id": "89f045bb-1467-5f5d-90a3-b0e2575de93a"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIO",
+                "operands": {
+                  "Tag": {
+                    "tagId": "085e9e37-169a-5185-a354-60ee89df3137",
+                    "steps": []
+                  }
+                },
+                "id": "009a6b81-4ae8-52e9-a82d-7084d49f36d0"
+              },
+              {
+                "kind": "instruction",
+                "definition": "TON",
+                "operands": {
+                  "Timer": {
+                    "tagId": "d485bf7a-625a-56f5-a929-0a2c671abcb1",
+                    "steps": []
+                  }
+                },
+                "id": "5b90fb71-37a0-5690-a8b8-376b5398d492"
+              }
+            ]
+          }
+        },
+        {
+          "id": "7750e388-1b3f-5a3f-afa3-476f2409d4bb",
+          "comment": "Latch damper proof failure on timeout.",
+          "body": {
+            "id": "9df2f04e-4917-5b56-b8ef-5e6e57689509",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "d485bf7a-625a-56f5-a929-0a2c671abcb1",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "00000022-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "f4d013ef-c2d5-5b7e-a512-b1fa1d887984"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTL",
+                "operands": {
+                  "Tag": {
+                    "tagId": "b2cec076-21c2-5db7-bd6e-9341083f590b",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "22e25cf4-b7ad-5844-a640-27eca5a8b0fd"
+                      }
+                    ]
+                  }
+                },
+                "id": "d6054309-98de-5a39-be3e-4a6f83c4fab3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "5fe815af-ba37-5674-b47e-63a658711da8",
+          "comment": "Clear a damper proof alarm for a fresh attempt after the timeout and any active virtual failure clear.",
+          "body": {
+            "id": "8a83d0f4-cb54-5043-8de7-6c56822beeae",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "bea81261-21d9-54f5-b68e-c537a941ddd9",
+                    "steps": []
+                  }
+                },
+                "id": "99135a60-9241-5e4e-a5b2-973f5c7fd1f1"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIO",
+                "operands": {
+                  "Tag": {
+                    "tagId": "d485bf7a-625a-56f5-a929-0a2c671abcb1",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "00000022-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "54eecdf5-34a5-51dc-9522-8ebd9b606cb5"
+              },
+              {
+                "kind": "branch",
+                "paths": [
+                  {
+                    "id": "0c8b41f1-cea7-5166-a0b4-f24edb0342fe",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIO",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "68980eaf-98ec-5a8b-a0ee-4c624368088a",
+                            "steps": []
+                          }
+                        },
+                        "id": "5eb5440b-b666-5c35-957f-a6676393c237"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "756b5b68-3bc6-58ce-b3be-65743cdb31bc",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIO",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "abbe31f7-e762-5dc2-91a1-2b5a9267f531",
+                            "steps": []
+                          }
+                        },
+                        "id": "bfd5282b-6491-5722-941a-cf9b34a9e7ff"
+                      }
+                    ]
+                  }
+                ],
+                "id": "dca5629a-0bfe-5a6f-94c3-90d3e76b87c3"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTU",
+                "operands": {
+                  "Tag": {
+                    "tagId": "b2cec076-21c2-5db7-bd6e-9341083f590b",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "22e25cf4-b7ad-5844-a640-27eca5a8b0fd"
+                      }
+                    ]
+                  }
+                },
+                "id": "f82864d9-72dd-5cdb-986e-e091f2d9c987"
+              }
+            ]
+          }
+        },
+        {
+          "id": "eed2b437-2b23-55c8-b566-411080c2834d",
+          "comment": "Allow 3.5 seconds for fan proof with the damper proven. If the damper loses proof, diagnose it first.",
+          "body": {
+            "id": "fe0a85df-1a4e-5687-8af9-aa9f4fc1743c",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "08305967-c487-5f61-bd4f-59fbefa1baf7",
+                    "steps": []
+                  }
+                },
+                "id": "67ec3a6d-a333-59e6-a43c-c10b03524e53"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "a481fdd9-bc29-5f2c-aa46-86573063b4e2",
+                    "steps": []
+                  }
+                },
+                "id": "5dcde5c6-bce3-5a16-a873-58691a697239"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "085e9e37-169a-5185-a354-60ee89df3137",
+                    "steps": []
+                  }
+                },
+                "id": "73d92400-62e5-5de2-9c90-06a129151f93"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIO",
+                "operands": {
+                  "Tag": {
+                    "tagId": "9425b397-372e-5fc9-b742-694b2c1ce859",
+                    "steps": []
+                  }
+                },
+                "id": "69e1de2e-f867-5f0d-ac01-a7eaab770c84"
+              },
+              {
+                "kind": "instruction",
+                "definition": "TON",
+                "operands": {
+                  "Timer": {
+                    "tagId": "9f06239d-c890-5bd4-8f3e-d57829a9ebb0",
+                    "steps": []
+                  }
+                },
+                "id": "68b63958-ff08-5bb7-b472-c924e484bc52"
+              }
+            ]
+          }
+        },
+        {
+          "id": "6ce86d8d-4f73-5595-a2df-cc2612fab216",
+          "comment": "Latch a fan proof failure on timeout.",
+          "body": {
+            "id": "ab3e13cc-4308-540f-84c9-e0da00101b03",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "9f06239d-c890-5bd4-8f3e-d57829a9ebb0",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "00000022-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "64a1b44b-fd50-59ab-85bd-0254f127a893"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTL",
+                "operands": {
+                  "Tag": {
+                    "tagId": "b2cec076-21c2-5db7-bd6e-9341083f590b",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "81a1f179-95a7-5012-a61a-752444fe20a9"
+                      }
+                    ]
+                  }
+                },
+                "id": "c7b09caa-b8e9-5b06-9720-f0b2fa27a750"
+              }
+            ]
+          }
+        },
+        {
+          "id": "50e4e2a9-e25d-5c9b-924b-b590ab70f06b",
+          "comment": "Clear a fan proof alarm for a fresh attempt after the timeout and any active virtual failure clear.",
+          "body": {
+            "id": "004c3623-e035-5d65-aa39-67ea85270543",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "bea81261-21d9-54f5-b68e-c537a941ddd9",
+                    "steps": []
+                  }
+                },
+                "id": "21f0ef87-8531-5e1b-abee-9af0c395f691"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIO",
+                "operands": {
+                  "Tag": {
+                    "tagId": "9f06239d-c890-5bd4-8f3e-d57829a9ebb0",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "00000022-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "346277ec-25d8-5415-9a8c-25779de449fd"
+              },
+              {
+                "kind": "branch",
+                "paths": [
+                  {
+                    "id": "57fb316e-7bca-506b-abd8-3f77dbac5524",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIO",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "68980eaf-98ec-5a8b-a0ee-4c624368088a",
+                            "steps": []
+                          }
+                        },
+                        "id": "b98dcb66-68de-5870-9bb5-663fa4d46ac7"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "4442688a-296a-5f47-a753-7c7f550ca455",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIO",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "ae2d5a22-abe3-51ae-9eec-56199cef9e5f",
+                            "steps": []
+                          }
+                        },
+                        "id": "58278042-026a-5791-9678-73bc9597c652"
+                      }
+                    ]
+                  }
+                ],
+                "id": "b084c584-d153-5410-a231-a1ed66f1ba64"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTU",
+                "operands": {
+                  "Tag": {
+                    "tagId": "b2cec076-21c2-5db7-bd6e-9341083f590b",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "81a1f179-95a7-5012-a61a-752444fe20a9"
+                      }
+                    ]
+                  }
+                },
+                "id": "cc6087a1-2df4-5159-8286-fa480f462fcc"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "02718b1f-3e9e-5ce0-b35f-09219e467347",
+      "name": "Airflow",
+      "privateTags": [
+        {
+          "id": "75f81d1c-b5dc-5615-b814-c162bbc6895a",
+          "name": "Run_Request",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "Auto, occupancy demand and clear locking interlocks.",
+          "value": {}
+        }
+      ],
+      "rungs": [
+        {
+          "id": "6a3aeecf-14aa-5dfc-a0f1-e989e0f220ae",
+          "comment": "Run in Auto during occupancy or override, with safety and equipment proof alarms clear.",
+          "body": {
+            "id": "f6697ab7-13e1-59f5-a9a5-762955b2b8f4",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "08305967-c487-5f61-bd4f-59fbefa1baf7",
+                    "steps": []
+                  }
+                },
+                "id": "137e5d5a-a5fb-5057-b540-29171dd18962"
+              },
+              {
+                "kind": "branch",
+                "paths": [
+                  {
+                    "id": "6f82635c-f677-5487-b91f-ec3405006c99",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIC",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "e635d5e6-de2e-5a90-a937-73602f7e9aa4",
+                            "steps": []
+                          }
+                        },
+                        "id": "bcf79755-7907-5c37-8b78-7612dc2bd82e"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "9ddb4bd1-953f-56df-8474-8cef11da4486",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIC",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "1c1c40ec-0a66-5064-b53a-d914ca95278e",
+                            "steps": []
+                          }
+                        },
+                        "id": "6fcbe1d1-2fd3-5bad-89b1-4caf40f95ff0"
+                      }
+                    ]
+                  }
+                ],
+                "id": "f5796df1-31c9-5254-8125-d1e62a61afb5"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIO",
+                "operands": {
+                  "Tag": {
+                    "tagId": "b2cec076-21c2-5db7-bd6e-9341083f590b",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "6bfd64d9-cb02-5b1f-b74a-ba4e05de6c7f"
+                      }
+                    ]
+                  }
+                },
+                "id": "8b21fb4f-32b8-530f-adb0-a095e1e087a4"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIO",
+                "operands": {
+                  "Tag": {
+                    "tagId": "b2cec076-21c2-5db7-bd6e-9341083f590b",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "22e25cf4-b7ad-5844-a640-27eca5a8b0fd"
+                      }
+                    ]
+                  }
+                },
+                "id": "d8e515f4-d4b0-597b-af6b-dce37ec9353a"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIO",
+                "operands": {
+                  "Tag": {
+                    "tagId": "b2cec076-21c2-5db7-bd6e-9341083f590b",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "81a1f179-95a7-5012-a61a-752444fe20a9"
+                      }
+                    ]
+                  }
+                },
+                "id": "6ee4fee4-fb83-5eee-832c-c693023ce881"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "75f81d1c-b5dc-5615-b814-c162bbc6895a",
+                    "steps": []
+                  }
+                },
+                "id": "be3575de-2fdd-559b-a53b-4dbd881113ca"
+              }
+            ]
+          }
+        },
+        {
+          "id": "7c08d023-6df7-55fa-b495-6f24e5a3115d",
+          "comment": "Open the outside-air damper before allowing the fan to start.",
+          "body": {
+            "id": "db22f760-48e2-5d68-b8a3-f77b0daee5ad",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "75f81d1c-b5dc-5615-b814-c162bbc6895a",
+                    "steps": []
+                  }
+                },
+                "id": "4b6f8ad8-2bc9-5581-bfb2-f8a46d89c534"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "e55bd890-0dec-5650-b138-2c20864f3608",
+                    "steps": []
+                  }
+                },
+                "id": "3787d59b-10c6-5262-897a-af2e3bcb6c5f"
+              }
+            ]
+          }
+        },
+        {
+          "id": "9302c7be-9cea-5aa0-b28f-a761637650ba",
+          "comment": "Start the supply fan only while the damper is proven open.",
+          "body": {
+            "id": "93ee2a0d-e37d-508e-9dc8-f4149b501de6",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "75f81d1c-b5dc-5615-b814-c162bbc6895a",
+                    "steps": []
+                  }
+                },
+                "id": "8c69cb62-f937-50e0-a8c2-d185230ce669"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "085e9e37-169a-5185-a354-60ee89df3137",
+                    "steps": []
+                  }
+                },
+                "id": "a434dbf9-0dfd-596c-bf26-5e66886c3631"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "a481fdd9-bc29-5f2c-aa46-86573063b4e2",
+                    "steps": []
+                  }
+                },
+                "id": "78357588-7e1d-5e99-b607-be7f542add9d"
+              }
+            ]
+          }
+        },
+        {
+          "id": "134f889c-2b9d-5217-bdf4-322fa1212ff5",
+          "comment": "Heating and both stages of cooling depend on commanded fan operation and both proof signals.",
+          "body": {
+            "id": "3d1cea2b-07c7-5042-8753-d9ce639e0628",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "a481fdd9-bc29-5f2c-aa46-86573063b4e2",
+                    "steps": []
+                  }
+                },
+                "id": "579cbd5d-99d0-5855-a2d6-47fa373e6c2d"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "085e9e37-169a-5185-a354-60ee89df3137",
+                    "steps": []
+                  }
+                },
+                "id": "223c19aa-0726-5598-a2d5-5051e000f6ca"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "9425b397-372e-5fc9-b742-694b2c1ce859",
+                    "steps": []
+                  }
+                },
+                "id": "3f435c03-171f-5a4d-881f-78c88ecee500"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "ff2f046b-bb36-56ef-8cd5-0c017c4d4bee",
+                    "steps": []
+                  }
+                },
+                "id": "4a90436d-d5ae-50ea-91c3-bb11f8de82d2"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "368c9574-84e4-5510-b751-d8f65df9e581",
+      "name": "Temperature",
+      "privateTags": [
+        {
+          "id": "8d384a0d-1ad8-5c9f-988e-238a69d8e618",
+          "name": "Heat_Setpoint_OK",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "Temperature setting validation.",
+          "value": {}
+        },
+        {
+          "id": "627eb500-d68e-5725-81ab-82439551c75c",
+          "name": "Cool_Setpoint_OK",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "Temperature setting validation.",
+          "value": {}
+        },
+        {
+          "id": "7eaa2974-f059-5cf5-be49-8c1809f87f1f",
+          "name": "Hysteresis_OK",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "Temperature setting validation.",
+          "value": {}
+        },
+        {
+          "id": "72898681-d2cc-5140-9f57-f6bcac27daa8",
+          "name": "Settings_In_Range",
+          "type": {
+            "typeId": "00000001-0000-0000-0000-000000000000"
+          },
+          "description": "Temperature setting validation.",
+          "value": {}
+        },
+        {
+          "id": "8caf2a57-9dbb-525c-9572-33f5eb5f7373",
+          "name": "Heat_Release_F",
+          "type": {
+            "typeId": "00000004-0000-0000-0000-000000000000"
+          },
+          "description": "Heating drops at or above this temperature.",
+          "value": {}
+        },
+        {
+          "id": "246d6ee8-3413-5bf9-8a5f-f964fca3a938",
+          "name": "Cool_Release_F",
+          "type": {
+            "typeId": "00000004-0000-0000-0000-000000000000"
+          },
+          "description": "Cooling drops at or below this temperature.",
+          "value": {}
+        }
+      ],
+      "rungs": [
+        {
+          "id": "3fc62288-86e2-573e-9408-979c91e08ad9",
+          "comment": "Check the heating setpoint before using it in arithmetic.",
+          "body": {
+            "id": "8b900c83-de53-5eb2-9192-75875355616f",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "GEQ",
+                "operands": {
+                  "Source A": {
+                    "tagId": "bb52c2de-c3db-5ffc-a1f4-7d4199023899",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "85620f1a-77ee-5de8-90a7-2c30fd823d30"
+                      }
+                    ]
+                  },
+                  "Source B": {
+                    "tagId": "00000000-0000-0000-0000-000000000000",
+                    "steps": [],
+                    "literal": "50"
+                  }
+                },
+                "id": "48189af4-99f1-5fb2-8f38-dedc29ba945a"
+              },
+              {
+                "kind": "instruction",
+                "definition": "LEQ",
+                "operands": {
+                  "Source A": {
+                    "tagId": "bb52c2de-c3db-5ffc-a1f4-7d4199023899",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "85620f1a-77ee-5de8-90a7-2c30fd823d30"
+                      }
+                    ]
+                  },
+                  "Source B": {
+                    "tagId": "00000000-0000-0000-0000-000000000000",
+                    "steps": [],
+                    "literal": "90"
+                  }
+                },
+                "id": "4d51c22f-ea6d-5f6c-8622-fe92e6cdcc4c"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "8d384a0d-1ad8-5c9f-988e-238a69d8e618",
+                    "steps": []
+                  }
+                },
+                "id": "38234f0c-33e4-5598-92a1-a1cb227c910a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bdd1e46c-e447-5436-a727-cc19cf58db8f",
+          "comment": "Check the cooling setpoint before using it in arithmetic.",
+          "body": {
+            "id": "6ecdba8e-8ee2-54ac-a4d2-af963df25b98",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "GEQ",
+                "operands": {
+                  "Source A": {
+                    "tagId": "bb52c2de-c3db-5ffc-a1f4-7d4199023899",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "215930df-5a07-5ddb-bb4a-ff14f4f1f82d"
+                      }
+                    ]
+                  },
+                  "Source B": {
+                    "tagId": "00000000-0000-0000-0000-000000000000",
+                    "steps": [],
+                    "literal": "50"
+                  }
+                },
+                "id": "c5f48b41-a131-5c5a-933d-00a755fe5fd0"
+              },
+              {
+                "kind": "instruction",
+                "definition": "LEQ",
+                "operands": {
+                  "Source A": {
+                    "tagId": "bb52c2de-c3db-5ffc-a1f4-7d4199023899",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "215930df-5a07-5ddb-bb4a-ff14f4f1f82d"
+                      }
+                    ]
+                  },
+                  "Source B": {
+                    "tagId": "00000000-0000-0000-0000-000000000000",
+                    "steps": [],
+                    "literal": "90"
+                  }
+                },
+                "id": "4d70ae81-828b-5cac-8876-96789b784565"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "627eb500-d68e-5725-81ab-82439551c75c",
+                    "steps": []
+                  }
+                },
+                "id": "163b83dd-f735-52b5-87d7-9a50359353d0"
+              }
+            ]
+          }
+        },
+        {
+          "id": "92905686-9aa2-55ad-a95b-a5e218bad806",
+          "comment": "Allow a release differential between one and eight degrees.",
+          "body": {
+            "id": "a1749b86-c6c4-5b43-8b4a-efbc7202fbb3",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "GEQ",
+                "operands": {
+                  "Source A": {
+                    "tagId": "bb52c2de-c3db-5ffc-a1f4-7d4199023899",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "b4eb44ee-d5fd-5713-ba2f-e9f6c5f6b235"
+                      }
+                    ]
+                  },
+                  "Source B": {
+                    "tagId": "00000000-0000-0000-0000-000000000000",
+                    "steps": [],
+                    "literal": "1"
+                  }
+                },
+                "id": "0ca9afbc-6f02-5106-a6e6-c1a4e6ffa64a"
+              },
+              {
+                "kind": "instruction",
+                "definition": "LEQ",
+                "operands": {
+                  "Source A": {
+                    "tagId": "bb52c2de-c3db-5ffc-a1f4-7d4199023899",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "b4eb44ee-d5fd-5713-ba2f-e9f6c5f6b235"
+                      }
+                    ]
+                  },
+                  "Source B": {
+                    "tagId": "00000000-0000-0000-0000-000000000000",
+                    "steps": [],
+                    "literal": "8"
+                  }
+                },
+                "id": "3d012b9c-24d0-58f2-9f1d-38ccd236a6df"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "7eaa2974-f059-5cf5-be49-8c1809f87f1f",
+                    "steps": []
+                  }
+                },
+                "id": "d3211a81-6569-57a8-baf1-5536df819251"
+              }
+            ]
+          }
+        },
+        {
+          "id": "65f3ab21-8551-56c4-b35f-fe9e92a2de99",
+          "comment": "Compute thresholds only with bounded settings.",
+          "body": {
+            "id": "3b0ed7a8-0795-51f2-afc3-cb0b8cfa4268",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "8d384a0d-1ad8-5c9f-988e-238a69d8e618",
+                    "steps": []
+                  }
+                },
+                "id": "6a090876-3e5e-5fec-876d-a6fa81f6d6c8"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "627eb500-d68e-5725-81ab-82439551c75c",
+                    "steps": []
+                  }
+                },
+                "id": "3a495b0f-2ddd-5979-b746-e2332d96278c"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "7eaa2974-f059-5cf5-be49-8c1809f87f1f",
+                    "steps": []
+                  }
+                },
+                "id": "a48782bb-fb0f-5e6d-bb01-1f8a56d77d06"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "72898681-d2cc-5140-9f57-f6bcac27daa8",
+                    "steps": []
+                  }
+                },
+                "id": "6988d45b-689d-505d-8078-e68791ed5089"
+              }
+            ]
+          }
+        },
+        {
+          "id": "8280b3f9-af77-54a3-8909-4931186e2877",
+          "comment": "Default heating starts at 68°F and releases at 70°F.",
+          "body": {
+            "id": "97a2a8bd-3d4c-5794-aa9b-bc6d656c55ad",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "72898681-d2cc-5140-9f57-f6bcac27daa8",
+                    "steps": []
+                  }
+                },
+                "id": "5ffe7fbe-0bb7-5c9d-8c0a-b7d5cfb840f7"
+              },
+              {
+                "kind": "instruction",
+                "definition": "ADD",
+                "operands": {
+                  "Source A": {
+                    "tagId": "bb52c2de-c3db-5ffc-a1f4-7d4199023899",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "85620f1a-77ee-5de8-90a7-2c30fd823d30"
+                      }
+                    ]
+                  },
+                  "Source B": {
+                    "tagId": "bb52c2de-c3db-5ffc-a1f4-7d4199023899",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "b4eb44ee-d5fd-5713-ba2f-e9f6c5f6b235"
+                      }
+                    ]
+                  },
+                  "Destination": {
+                    "tagId": "8caf2a57-9dbb-525c-9572-33f5eb5f7373",
+                    "steps": []
+                  }
+                },
+                "id": "61dd8086-b5cd-51a0-9269-66ac21ea506c"
+              }
+            ]
+          }
+        },
+        {
+          "id": "70ebdeb0-6870-5284-b817-be26168c4ffa",
+          "comment": "Default cooling starts at 75°F and releases at 73°F.",
+          "body": {
+            "id": "c436201e-f61a-5178-8434-d57d386d2586",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "72898681-d2cc-5140-9f57-f6bcac27daa8",
+                    "steps": []
+                  }
+                },
+                "id": "ffff401c-75c6-5706-8ccc-37ddab791f84"
+              },
+              {
+                "kind": "instruction",
+                "definition": "SUB",
+                "operands": {
+                  "Source A": {
+                    "tagId": "bb52c2de-c3db-5ffc-a1f4-7d4199023899",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "215930df-5a07-5ddb-bb4a-ff14f4f1f82d"
+                      }
+                    ]
+                  },
+                  "Source B": {
+                    "tagId": "bb52c2de-c3db-5ffc-a1f4-7d4199023899",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "b4eb44ee-d5fd-5713-ba2f-e9f6c5f6b235"
+                      }
+                    ]
+                  },
+                  "Destination": {
+                    "tagId": "246d6ee8-3413-5bf9-8a5f-f964fca3a938",
+                    "steps": []
+                  }
+                },
+                "id": "7553a2ac-bb66-5065-b43c-9810b9718843"
+              }
+            ]
+          }
+        },
+        {
+          "id": "51a82e56-b1bb-54e6-be35-efbc71792f5d",
+          "comment": "Flag settings outside their ranges or touching or overlapping heat and cool release thresholds.",
+          "body": {
+            "id": "e0a37de0-9921-5fa6-b013-3959330077f4",
+            "elements": [
+              {
+                "kind": "branch",
+                "paths": [
+                  {
+                    "id": "320fb9ed-a540-56c1-9d99-e3aac148b3e6",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIO",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "72898681-d2cc-5140-9f57-f6bcac27daa8",
+                            "steps": []
+                          }
+                        },
+                        "id": "819f5c1e-1075-5127-aae2-aa911be11420"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "15138186-94f9-5aaf-afb9-23e4ba5c9f60",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "GEQ",
+                        "operands": {
+                          "Source A": {
+                            "tagId": "8caf2a57-9dbb-525c-9572-33f5eb5f7373",
+                            "steps": []
+                          },
+                          "Source B": {
+                            "tagId": "246d6ee8-3413-5bf9-8a5f-f964fca3a938",
+                            "steps": []
+                          }
+                        },
+                        "id": "8c557124-6dcb-56ea-a1be-c6544d4fd7cd"
+                      }
+                    ]
+                  }
+                ],
+                "id": "5937a59d-3fb3-54ef-b34a-86e5c353a1e2"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "b2cec076-21c2-5db7-bd6e-9341083f590b",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "bed0dbf4-1125-5354-b6dd-ac16951190ab"
+                      }
+                    ]
+                  }
+                },
+                "id": "e50c114a-0cf8-572e-a921-2c610b83643f"
+              }
+            ]
+          }
+        },
+        {
+          "id": "17bd85e6-5142-57e1-810b-2121030094d2",
+          "comment": "Start heating at the low setpoint and hold the call until the heating release threshold.",
+          "body": {
+            "id": "36009528-4295-58f5-b300-d77cbe1b19bf",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIO",
+                "operands": {
+                  "Tag": {
+                    "tagId": "b2cec076-21c2-5db7-bd6e-9341083f590b",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "bed0dbf4-1125-5354-b6dd-ac16951190ab"
+                      }
+                    ]
+                  }
+                },
+                "id": "ac32ba23-fabf-5692-acc4-7829086f1f4b"
+              },
+              {
+                "kind": "branch",
+                "paths": [
+                  {
+                    "id": "33120148-a197-5ce2-bbc5-7788d1e2fb2e",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "LEQ",
+                        "operands": {
+                          "Source A": {
+                            "tagId": "75576fd8-7a19-5701-81fe-e133c975c62c",
+                            "steps": []
+                          },
+                          "Source B": {
+                            "tagId": "bb52c2de-c3db-5ffc-a1f4-7d4199023899",
+                            "steps": [
+                              {
+                                "kind": "member",
+                                "memberId": "85620f1a-77ee-5de8-90a7-2c30fd823d30"
+                              }
+                            ]
+                          }
+                        },
+                        "id": "29c6ae43-7ee6-51e7-8395-5503b5572100"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "c1f983c7-60a7-5df6-817f-4544fe343631",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIC",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "e0458523-7854-5989-a67d-4f81f9f6622d",
+                            "steps": []
+                          }
+                        },
+                        "id": "5a5c7273-ea8a-5ab2-868e-ea6507070802"
+                      },
+                      {
+                        "kind": "instruction",
+                        "definition": "LES",
+                        "operands": {
+                          "Source A": {
+                            "tagId": "75576fd8-7a19-5701-81fe-e133c975c62c",
+                            "steps": []
+                          },
+                          "Source B": {
+                            "tagId": "8caf2a57-9dbb-525c-9572-33f5eb5f7373",
+                            "steps": []
+                          }
+                        },
+                        "id": "67787861-b996-5316-be56-645234211ec0"
+                      }
+                    ]
+                  }
+                ],
+                "id": "42b43bf1-88d1-5dd9-a82a-67838d695fb0"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "e0458523-7854-5989-a67d-4f81f9f6622d",
+                    "steps": []
+                  }
+                },
+                "id": "3038455e-2b92-5a4a-8bca-7582610a204e"
+              }
+            ]
+          }
+        },
+        {
+          "id": "7f614d41-3ef3-58db-bc50-99480fd21961",
+          "comment": "Start cooling at the high setpoint and hold the call until the cooling release threshold.",
+          "body": {
+            "id": "69b8b623-4fd6-54dd-96b8-67286fe02daf",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIO",
+                "operands": {
+                  "Tag": {
+                    "tagId": "b2cec076-21c2-5db7-bd6e-9341083f590b",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "bed0dbf4-1125-5354-b6dd-ac16951190ab"
+                      }
+                    ]
+                  }
+                },
+                "id": "fa5a22a0-503d-51e4-a9f8-e8b4d8d89d36"
+              },
+              {
+                "kind": "branch",
+                "paths": [
+                  {
+                    "id": "e0427254-a076-5350-9cde-e130c4a3884a",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "GEQ",
+                        "operands": {
+                          "Source A": {
+                            "tagId": "75576fd8-7a19-5701-81fe-e133c975c62c",
+                            "steps": []
+                          },
+                          "Source B": {
+                            "tagId": "bb52c2de-c3db-5ffc-a1f4-7d4199023899",
+                            "steps": [
+                              {
+                                "kind": "member",
+                                "memberId": "215930df-5a07-5ddb-bb4a-ff14f4f1f82d"
+                              }
+                            ]
+                          }
+                        },
+                        "id": "f5352876-dc30-5afe-87e8-39fab50ee219"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "4aaa6d62-f29e-5975-8e3c-def5da1216f0",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIC",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "c55193f7-fb27-55d9-aed6-c4c2a4430b12",
+                            "steps": []
+                          }
+                        },
+                        "id": "8ca35249-6b7b-5f69-95ad-dd9b00b25b54"
+                      },
+                      {
+                        "kind": "instruction",
+                        "definition": "GRT",
+                        "operands": {
+                          "Source A": {
+                            "tagId": "75576fd8-7a19-5701-81fe-e133c975c62c",
+                            "steps": []
+                          },
+                          "Source B": {
+                            "tagId": "246d6ee8-3413-5bf9-8a5f-f964fca3a938",
+                            "steps": []
+                          }
+                        },
+                        "id": "757b3be9-0656-5c19-a2f6-cb31613c6b7b"
+                      }
+                    ]
+                  }
+                ],
+                "id": "3c514634-fb1f-5d68-8530-b4a775fa53aa"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c55193f7-fb27-55d9-aed6-c4c2a4430b12",
+                    "steps": []
+                  }
+                },
+                "id": "ff47ff36-ed05-565a-aa91-1e1f9b39adf9"
+              }
+            ]
+          }
+        },
+        {
+          "id": "930e213f-9f16-5436-b2e5-7c06e26fd108",
+          "comment": "Allow free cooling only with the economizer enabled and outside air from 45°F to 65°F.",
+          "body": {
+            "id": "87b9cd62-01d5-5497-8642-8e6568d47260",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "bb52c2de-c3db-5ffc-a1f4-7d4199023899",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "ec2c032f-9794-560a-9fd4-240a7ec64678"
+                      }
+                    ]
+                  }
+                },
+                "id": "7912df3f-559f-5db8-ab6e-b7273655017c"
+              },
+              {
+                "kind": "instruction",
+                "definition": "GEQ",
+                "operands": {
+                  "Source A": {
+                    "tagId": "241cee99-2c80-5ee0-a4ab-be0bc8ac2c6f",
+                    "steps": []
+                  },
+                  "Source B": {
+                    "tagId": "00000000-0000-0000-0000-000000000000",
+                    "steps": [],
+                    "literal": "45"
+                  }
+                },
+                "id": "58d49d00-2295-53ec-9183-fce99aa19026"
+              },
+              {
+                "kind": "instruction",
+                "definition": "LEQ",
+                "operands": {
+                  "Source A": {
+                    "tagId": "241cee99-2c80-5ee0-a4ab-be0bc8ac2c6f",
+                    "steps": []
+                  },
+                  "Source B": {
+                    "tagId": "00000000-0000-0000-0000-000000000000",
+                    "steps": [],
+                    "literal": "65"
+                  }
+                },
+                "id": "0afacbc7-4465-529a-8861-46074f639891"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "4d51c81a-adc1-59ba-9f7c-4a8def265ba7",
+                    "steps": []
+                  }
+                },
+                "id": "82ea07e6-c6ed-5b3d-940d-a779946ce508"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "8411d884-132c-5c6b-903e-2214c5eb59ae",
+      "name": "Outputs",
+      "privateTags": [
+        {
+          "id": "a680084c-9497-5bd7-9f2c-9014b249f6ea",
+          "name": "Compressor_Restart",
+          "type": {
+            "typeId": "00000014-0000-0000-0000-000000000000"
+          },
+          "description": "Minimum mechanical cooling off time in milliseconds.",
+          "value": {
+            "members": {
+              "0000001e-0000-0000-0000-000000000000": {
+                "scalar": "6000"
+              }
+            }
+          }
+        }
+      ],
+      "rungs": [
+        {
+          "id": "045d7c8d-0e3c-5f5f-9eac-3d613dccbd8a",
+          "comment": "After mechanical cooling turns off, keep the TOFF done bit on for six seconds to block a restart.",
+          "body": {
+            "id": "5a63bb64-9713-5e7e-816b-1a17a843fce1",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "821d836d-4953-50ef-9790-fd80c06f4e51",
+                    "steps": []
+                  }
+                },
+                "id": "78fef1c8-c1ed-573d-9dac-4632ab8b8f99"
+              },
+              {
+                "kind": "instruction",
+                "definition": "TOFF",
+                "operands": {
+                  "Timer": {
+                    "tagId": "a680084c-9497-5bd7-9f2c-9014b249f6ea",
+                    "steps": []
+                  }
+                },
+                "id": "f30efba2-d51c-5bb3-9020-94c5c2c1d032"
+              }
+            ]
+          }
+        },
+        {
+          "id": "34e7bd61-9dfe-5068-863f-bd86e2408e63",
+          "comment": "Heat only with airflow and no cooling demand.",
+          "body": {
+            "id": "f4378d09-f0b8-5fa0-88c2-dacd9069475a",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "ff2f046b-bb36-56ef-8cd5-0c017c4d4bee",
+                    "steps": []
+                  }
+                },
+                "id": "de46415a-c0b9-55b1-8956-b219be19cbda"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "e0458523-7854-5989-a67d-4f81f9f6622d",
+                    "steps": []
+                  }
+                },
+                "id": "6dd3f051-0ae9-5c0b-b83b-b0102ab18296"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIO",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c55193f7-fb27-55d9-aed6-c4c2a4430b12",
+                    "steps": []
+                  }
+                },
+                "id": "8ef84b29-dfc5-5a6e-87a3-fafb9127e6e1"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "753cb1d4-8254-5b24-9fe8-ae16ceb0f31a",
+                    "steps": []
+                  }
+                },
+                "id": "4c6f3ec4-1ed9-5394-8bd3-810a2919a852"
+              }
+            ]
+          }
+        },
+        {
+          "id": "fbb2310d-efd6-5081-b5fb-0414a6f6fec2",
+          "comment": "Choose free cooling when outdoor conditions allow it.",
+          "body": {
+            "id": "40a0f8d4-6df3-59b0-813f-27483018c7ea",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "ff2f046b-bb36-56ef-8cd5-0c017c4d4bee",
+                    "steps": []
+                  }
+                },
+                "id": "b84fd94e-fefc-5e20-8127-bf627a497674"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c55193f7-fb27-55d9-aed6-c4c2a4430b12",
+                    "steps": []
+                  }
+                },
+                "id": "0ca453e7-ded2-56bb-ae2d-3e6c9b2ae9a7"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIO",
+                "operands": {
+                  "Tag": {
+                    "tagId": "e0458523-7854-5989-a67d-4f81f9f6622d",
+                    "steps": []
+                  }
+                },
+                "id": "d9bb185e-9408-5edc-86d3-965fabaece41"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "4d51c81a-adc1-59ba-9f7c-4a8def265ba7",
+                    "steps": []
+                  }
+                },
+                "id": "77248f24-6fa2-50bd-b3a9-e28215eef94c"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "3fd07767-cf33-5c3b-bc2f-210cd325832a",
+                    "steps": []
+                  }
+                },
+                "id": "6586d993-80cc-505b-baf1-d0a7de4f1411"
+              }
+            ]
+          }
+        },
+        {
+          "id": "3666ff65-11ae-5b5f-af7e-2f03e37ae4d9",
+          "comment": "Use mechanical cooling when free cooling is unavailable. The restart delay applies to new calls.",
+          "body": {
+            "id": "d9a9f3f2-9f75-5dbd-b3de-452e578a99c9",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "ff2f046b-bb36-56ef-8cd5-0c017c4d4bee",
+                    "steps": []
+                  }
+                },
+                "id": "3e532b1a-01d8-5ce8-9625-0dfe7f44d3f2"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c55193f7-fb27-55d9-aed6-c4c2a4430b12",
+                    "steps": []
+                  }
+                },
+                "id": "324b04b3-c196-5e24-bc51-d599494d157c"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIO",
+                "operands": {
+                  "Tag": {
+                    "tagId": "e0458523-7854-5989-a67d-4f81f9f6622d",
+                    "steps": []
+                  }
+                },
+                "id": "1ac0f270-4643-54f8-a892-6fb7a6b3e2d5"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIO",
+                "operands": {
+                  "Tag": {
+                    "tagId": "4d51c81a-adc1-59ba-9f7c-4a8def265ba7",
+                    "steps": []
+                  }
+                },
+                "id": "745e2385-83e2-5dbe-a722-ea7c1f1b8db9"
+              },
+              {
+                "kind": "branch",
+                "paths": [
+                  {
+                    "id": "9c41a882-b259-563a-bfaf-aea9c3a2057f",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIC",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "821d836d-4953-50ef-9790-fd80c06f4e51",
+                            "steps": []
+                          }
+                        },
+                        "id": "2d04ee20-69a0-5130-8f90-e01a034fa740"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "2cd03b26-7055-5713-944f-ceec34132da3",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIO",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "a680084c-9497-5bd7-9f2c-9014b249f6ea",
+                            "steps": [
+                              {
+                                "kind": "member",
+                                "memberId": "00000022-0000-0000-0000-000000000000"
+                              }
+                            ]
+                          }
+                        },
+                        "id": "fc94f351-3897-5d09-beb5-11597a43c5dd"
+                      }
+                    ]
+                  }
+                ],
+                "id": "8de35078-572a-5569-b1b4-889a3c65d622"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "821d836d-4953-50ef-9790-fd80c06f4e51",
+                    "steps": []
+                  }
+                },
+                "id": "da08365a-bab9-5843-951d-8522c08b6652"
+              }
+            ]
+          }
+        },
+        {
+          "id": "89da4e31-34ec-5ded-a63f-e3b1f5eebb75",
+          "comment": "Show when cooling is requested but mechanical restart is still being held off.",
+          "body": {
+            "id": "76069055-d411-5a50-b95a-b277c671c90a",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "ff2f046b-bb36-56ef-8cd5-0c017c4d4bee",
+                    "steps": []
+                  }
+                },
+                "id": "e2f024d2-1470-51be-b722-5c80142f48ad"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c55193f7-fb27-55d9-aed6-c4c2a4430b12",
+                    "steps": []
+                  }
+                },
+                "id": "c693e878-0473-5bac-b6d0-4fccf6c4be75"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIO",
+                "operands": {
+                  "Tag": {
+                    "tagId": "4d51c81a-adc1-59ba-9f7c-4a8def265ba7",
+                    "steps": []
+                  }
+                },
+                "id": "4ec5250c-4a2d-5030-9b79-71a8815e0c31"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "a680084c-9497-5bd7-9f2c-9014b249f6ea",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "00000022-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "463f1c0d-ab09-58eb-9ceb-b02ccdedd31e"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIO",
+                "operands": {
+                  "Tag": {
+                    "tagId": "821d836d-4953-50ef-9790-fd80c06f4e51",
+                    "steps": []
+                  }
+                },
+                "id": "f4350347-c46e-5067-88b4-dee53c88f4de"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "6dc61123-8bc9-54d0-9fcc-377812480287",
+                    "steps": []
+                  }
+                },
+                "id": "f73b3813-001f-5242-8e71-c59a2312fdeb"
+              }
+            ]
+          }
+        },
+        {
+          "id": "27b930cc-0a4b-58a9-9e7d-578d5c8d3a0b",
+          "comment": "Combine startup failures, safety trips and configuration problems into the alarm output.",
+          "body": {
+            "id": "58697d74-c821-590c-9b54-d9b36667d9cd",
+            "elements": [
+              {
+                "kind": "branch",
+                "paths": [
+                  {
+                    "id": "ffa8fc89-1788-58cc-a6d7-9fd6cef5a7eb",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIC",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "b2cec076-21c2-5db7-bd6e-9341083f590b",
+                            "steps": [
+                              {
+                                "kind": "member",
+                                "memberId": "6bfd64d9-cb02-5b1f-b74a-ba4e05de6c7f"
+                              }
+                            ]
+                          }
+                        },
+                        "id": "bd25d106-a6d8-5389-ba36-2ed2268bef78"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "b057b746-a822-5384-9276-aec5f8a9b4bb",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIC",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "b2cec076-21c2-5db7-bd6e-9341083f590b",
+                            "steps": [
+                              {
+                                "kind": "member",
+                                "memberId": "22e25cf4-b7ad-5844-a640-27eca5a8b0fd"
+                              }
+                            ]
+                          }
+                        },
+                        "id": "83335d4a-854c-5257-a9b2-9fcfdf4b62ff"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "96d4bc7b-40f5-50b9-8566-708655b029d3",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIC",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "b2cec076-21c2-5db7-bd6e-9341083f590b",
+                            "steps": [
+                              {
+                                "kind": "member",
+                                "memberId": "81a1f179-95a7-5012-a61a-752444fe20a9"
+                              }
+                            ]
+                          }
+                        },
+                        "id": "ed065b24-6a89-5837-8f1f-0374ca752fe0"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "f3fc3b61-1a79-5e6c-a394-adf11d83f442",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIC",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "b2cec076-21c2-5db7-bd6e-9341083f590b",
+                            "steps": [
+                              {
+                                "kind": "member",
+                                "memberId": "bed0dbf4-1125-5354-b6dd-ac16951190ab"
+                              }
+                            ]
+                          }
+                        },
+                        "id": "10ba9fb7-0ce7-54a2-a7f6-81d4dd62aae3"
+                      }
+                    ]
+                  }
+                ],
+                "id": "427ef51d-010b-5720-a251-942304801197"
+              },
+              {
+                "kind": "branch",
+                "paths": [
+                  {
+                    "id": "92b24348-8fe2-5362-b0d6-581e18ab817c",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "OTE",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "b2cec076-21c2-5db7-bd6e-9341083f590b",
+                            "steps": [
+                              {
+                                "kind": "member",
+                                "memberId": "b849ce06-2cbd-5f4b-a264-c07a7f827344"
+                              }
+                            ]
+                          }
+                        },
+                        "id": "d43e6916-f194-5eb4-89bd-0c6b48358490"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "03b091ef-c6fe-5154-9121-24e1ae6b8dd7",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "OTE",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "7ca5cd81-071c-5c48-8636-2edcc55abd42",
+                            "steps": []
+                          }
+                        },
+                        "id": "a538b0ab-cd1b-5414-9c27-9f59f323a401"
+                      }
+                    ]
+                  }
+                ],
+                "id": "98212242-21c7-5a43-8b21-a1fbb83ffef7"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ioBindings": []
+}

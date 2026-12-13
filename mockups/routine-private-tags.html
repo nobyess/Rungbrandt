@@ -1,0 +1,295 @@
+<div id="routine-private-tags-preview" aria-label="Rungbrandt routine and private tags">
+  <div class="lp-window">
+    <header class="lp-titlebar">
+      <span class="lp-row"><i data-lucide="circuit-board" aria-hidden="true"></i>Rungbrandt — Supply Fan</span>
+      <span class="lp-window-actions" aria-hidden="true"><i data-lucide="minus"></i><i data-lucide="square"></i><i data-lucide="x"></i></span>
+    </header>
+    <div class="lp-menubar" aria-hidden="true"><span>File</span><span>Edit</span></div>
+    <div class="lp-layout">
+      <aside class="lp-sidebar" aria-label="Project navigation">
+        <div class="lp-status lp-row"><i data-lucide="panel-top" aria-hidden="true"></i>Offline</div>
+        <ul class="lp-tree">
+          <li><i data-lucide="tag" aria-hidden="true"></i>Global Tags</li>
+          <li><i data-lucide="folder" aria-hidden="true"></i>Routines</li>
+          <li class="lp-child lp-selected" aria-current="true"><i data-lucide="rows-3" aria-hidden="true"></i>Main</li>
+          <li class="lp-child"><i data-lucide="rows-3" aria-hidden="true"></i>Status</li>
+          <li><i data-lucide="layout-grid" aria-hidden="true"></i>Data Types</li>
+          <li class="lp-group"><i data-lucide="folder" aria-hidden="true"></i>System</li>
+          <li class="lp-child"><i data-lucide="cpu" aria-hidden="true"></i>Build Center</li>
+          <li class="lp-child"><i data-lucide="monitor" aria-hidden="true"></i>Simulator</li>
+        </ul>
+      </aside>
+
+      <div class="lp-workspace">
+        <section id="lp-ladder" class="lp-page" data-page="ladder" aria-labelledby="lp-routine-title">
+          <header class="lp-header">
+            <h2 id="lp-routine-title">Routine · Main</h2>
+            <button type="button" class="lp-command lp-right" data-open="private-tags" aria-controls="lp-private-tags"><i data-lucide="tag" aria-hidden="true"></i>Private Tags</button>
+          </header>
+          <div class="lp-ribbon" aria-hidden="true">
+            <div class="lp-categories">
+              <span class="lp-favorite"><i data-lucide="star"></i>Favorites</span><span>Rung</span><span>Logic</span><span>Data</span><span>Compare</span><span>Math</span><span>Timers</span><span>Interface</span><span class="lp-insert">Insert…</span>
+            </div>
+            <div class="lp-tools">
+              <div><span><i data-lucide="list-plus"></i>Add Rung</span><span><i data-lucide="git-fork"></i>Add Branch</span></div>
+              <div><span><b class="lp-tool-contact"></b>XIC</span><span><b class="lp-tool-contact lp-tool-closed"></b>XIO</span><span><b class="lp-tool-coil">( )</b>OTE</span><span><i data-lucide="activity"></i>ONS</span></div>
+              <div><span><i data-lucide="timer"></i>TON</span></div>
+              <div><span><i data-lucide="move-right"></i>MOV</span></div>
+            </div>
+          </div>
+          <div class="lp-canvas" aria-label="Supply fan ladder with two rungs">
+            <div class="lp-rails">
+              <div class="lp-rung lp-rung-selected">
+                <p class="lp-rung-comment">Command the fan and time missing run feedback.</p>
+                <div class="lp-diagram lp-parallel">
+                  <span class="lp-number lp-number-selected">001</span>
+                  <div class="lp-wire"></div>
+                  <div class="lp-contact lp-request"><span>Fan_Request</span></div>
+                  <div class="lp-coil lp-command-coil"><span>Output.Fan_Command</span></div>
+                  <div class="lp-branch">
+                    <span class="lp-node lp-node-tl"></span><span class="lp-node lp-node-tr"></span>
+                    <span class="lp-node lp-node-bl"></span><span class="lp-node lp-node-br"></span>
+                    <div class="lp-contact lp-closed lp-proven"><span>Input.Fan_Proven</span></div>
+                    <div class="lp-timer">
+                      <div><span class="lp-ton">TON</span><strong>ProofTimer</strong></div>
+                      <div><span>PRE</span><span>5000 ms</span></div>
+                      <div><span>ACC</span><span>0 ms</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="lp-rung">
+                <p class="lp-rung-comment">Raise the alarm after five seconds without feedback.</p>
+                <div class="lp-diagram">
+                  <span class="lp-number">002</span>
+                  <div class="lp-wire"></div>
+                  <div class="lp-contact lp-done"><span>ProofTimer.DN</span></div>
+                  <div class="lp-coil lp-alarm"><span>Fan_Proof_Alarm</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="lp-private-tags" class="lp-page lp-tags" data-page="private-tags" aria-labelledby="lp-tags-title" hidden>
+          <header class="lp-header">
+            <button type="button" class="lp-command lp-left" data-open="ladder" aria-controls="lp-ladder"><i data-lucide="arrow-left" aria-hidden="true"></i>Ladder</button>
+            <h2 id="lp-tags-title">Private Tags · Main</h2>
+            <span class="lp-command lp-right lp-add-tag">+ Tag</span>
+          </header>
+          <table class="lp-table" aria-label="Main routine private tags">
+            <colgroup><col><col><col><col></colgroup>
+            <thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Value</th><th scope="col">Description</th></tr></thead>
+            <tbody>
+              <tr class="lp-tag-parent">
+                <th scope="row"><button type="button" class="lp-expand" id="lp-timer-toggle" aria-expanded="true" aria-controls="lp-timer-members" aria-label="ProofTimer members"><i data-lucide="chevron-down" aria-hidden="true"></i></button>ProofTimer</th>
+                <td>TIMER</td><td></td><td>Time allowed for run feedback</td>
+              </tr>
+            </tbody>
+            <tbody id="lp-timer-members" class="lp-members">
+              <tr><th scope="row">PRE</th><td>DINT</td><td>5000</td><td>Preset time in milliseconds</td></tr>
+              <tr><th scope="row">ACC</th><td>DINT</td><td>0</td><td>Accumulated time in milliseconds</td></tr>
+              <tr><th scope="row">EN</th><td>BOOL</td><td>0</td><td>Enabled</td></tr>
+              <tr><th scope="row">TT</th><td>BOOL</td><td>0</td><td>Timing</td></tr>
+              <tr><th scope="row">DN</th><td>BOOL</td><td>0</td><td>Done</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+    <footer class="lp-footer"><span>Ready</span><span class="lp-diagnostics">No diagnostics</span></footer>
+  </div>
+</div>
+
+<style>
+  #routine-private-tags-preview {
+    --lp-band: light-dark(#f1f2f5,#1b1d22);
+    --lp-titlebar: light-dark(#e8ecf1,#1b2030);
+    --lp-sidebar: light-dark(#e8ecf1,#292b30);
+    --lp-ribbon: light-dark(#f5f7fa,#23262d);
+    --lp-workspace: light-dark(#fafbfd,#25272b);
+    --lp-canvas: light-dark(#fff,#030506);
+    --lp-selected-rung: light-dark(#eaf4fc,#071219);
+    --lp-table-header: light-dark(#e2e6ed,#303238);
+    --lp-line: light-dark(#cbd0d8,#3a3e47);
+    --lp-wire: light-dark(#556675,#8e9ca5);
+    --lp-ink: light-dark(#212733,#f2f4f8);
+    --lp-muted: light-dark(#49596a,#b2bfcc);
+    --lp-accent: light-dark(#246294,#83c6f2);
+    --lp-blue: light-dark(#b9d9f3,#155581);
+    --lp-blue-ink: light-dark(#15314a,#fff);
+    --lp-command: light-dark(#fff,#2c3037);
+    --lp-hover: light-dark(#e5e8ee,#383e48);
+    color: var(--lp-ink);
+    font: 13px/1.35 "Segoe UI", system-ui, sans-serif;
+  }
+  #routine-private-tags-preview * { box-sizing: border-box; }
+  #routine-private-tags-preview [hidden] { display: none !important; }
+  #routine-private-tags-preview :is(h2,p,ul) { margin: 0; }
+  #routine-private-tags-preview :is(svg,i[data-lucide]) { inline-size: 15px; block-size: 15px; flex: none; vertical-align: middle; }
+  #routine-private-tags-preview .lp-window { background: var(--lp-workspace); border: 1px solid var(--lp-line); border-radius: 7px; overflow: hidden; }
+  #routine-private-tags-preview :is(.lp-titlebar,.lp-menubar,.lp-footer) { display: flex; align-items: center; padding: 4px 10px; background: var(--lp-band); }
+  #routine-private-tags-preview .lp-titlebar { min-height: 29px; justify-content: space-between; background: var(--lp-titlebar); }
+  #routine-private-tags-preview :is(.lp-row,.lp-window-actions) { display: flex; align-items: center; gap: 7px; }
+  #routine-private-tags-preview .lp-window-actions { color: var(--lp-muted); gap: 15px; }
+  #routine-private-tags-preview .lp-window-actions :is(svg,i) { inline-size: 12px; block-size: 12px; }
+  #routine-private-tags-preview .lp-menubar { min-height: 29px; gap: 16px; border-bottom: 1px solid var(--lp-line); }
+  #routine-private-tags-preview .lp-layout { display: grid; grid-template-columns: clamp(146px, 21%, 210px) minmax(0,1fr); }
+  #routine-private-tags-preview .lp-sidebar { background: var(--lp-sidebar); border-right: 1px solid var(--lp-line); }
+  #routine-private-tags-preview .lp-status { block-size: 39px; padding: 0 11px; background: var(--lp-band); border-bottom: 1px solid var(--lp-line); font-weight: 600; }
+  #routine-private-tags-preview .lp-tree { display: grid; list-style: none; padding: 4px 5px; }
+  #routine-private-tags-preview .lp-tree li { display: flex; gap: 8px; align-items: center; min-height: 25px; padding: 3px 6px; }
+  #routine-private-tags-preview .lp-tree .lp-child { padding-inline-start: 20px; }
+  #routine-private-tags-preview .lp-tree .lp-group { color: var(--lp-muted); }
+  #routine-private-tags-preview .lp-selected { border-radius: 4px; background: var(--lp-blue); color: var(--lp-blue-ink); }
+  #routine-private-tags-preview .lp-workspace { min-width: 0; }
+  #routine-private-tags-preview .lp-page { display: flex; flex-direction: column; min-height: 400px; }
+  #routine-private-tags-preview .lp-header { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; min-height: 39px; padding-inline: 10px; background: var(--lp-band); }
+  #routine-private-tags-preview .lp-tags .lp-header { border-bottom: 1px solid var(--lp-line); }
+  #routine-private-tags-preview .lp-header h2 { grid-area: 1 / 2; text-align: center; font-size: 16px; font-weight: 600; }
+  #routine-private-tags-preview .lp-command { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; font: inherit; color: var(--lp-ink); background: var(--lp-command); border: 1px solid var(--lp-line); border-radius: 4px; padding: 4px 8px; }
+  #routine-private-tags-preview button.lp-command:hover { background: var(--lp-hover); }
+  #routine-private-tags-preview .lp-left { grid-area: 1 / 1; justify-self: start; }
+  #routine-private-tags-preview .lp-right { grid-area: 1 / 3; justify-self: end; }
+  #routine-private-tags-preview .lp-ribbon { background: var(--lp-ribbon); border-bottom: 1px solid var(--lp-line); }
+  #routine-private-tags-preview .lp-categories { display: flex; flex-wrap: wrap; align-items: center; padding: 0 8px; border-bottom: 1px solid var(--lp-line); }
+  #routine-private-tags-preview .lp-categories span { display: inline-flex; min-height: 27px; align-items: center; gap: 4px; padding: 3px 7px; }
+  #routine-private-tags-preview .lp-favorite { border-bottom: 2px solid var(--lp-accent); background: var(--lp-hover); border-radius: 4px 4px 0 0; }
+  #routine-private-tags-preview .lp-favorite svg { color: var(--lp-accent); }
+  #routine-private-tags-preview .lp-insert { margin-inline-start: auto; }
+  #routine-private-tags-preview .lp-tools { display: flex; flex-wrap: wrap; padding: 6px 9px; }
+  #routine-private-tags-preview .lp-tools > div { display: flex; padding: 0 6px; border-right: 1px solid var(--lp-line); }
+  #routine-private-tags-preview .lp-tools > div:last-child { border-right: 0; }
+  #routine-private-tags-preview .lp-tools span { min-width: 50px; display: grid; gap: 3px; justify-items: center; padding: 3px 4px; font: 11px/1.25 Consolas, monospace; }
+  #routine-private-tags-preview .lp-tools :is(svg,b) { inline-size: 17px; block-size: 17px; color: var(--lp-accent); }
+  #routine-private-tags-preview .lp-tool-contact { position: relative; border-inline: 1px solid currentColor; }
+  #routine-private-tags-preview .lp-tool-closed::after { content: ""; position: absolute; inline-size: 24px; block-size: 1px; background: currentColor; inset: 8px auto auto -4px; transform: rotate(-52deg); }
+  #routine-private-tags-preview .lp-tools .lp-tool-coil { font: 15px/1 Consolas, monospace; white-space: nowrap; }
+  #routine-private-tags-preview .lp-canvas { flex: 1; background: var(--lp-canvas); padding: 9px 12px 18px; }
+  #routine-private-tags-preview .lp-rails { margin-inline-start: 44px; border-inline: 2px solid var(--lp-wire); }
+  #routine-private-tags-preview .lp-rung { position: relative; }
+  #routine-private-tags-preview .lp-rung-selected { background: var(--lp-selected-rung); }
+  #routine-private-tags-preview .lp-rung-comment { color: var(--lp-muted); text-align: center; font-size: 11px; padding: 5px 5px 2px; }
+  #routine-private-tags-preview .lp-diagram { position: relative; min-height: 49px; color: var(--lp-ink); font: 11px/1.25 Consolas, monospace; --lp-main-y: 25px; }
+  #routine-private-tags-preview .lp-parallel { min-height: 109px; }
+  #routine-private-tags-preview .lp-wire { position: absolute; inset: var(--lp-main-y) 0 auto; border-top: 1px solid var(--lp-wire); }
+  #routine-private-tags-preview .lp-number { position: absolute; inset: calc(var(--lp-main-y) - 11px) auto auto -43px; width: 34px; padding: 4px 0; text-align: center; border-radius: 3px; color: var(--lp-muted); font-size: 11px; }
+  #routine-private-tags-preview .lp-number-selected { background: var(--lp-selected-rung); color: var(--lp-accent); }
+  #routine-private-tags-preview :is(.lp-contact,.lp-coil) { position: absolute; top: calc(var(--lp-main-y) - 6px); width: 15px; height: 13px; transform: translateX(-50%); background: var(--lp-canvas); border-inline: 1px solid var(--lp-wire); }
+  #routine-private-tags-preview .lp-rung-selected :is(.lp-contact,.lp-coil,.lp-timer) { background: var(--lp-selected-rung); }
+  #routine-private-tags-preview .lp-coil { border-radius: 50%; }
+  #routine-private-tags-preview :is(.lp-contact,.lp-coil) > span { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); white-space: nowrap; }
+  #routine-private-tags-preview .lp-request { left: 15%; }
+  #routine-private-tags-preview .lp-done { left: 17%; }
+  #routine-private-tags-preview .lp-alarm { left: 83%; }
+  #routine-private-tags-preview .lp-command-coil { left: 82%; }
+  #routine-private-tags-preview .lp-branch { position: absolute; inset: var(--lp-main-y) 4% auto 46%; height: 51px; border: 1px solid var(--lp-wire); border-top: 0; }
+  #routine-private-tags-preview .lp-node { position: absolute; width: 4px; height: 4px; background: var(--lp-wire); border-radius: 50%; }
+  #routine-private-tags-preview .lp-node-tl { top: -2px; left: -2px; }
+  #routine-private-tags-preview .lp-node-tr { top: -2px; right: -2px; }
+  #routine-private-tags-preview .lp-node-bl { bottom: -3px; left: -2px; }
+  #routine-private-tags-preview .lp-node-br { bottom: -3px; right: -2px; }
+  #routine-private-tags-preview .lp-proven { top: auto; left: 23%; bottom: -7px; }
+  #routine-private-tags-preview .lp-closed::after { content: ""; position: absolute; width: 18px; height: 1px; left: -2px; top: 6px; background: var(--lp-wire); transform: rotate(-50deg); }
+  #routine-private-tags-preview .lp-timer { position: absolute; right: 10px; bottom: -23px; min-width: 132px; padding: 3px 5px; background: var(--lp-canvas); border: 1px solid var(--lp-line); border-radius: 3px; }
+  #routine-private-tags-preview .lp-timer > div { display: flex; gap: 5px; justify-content: space-between; }
+  #routine-private-tags-preview .lp-timer > div:first-child { border-bottom: 1px solid var(--lp-line); margin-bottom: 2px; padding-bottom: 2px; }
+  #routine-private-tags-preview .lp-ton { color: var(--lp-accent); }
+  #routine-private-tags-preview .lp-table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: start; }
+  #routine-private-tags-preview .lp-table col:nth-child(1) { width: 27%; }
+  #routine-private-tags-preview .lp-table col:nth-child(2) { width: 16%; }
+  #routine-private-tags-preview .lp-table col:nth-child(3) { width: 14%; }
+  #routine-private-tags-preview .lp-table :is(th,td) { text-align: start; vertical-align: middle; padding: 5px 9px; overflow-wrap: anywhere; }
+  #routine-private-tags-preview .lp-table thead { background: var(--lp-table-header); border-bottom: 1px solid var(--lp-line); }
+  #routine-private-tags-preview .lp-table thead th { font-weight: 600; }
+  #routine-private-tags-preview .lp-table thead th:first-child { padding-inline-start: 33px; }
+  #routine-private-tags-preview .lp-tag-parent th { font-weight: 600; }
+  #routine-private-tags-preview .lp-members th { font-weight: 400; padding-inline-start: 47px; }
+  #routine-private-tags-preview .lp-members td:nth-child(3) { font-variant-numeric: tabular-nums; }
+  #routine-private-tags-preview .lp-expand { display: inline-grid; place-items: center; background: var(--lp-command); border: 1px solid var(--lp-line); color: var(--lp-ink); border-radius: 3px; width: 17px; height: 17px; margin-right: 7px; padding: 0; vertical-align: middle; }
+  #routine-private-tags-preview .lp-expand:hover { background: var(--lp-hover); }
+  #routine-private-tags-preview .lp-expand[aria-expanded="false"] :is(svg,i) { transform: rotate(-90deg); }
+  #routine-private-tags-preview .lp-expand svg { width: 12px; height: 12px; }
+  #routine-private-tags-preview .lp-footer { justify-content: space-between; min-height: 28px; border-top: 1px solid var(--lp-line); }
+  #routine-private-tags-preview .lp-diagnostics { border-radius: 3px; padding: 2px 5px; background: var(--lp-command); }
+  @media (max-width: 735px) {
+    #routine-private-tags-preview .lp-branch { left: 38%; }
+    #routine-private-tags-preview .lp-timer { min-width: 110px; right: 8px; }
+  }
+  @media (max-width: 625px) {
+    #routine-private-tags-preview .lp-layout { grid-template-columns: minmax(0,1fr); }
+    #routine-private-tags-preview .lp-sidebar { border-right: 0; border-bottom: 1px solid var(--lp-line); }
+    #routine-private-tags-preview .lp-status { min-height: 28px; block-size: auto; }
+    #routine-private-tags-preview .lp-tree { display: flex; flex-wrap: wrap; gap: 1px 3px; }
+    #routine-private-tags-preview .lp-tree .lp-child { padding-inline-start: 6px; }
+    #routine-private-tags-preview .lp-header h2 { font-size: 14px; }
+    #routine-private-tags-preview .lp-page { min-height: 365px; }
+    #routine-private-tags-preview .lp-branch { left: 21%; }
+    #routine-private-tags-preview .lp-alarm { left: 77%; }
+    #routine-private-tags-preview .lp-command-coil { left: 74%; }
+    #routine-private-tags-preview .lp-done { left: 20%; }
+    #routine-private-tags-preview .lp-table :is(th,td) { padding-inline: 5px; }
+    #routine-private-tags-preview .lp-table thead th:first-child { padding-inline-start: 24px; }
+    #routine-private-tags-preview .lp-members th { padding-inline-start: 31px; }
+    #routine-private-tags-preview .lp-expand { margin-inline-end: 3px; }
+  }
+  @media (max-width: 370px) {
+    #routine-private-tags-preview .lp-window-actions { gap: 8px; }
+    #routine-private-tags-preview .lp-header { padding-inline: 5px; }
+    #routine-private-tags-preview .lp-header .lp-command { gap: 3px; padding-inline: 4px; font-size: 12px; }
+    #routine-private-tags-preview .lp-canvas { padding-inline: 6px; }
+    #routine-private-tags-preview .lp-rails { margin-inline-start: 35px; }
+    #routine-private-tags-preview .lp-number { inset-inline-start: -34px; width: 27px; }
+    #routine-private-tags-preview .lp-branch { left: 12%; }
+    #routine-private-tags-preview .lp-timer { min-width: 99px; right: 5px; }
+    #routine-private-tags-preview .lp-command-coil { left: 75%; }
+    #routine-private-tags-preview .lp-table { font-size: 12px; }
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.getElementById('routine-private-tags-preview');
+    const pages = Array.from(root.querySelectorAll('[data-page]'));
+    const timer = root.querySelector('#lp-timer-toggle');
+    const members = root.querySelector('#lp-timer-members');
+    let current = 'ladder';
+
+    function showPage(page, focusAction) {
+      current = page === 'private-tags' ? page : 'ladder';
+      for (const section of pages) section.hidden = section.dataset.page !== current;
+      if (focusAction) root.querySelector('[data-page="' + current + '"] [data-open]').focus();
+    }
+
+    function setExpanded(expanded) {
+      timer.setAttribute('aria-expanded', String(expanded));
+      members.hidden = !expanded;
+    }
+
+    function restore(state) {
+      if (state?.modelContent?.routine !== 'Main') return;
+      showPage(state.modelContent.view, false);
+      setExpanded(state.privateContent?.timerExpanded !== false);
+    }
+
+    function remember() {
+      window.openai?.setWidgetState?.({
+        modelContent: { routine: 'Main', view: current },
+        privateContent: { timerExpanded: !members.hidden }
+      })?.catch(() => {});
+    }
+
+    restore(window.openai?.widgetState);
+    window.addEventListener('openai:set_globals', event => restore(event.detail?.globals?.widgetState));
+    for (const action of root.querySelectorAll('[data-open]')) {
+      action.addEventListener('click', () => {
+        showPage(action.dataset.open, true);
+        remember();
+      });
+    }
+    timer.addEventListener('click', () => {
+      setExpanded(members.hidden);
+      remember();
+    });
+  })();
+</script>

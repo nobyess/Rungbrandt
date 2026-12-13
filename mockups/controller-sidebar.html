@@ -1,0 +1,682 @@
+<div id="plc-connection-preview">
+  <div class="viz-carousel" aria-label="Rungbrandt controller sidebar layouts">
+    <section data-variant="Top panel" aria-label="Controller controls above the project tree">
+      <article class="plc-window" data-mode="run" data-design="top">
+        <div class="plc-chrome-slot"></div>
+        <div class="plc-body">
+          <aside class="plc-sidebar" aria-label="Project sidebar">
+            <section class="plc-controller plc-controller-top" aria-label="Controller controls">
+              <div class="plc-controller-head">
+                <span><i data-lucide="cpu" aria-hidden="true"></i>Controller</span>
+              </div>
+              <label class="plc-path-field">Path <input type="text" value="127.0.0.1" readonly data-path></label>
+              <div class="plc-command-row">
+                <button type="button" data-command="connection"><span class="plc-command-icon" data-icon="unlink"><i data-lucide="unlink" aria-hidden="true"></i></span><span data-command-label>Disconnect</span></button>
+                <span class="plc-connection-state" data-read="connection" role="status">Connected</span>
+              </div>
+              <div class="plc-command-row">
+                <button type="button" data-command="mode"><span class="plc-command-icon" data-icon="square"><i data-lucide="square" aria-hidden="true"></i></span><span data-command-label>Stop</span></button>
+                <span class="plc-mode" data-read="mode" role="status">Run</span>
+              </div>
+              <hr class="plc-transfer-divider">
+              <div class="plc-action-row plc-transfer-row">
+                <button type="button" data-command="download" disabled><i data-lucide="download" aria-hidden="true"></i>Download</button>
+                <button type="button" data-command="upload"><i data-lucide="upload" aria-hidden="true"></i>Upload</button>
+              </div>
+            </section>
+            <div class="plc-tree-slot"></div>
+          </aside>
+          <div class="plc-workspace-slot"></div>
+        </div>
+        <footer class="plc-status"><span data-read="status" role="status">Run command accepted.</span><span>No diagnostics</span></footer>
+      </article>
+    </section>
+    <section data-variant="Bottom dock" aria-label="Controller controls docked below the project tree" hidden>
+      <article class="plc-window" data-mode="run" data-design="bottom">
+        <div class="plc-chrome-slot"></div>
+        <div class="plc-body">
+          <aside class="plc-sidebar" aria-label="Project sidebar">
+            <div class="plc-tree-slot"></div>
+            <section class="plc-controller plc-controller-bottom" aria-label="Controller controls">
+              <div class="plc-endpoint-row">
+                <span class="plc-mode" data-read="mode">Run</span>
+                <button type="button" class="plc-endpoint" data-pop="path" aria-label="Controller path 127.0.0.1" aria-expanded="false" aria-controls="plc-dock-path">
+                  <span data-read="path">127.0.0.1</span><i data-lucide="pencil" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="plc-action-row">
+                <button type="button" data-command="mode"><span class="plc-command-icon" data-icon="square"><i data-lucide="square" aria-hidden="true"></i></span><span data-command-label>Stop</span></button>
+                <button type="button" data-command="connection"><span data-command-label>Disconnect</span></button>
+                <button type="button" data-pop="transfer" aria-expanded="false" aria-controls="plc-dock-transfer"><span>Transfer</span><i data-lucide="chevron-up" aria-hidden="true"></i></button>
+              </div>
+              <div class="plc-popover" id="plc-dock-path" data-panel="path" hidden>
+                <label class="plc-path-field">Path <input type="text" value="127.0.0.1" readonly data-path></label>
+                <button type="button" data-command="done">Done</button>
+              </div>
+              <div class="plc-popover plc-transfer-popover" id="plc-dock-transfer" data-panel="transfer" hidden>
+                <button type="button" data-command="download" disabled><i data-lucide="download" aria-hidden="true"></i>Download</button>
+                <button type="button" data-command="upload"><i data-lucide="upload" aria-hidden="true"></i>Upload</button>
+              </div>
+            </section>
+          </aside>
+          <div class="plc-workspace-slot"></div>
+        </div>
+        <footer class="plc-status"><span data-read="status" role="status">Run command accepted.</span><span>No diagnostics</span></footer>
+      </article>
+    </section>
+  </div>
+
+  <template id="plc-preview-chrome">
+    <div class="plc-titlebar">
+      <span class="plc-window-name"><i data-lucide="circuit-board" aria-hidden="true"></i>Rungbrandt — Supply Fan</span>
+      <div class="plc-window-controls" aria-hidden="true"><i data-lucide="minus"></i><i data-lucide="square"></i><i data-lucide="x"></i></div>
+    </div>
+    <div class="plc-menubar"><span>File</span><span>Edit</span></div>
+  </template>
+  <template id="plc-preview-tree">
+    <div class="plc-project"><i data-lucide="folder" aria-hidden="true"></i>Supply Fan</div>
+    <ul class="plc-tree" aria-label="Supply Fan project">
+      <li><i data-lucide="folder-open" aria-hidden="true"></i>Routines</li>
+      <li class="plc-level-one plc-tree-active" aria-current="page"><i data-lucide="list-tree" aria-hidden="true"></i>Main</li>
+      <li class="plc-level-two"><i data-lucide="tag" aria-hidden="true"></i>Private Tags</li>
+      <li class="plc-level-one"><i data-lucide="list-tree" aria-hidden="true"></i>Status</li>
+      <li class="plc-level-two"><i data-lucide="tag" aria-hidden="true"></i>Private Tags</li>
+      <li><i data-lucide="tag" aria-hidden="true"></i>Global Tags</li>
+      <li><i data-lucide="layout-grid" aria-hidden="true"></i>Data Types</li>
+      <li class="plc-system"><i data-lucide="folder" aria-hidden="true"></i>System</li>
+      <li class="plc-level-one"><i data-lucide="server" aria-hidden="true"></i>Controller</li>
+      <li class="plc-level-one"><i data-lucide="cpu" aria-hidden="true"></i>I/O Configuration</li>
+      <li class="plc-level-one"><i data-lucide="monitor" aria-hidden="true"></i><span data-read="simulator">Simulator · Run</span></li>
+    </ul>
+  </template>
+  <template id="plc-preview-workspace">
+<div class="plc-routine">
+  <div class="plc-ws-title">Routine · Main</div>
+  <div class="plc-ws-ribbon" aria-label="Favorites instruction ribbon">
+    <div class="plc-ws-categories">
+      <span class="plc-ws-category-current"><i data-lucide="star" aria-hidden="true"></i>Favorites</span>
+      <span>Rung</span><span>Logic</span><span>Compare</span><span>Math</span><span>Timers</span><span>Interface</span>
+      <span class="plc-ws-search">Insert…</span>
+    </div>
+    <div class="plc-ws-tools">
+      <div class="plc-ws-group">
+        <div class="plc-ws-tiles">
+          <span><i data-lucide="list-plus" aria-hidden="true"></i><span data-read="rung-tool">Stage Rung</span></span>
+          <span><i data-lucide="git-branch-plus" aria-hidden="true"></i>Add Branch</span>
+        </div>
+        <span class="plc-ws-group-name">Rung</span>
+      </div>
+      <div class="plc-ws-group">
+        <div class="plc-ws-tiles">
+          <span><i class="plc-ws-symbol plc-ws-contact" aria-hidden="true"></i>XIC</span>
+          <span><i class="plc-ws-symbol plc-ws-contact plc-ws-inverted" aria-hidden="true"></i>XIO</span>
+          <span><i class="plc-ws-symbol plc-ws-coil" aria-hidden="true"></i>OTE</span>
+          <span><i data-lucide="activity" aria-hidden="true"></i>ONS</span>
+        </div>
+        <span class="plc-ws-group-name">Logic</span>
+      </div>
+      <div class="plc-ws-group">
+        <div class="plc-ws-tiles"><span><i data-lucide="timer" aria-hidden="true"></i>TON</span></div>
+        <span class="plc-ws-group-name">Timing</span>
+      </div>
+      <div class="plc-ws-group">
+        <div class="plc-ws-tiles"><span><i data-lucide="move-right" aria-hidden="true"></i>MOV</span></div>
+        <span class="plc-ws-group-name">Data</span>
+      </div>
+    </div>
+  </div>
+  <div class="plc-ws-ladder" role="img" aria-label="Supply Fan ladder. Rung 1 starts with Fan_Request in parallel with the BTN Test button, then energizes Output.Fan_Command and times absent Input.Fan_Proven feedback on parallel output paths. Rung 2 energizes Fan_Proof_Alarm when ProofTimer.DN is true.">
+    <div class="plc-ws-rung" aria-hidden="true">
+      <div class="plc-ws-number">001</div>
+      <div class="plc-ws-rung-body">
+        <div class="plc-ws-comment">Command the fan and time missing run feedback.</div>
+        <div class="plc-ws-circuit plc-ws-branched">
+          <div class="plc-ws-branch plc-ws-request">
+            <div class="plc-ws-leg plc-ws-top">
+              <div class="plc-ws-device">
+                <span class="plc-ws-tag">Fan_Request</span><i class="plc-ws-symbol plc-ws-contact"></i>
+              </div>
+            </div>
+            <div class="plc-ws-leg plc-ws-bottom">
+              <div class="plc-ws-block plc-ws-button">
+                <div class="plc-ws-block-head"><b>BTN</b><span>Test</span></div><span class="plc-ws-hold">Hold</span>
+              </div>
+            </div>
+          </div>
+          <div class="plc-ws-branch plc-ws-output">
+            <div class="plc-ws-leg plc-ws-top">
+              <div class="plc-ws-device plc-ws-output-coil">
+                <span class="plc-ws-tag">Output.<wbr>Fan_Command</span><i class="plc-ws-symbol plc-ws-coil"></i>
+              </div>
+            </div>
+            <div class="plc-ws-leg plc-ws-bottom">
+              <div class="plc-ws-device plc-ws-monitor">
+                <span class="plc-ws-tag">Input.<wbr>Fan_Proven</span><i class="plc-ws-symbol plc-ws-contact plc-ws-inverted plc-ws-on"></i>
+              </div>
+              <div class="plc-ws-block plc-ws-timer">
+                <div class="plc-ws-block-head"><b>TON</b><span>ProofTimer</span></div>
+                <div class="plc-ws-readout"><span>PRE</span><span>5000 ms</span></div>
+                <div class="plc-ws-readout"><span>ACC</span><span>0 ms</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="plc-ws-rung" aria-hidden="true">
+      <div class="plc-ws-number">002</div>
+      <div class="plc-ws-rung-body">
+        <div class="plc-ws-comment">Raise the alarm after five seconds without feedback.</div>
+        <div class="plc-ws-circuit plc-ws-series">
+          <div class="plc-ws-leg plc-ws-top">
+            <div class="plc-ws-device plc-ws-alarm-contact">
+              <span class="plc-ws-tag">ProofTimer.DN</span><i class="plc-ws-symbol plc-ws-contact"></i>
+            </div>
+            <div class="plc-ws-device plc-ws-output-coil">
+              <span class="plc-ws-tag">Fan_Proof_Alarm</span><i class="plc-ws-symbol plc-ws-coil"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="plc-ws-inspector">
+    <span>Rung comment</span><span>Command the fan and time missing run feedback.</span>
+    <button type="button" disabled>Apply</button>
+  </div>
+</div>
+  </template>
+</div>
+
+<style>
+  #plc-connection-preview {
+    --plc-shell: light-dark(#f1f2f5, #1b1d22);
+    --plc-ribbon: light-dark(#f9fbfd, #24272e);
+    --plc-sidebar: light-dark(#f2f2f2, #2b2b2b);
+    --plc-canvas: light-dark(#fff, #090a0c);
+    --plc-edge: light-dark(#ccd1d9, #3a3e47);
+    --plc-text: light-dark(#1a202b, #f1f3f7);
+    --plc-subtle: light-dark(#535f70, #aab4c1);
+    --plc-blue: light-dark(#12639c, #80c6f3);
+    --plc-green: light-dark(#14754b, #62d6a1);
+    --plc-wire: light-dark(#637084, #9098a3);
+    --plc-current: light-dark(#edf6fb, #071119);
+    --plc-selection: light-dark(#d6eaf8, #125782);
+    --plc-input: light-dark(#fff, #111216);
+    --plc-command: light-dark(#fafafc, #30333a);
+    --plc-hover: light-dark(#e4e9f1, #414650);
+    --plc-titlebar: light-dark(#e7ebf2, #19202e);
+    --plc-stop: light-dark(#86580a, #e4b976);
+    --plc-mono: Consolas, 'Lucida Console', ui-monospace, monospace;
+  }
+  #plc-connection-preview .plc-window,
+  #plc-connection-preview .plc-window * { box-sizing: border-box; }
+  #plc-connection-preview .plc-window {
+    display: flex; flex-direction: column; min-width: 0; min-height: 600px;
+    color: var(--plc-text); background: var(--plc-shell); border: 1px solid var(--plc-edge);
+    border-radius: 8px; font: 13px/1.35 'Segoe UI', system-ui, sans-serif;
+  }
+  #plc-connection-preview .plc-titlebar,
+  #plc-connection-preview .plc-menubar,
+  #plc-connection-preview .plc-status {
+    display: flex; align-items: center; padding: 0 10px; min-height: 29px;
+    border-bottom: 1px solid var(--plc-edge);
+  }
+  #plc-connection-preview .plc-titlebar {
+    border-radius: 8px 8px 0 0; background: var(--plc-titlebar); justify-content: space-between;
+  }
+  #plc-connection-preview .plc-titlebar i { color: var(--plc-blue); }
+  #plc-connection-preview .plc-window-name,
+  #plc-connection-preview .plc-window-controls { display: flex; align-items: center; gap: 7px; }
+  #plc-connection-preview .plc-window-controls { gap: 15px; }
+  #plc-connection-preview .plc-menubar { gap: 13px; }
+  #plc-connection-preview .plc-body {
+    flex: 1; min-height: 0; display: grid; grid-template-columns: 226px minmax(0, 1fr);
+  }
+  #plc-connection-preview .plc-workspace-slot { min-width: 0; display: flex; }
+  #plc-connection-preview .plc-sidebar {
+    min-width: 0; background: var(--plc-sidebar); border-inline-end: 1px solid var(--plc-edge);
+    display: flex; flex-direction: column;
+  }
+  #plc-connection-preview .plc-tree-slot { flex: 1; min-width: 0; }
+  #plc-connection-preview .plc-project {
+    display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 6px 10px;
+    background: var(--plc-shell); border-bottom: 1px solid var(--plc-edge); font-weight: 600;
+  }
+  #plc-connection-preview .plc-tree { list-style: none; margin: 0; padding: 3px 5px; }
+  #plc-connection-preview .plc-tree li {
+    display: flex; align-items: center; gap: 7px; min-height: 25px; padding: 3px 5px;
+  }
+  #plc-connection-preview .plc-tree .plc-level-one { padding-inline-start: 20px; }
+  #plc-connection-preview .plc-tree .plc-level-two { padding-inline-start: 34px; }
+  #plc-connection-preview .plc-tree .plc-tree-active { background: var(--plc-selection); border-radius: 4px; }
+  #plc-connection-preview .plc-system { color: var(--plc-subtle); }
+  #plc-connection-preview .plc-sidebar :is(svg, i),
+  #plc-connection-preview .plc-chrome-slot :is(svg, i) { width: 14px; height: 14px; flex: none; }
+  #plc-connection-preview .plc-controller {
+    display: grid; gap: 8px; padding: 9px 9px 10px; background: var(--plc-ribbon);
+  }
+  #plc-connection-preview .plc-controller-top { border-bottom: 1px solid var(--plc-edge); }
+  #plc-connection-preview .plc-endpoint-row { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+  #plc-connection-preview .plc-controller-head > span:first-child { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  #plc-connection-preview .plc-controller-head > span:first-child > :is(svg, i) { color: var(--plc-blue); }
+  #plc-connection-preview .plc-mode { display: inline-flex; align-items: center; gap: 6px; color: var(--plc-subtle); white-space: nowrap; }
+  #plc-connection-preview .plc-mode::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  #plc-connection-preview [data-mode="run"] .plc-mode { color: var(--plc-green); }
+  #plc-connection-preview [data-mode="stop"] .plc-mode { color: var(--plc-stop); }
+  #plc-connection-preview .plc-path-field { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  #plc-connection-preview .plc-path-field input {
+    flex: 1; width: 0; min-width: 0; padding: 4px 6px; min-height: 27px;
+    border: 1px solid var(--plc-edge); border-radius: 4px; background: var(--plc-input);
+    color: var(--plc-text); font: 12px var(--plc-mono);
+  }
+  #plc-connection-preview .plc-action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  #plc-connection-preview .plc-controller button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 27px;
+    padding: 3px 5px; border: 1px solid var(--plc-edge); border-radius: 4px;
+    background: var(--plc-command); color: var(--plc-text); font: inherit; font-size: 12px; white-space: nowrap;
+  }
+  #plc-connection-preview .plc-controller button:hover:not(:disabled) { background: var(--plc-hover); }
+  #plc-connection-preview .plc-controller button:disabled { color: var(--plc-subtle); opacity: .55; }
+  #plc-connection-preview .plc-command-row {
+    display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: 9px;
+  }
+  #plc-connection-preview .plc-controller .plc-command-row > button { justify-content: flex-start; }
+  #plc-connection-preview .plc-command-row > span { font-size: 12px; }
+  #plc-connection-preview .plc-connection-state { color: var(--plc-subtle); }
+  #plc-connection-preview :is([data-mode="run"], [data-mode="stop"]) .plc-connection-state { color: var(--plc-text); }
+  #plc-connection-preview [data-mode="connecting"] .plc-connection-state { color: var(--plc-blue); }
+  #plc-connection-preview :is([data-mode="offline"], [data-mode="connecting"]) .plc-command-row .plc-mode::before { visibility: hidden; }
+  #plc-connection-preview .plc-transfer-divider { width: 100%; margin: 1px 0; border: 0; border-top: 1px solid var(--plc-edge); }
+  #plc-connection-preview .plc-transfer-row > button { flex: 1; }
+  #plc-connection-preview .plc-command-icon { display: flex; }
+  #plc-connection-preview .plc-controller-bottom { position: relative; border-top: 1px solid var(--plc-edge); }
+  #plc-connection-preview .plc-controller-bottom .plc-action-row { justify-content: space-between; }
+  #plc-connection-preview .plc-controller .plc-endpoint {
+    min-width: 0; background: transparent; border-color: transparent; color: var(--plc-subtle); font-family: var(--plc-mono);
+  }
+  #plc-connection-preview .plc-endpoint span { overflow: hidden; text-overflow: ellipsis; }
+  #plc-connection-preview .plc-popover {
+    position: absolute; inset-inline: 8px; bottom: calc(100% + 5px); z-index: 5;
+    display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; padding: 9px;
+    background: var(--plc-ribbon); border: 1px solid var(--plc-edge); border-radius: 5px;
+  }
+  #plc-connection-preview .plc-popover[hidden] { display: none; }
+  #plc-connection-preview .plc-popover .plc-path-field { flex: 1 1 100%; }
+  #plc-connection-preview .plc-transfer-popover button { flex: 1; }
+  #plc-connection-preview .plc-status {
+    justify-content: space-between; gap: 7px; border-top: 1px solid var(--plc-edge); border-bottom: 0;
+    min-height: 32px; padding-block: 4px; font-size: 12px;
+  }
+  #plc-connection-preview .plc-status > span:last-child {
+    border-radius: 4px; background: var(--plc-command); padding: 3px 6px; white-space: nowrap;
+  }
+  @media (max-width: 699px) {
+    #plc-connection-preview .plc-body { grid-template-columns: 192px minmax(0, 1fr); }
+    #plc-connection-preview .plc-controller button { padding-inline: 4px; }
+    #plc-connection-preview .plc-controller button :is(i, svg) { width: 12px; height: 12px; }
+  }
+  @media (max-width: 550px) {
+    #plc-connection-preview .plc-body { grid-template-columns: minmax(0, 1fr); }
+    #plc-connection-preview .plc-sidebar { border-inline-end: 0; border-bottom: 1px solid var(--plc-edge); }
+    #plc-connection-preview .plc-tree { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #plc-connection-preview .plc-tree .plc-level-two { padding-inline-start: 19px; }
+    #plc-connection-preview .plc-action-row { justify-content: start; }
+    #plc-connection-preview .plc-controller-bottom .plc-popover { top: calc(100% + 5px); bottom: auto; }
+    #plc-connection-preview .plc-window { min-height: 770px; }
+  }
+  @media (pointer: coarse) {
+    #plc-connection-preview .plc-controller :is(button, input) { min-height: 44px; }
+  }
+#plc-connection-preview .plc-routine {
+  container: plc-routine / inline-size;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-inline-size: 0;
+  background: var(--plc-canvas);
+  color: var(--plc-text);
+}
+#plc-connection-preview .plc-ws-title {
+  padding: 6px 9px;
+  background: var(--plc-shell);
+  border-block-end: 1px solid var(--plc-edge);
+  text-align: center;
+  font-weight: 500;
+}
+#plc-connection-preview .plc-ws-ribbon { background: var(--plc-ribbon); border-block-end: 1px solid var(--plc-edge); }
+#plc-connection-preview .plc-ws-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 3px;
+  padding-inline: 6px;
+  border-block-end: 1px solid var(--plc-edge);
+  background: var(--plc-shell);
+  font-size: 12px;
+}
+#plc-connection-preview .plc-ws-categories > span { display: flex; align-items: center; gap: 5px; padding: 5px 7px; }
+#plc-connection-preview .plc-ws-category-current { box-shadow: inset 0 -2px var(--plc-blue); background: var(--plc-ribbon); }
+#plc-connection-preview .plc-ws-search { margin-inline-start: auto; }
+#plc-connection-preview .plc-ws-categories :is(i, svg) { inline-size: 13px; block-size: 13px; color: var(--plc-blue); }
+#plc-connection-preview .plc-ws-tools { display: flex; flex-wrap: wrap; gap: 5px 0; padding: 5px 7px 4px; }
+#plc-connection-preview .plc-ws-group {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding-inline: 6px;
+  border-inline-end: 1px solid var(--plc-edge);
+}
+#plc-connection-preview .plc-ws-group:first-child { padding-inline-start: 0; }
+#plc-connection-preview .plc-ws-group:last-child { border-inline-end: 0; }
+#plc-connection-preview .plc-ws-tiles { display: flex; gap: 2px; }
+#plc-connection-preview .plc-ws-tiles > span {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  inline-size: 53px;
+  min-block-size: 36px;
+  font: 11px var(--plc-mono);
+  text-align: center;
+}
+#plc-connection-preview .plc-ws-tiles :is(i, svg) { inline-size: 19px; block-size: 14px; color: var(--plc-blue); }
+#plc-connection-preview .plc-ws-group-name { font-size: 11px; color: var(--plc-subtle); }
+#plc-connection-preview .plc-ws-categories i:empty::before { content: '☆'; }
+#plc-connection-preview .plc-ws-search i:empty::before { content: '⌕'; }
+#plc-connection-preview .plc-ws-tiles i[data-lucide="list-plus"]::before { content: '⊞'; }
+#plc-connection-preview .plc-ws-tiles i[data-lucide="git-branch-plus"]::before { content: '⊣'; }
+#plc-connection-preview .plc-ws-tiles i[data-lucide="activity"]::before { content: '⌁'; }
+#plc-connection-preview .plc-ws-tiles i[data-lucide="timer"]::before { content: '◴'; }
+#plc-connection-preview .plc-ws-tiles i[data-lucide="move-right"]::before { content: '→'; }
+
+#plc-connection-preview .plc-ws-ladder {
+  --plc-rung-number: 40px;
+  --plc-ladder-left: 5px;
+  --plc-ladder-right: 15px;
+  --plc-rail-color: var(--plc-wire);
+  --plc-rail-width: 1px;
+  position: relative;
+  min-inline-size: 0;
+  margin-block-start: 7px;
+  padding: 5px var(--plc-ladder-right) 8px var(--plc-ladder-left);
+  background: var(--plc-canvas);
+}
+#plc-connection-preview .plc-window[data-mode="run"] .plc-ws-ladder { --plc-rail-color: var(--plc-green); --plc-rail-width: 3px; }
+#plc-connection-preview .plc-ws-ladder::before,
+#plc-connection-preview .plc-ws-ladder::after {
+  position: absolute;
+  z-index: 1;
+  inset-block: 5px 8px;
+  inline-size: var(--plc-rail-width);
+  background: var(--plc-rail-color);
+  content: '';
+}
+#plc-connection-preview .plc-ws-ladder::before { inset-inline-start: calc(var(--plc-ladder-left) + var(--plc-rung-number)); }
+#plc-connection-preview .plc-ws-ladder::after { inset-inline-end: var(--plc-ladder-right); }
+#plc-connection-preview .plc-ws-rung { display: grid; grid-template-columns: var(--plc-rung-number) minmax(0, 1fr); }
+#plc-connection-preview .plc-ws-rung:first-of-type { background: var(--plc-current); }
+#plc-connection-preview .plc-ws-rung + .plc-ws-rung { border-block-start: 1px solid var(--plc-edge); }
+#plc-connection-preview .plc-ws-number { align-self: start; margin-block-start: 39px; padding-inline-start: 3px; color: var(--plc-subtle); font: 11px var(--plc-mono); }
+#plc-connection-preview .plc-ws-comment { padding: 3px 7px 0; text-align: center; color: var(--plc-subtle); font-size: 11px; }
+#plc-connection-preview .plc-ws-circuit { --plc-top: 29px; --plc-gap: 62px; position: relative; }
+#plc-connection-preview .plc-ws-circuit::before {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: var(--plc-top);
+  block-size: 1px;
+  background: var(--plc-wire);
+  content: '';
+}
+#plc-connection-preview .plc-ws-branched {
+  display: grid;
+  grid-template-columns: minmax(12px, .32fr) minmax(88px, 1fr) minmax(17px, 1fr) minmax(236px, 2.2fr) minmax(12px, .3fr);
+  min-block-size: 129px;
+}
+#plc-connection-preview .plc-ws-branch { position: relative; min-inline-size: 0; }
+#plc-connection-preview .plc-ws-request { grid-column: 2; }
+#plc-connection-preview .plc-ws-output { grid-column: 4; }
+#plc-connection-preview .plc-ws-branch::before {
+  position: absolute;
+  box-sizing: border-box;
+  inset-inline: 0;
+  inset-block-start: var(--plc-top);
+  block-size: calc(var(--plc-gap) + 1px);
+  border: 1px solid var(--plc-wire);
+  border-block-start: 0;
+  content: '';
+}
+#plc-connection-preview .plc-ws-leg {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 0;
+}
+#plc-connection-preview .plc-ws-top { inset-block-start: var(--plc-top); }
+#plc-connection-preview .plc-ws-bottom { inset-block-start: calc(var(--plc-top) + var(--plc-gap)); }
+#plc-connection-preview .plc-ws-output .plc-ws-top { justify-content: flex-end; padding-inline-end: 7%; }
+#plc-connection-preview .plc-ws-output .plc-ws-bottom { justify-content: space-around; padding-inline: 5px; }
+#plc-connection-preview .plc-ws-series { min-block-size: 49px; }
+#plc-connection-preview .plc-ws-series .plc-ws-leg { justify-content: space-between; padding-inline: 13px; }
+#plc-connection-preview .plc-ws-alarm-contact,
+#plc-connection-preview .plc-ws-output-coil { inline-size: 115px; }
+#plc-connection-preview .plc-ws-monitor { flex: 1 0 43%; }
+#plc-connection-preview .plc-ws-device {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+  color: var(--plc-wire);
+}
+#plc-connection-preview .plc-ws-tag {
+  position: absolute;
+  inset-block-end: calc(100% + 1px);
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  inline-size: max-content;
+  color: var(--plc-text);
+  white-space: nowrap;
+  font: 11px var(--plc-mono);
+  text-align: center;
+}
+#plc-connection-preview .plc-ws-symbol { position: relative; display: block; inline-size: 24px; block-size: 18px; }
+#plc-connection-preview .plc-ws-device .plc-ws-symbol {
+  background:
+    linear-gradient(var(--plc-wire), var(--plc-wire)) left center / 4px 1px no-repeat,
+    linear-gradient(var(--plc-wire), var(--plc-wire)) right center / 4px 1px no-repeat,
+    var(--plc-canvas);
+}
+#plc-connection-preview .plc-ws-contact::before {
+  position: absolute;
+  inset: 2px 4px;
+  border-inline: 1px solid currentColor;
+  content: '';
+}
+#plc-connection-preview .plc-ws-contact.plc-ws-on::before { background: color-mix(in srgb, var(--plc-green) 32%, var(--plc-canvas)); }
+#plc-connection-preview .plc-ws-inverted::after {
+  position: absolute;
+  inset: 1px calc(50% - .5px);
+  transform: rotate(38deg);
+  background: currentColor;
+  content: '';
+}
+#plc-connection-preview .plc-ws-coil::before,
+#plc-connection-preview .plc-ws-coil::after { position: absolute; inset-block: 1px; inline-size: 9px; border-radius: 55%; content: ''; }
+#plc-connection-preview .plc-ws-coil::before { inset-inline-start: 2px; border-inline-start: 1px solid currentColor; }
+#plc-connection-preview .plc-ws-coil::after { inset-inline-end: 2px; border-inline-end: 1px solid currentColor; }
+#plc-connection-preview .plc-ws-block {
+  z-index: 1;
+  padding: 3px 5px;
+  border: 1px solid var(--plc-edge);
+  border-radius: 4px;
+  background: var(--plc-canvas);
+  color: var(--plc-text);
+  font: 11px var(--plc-mono);
+}
+#plc-connection-preview .plc-ws-button { inline-size: min(105px, calc(100% - 10px)); }
+#plc-connection-preview .plc-ws-timer { inline-size: min(139px, 57%); }
+#plc-connection-preview .plc-ws-block-head,
+#plc-connection-preview .plc-ws-readout { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 3px; }
+#plc-connection-preview .plc-ws-block-head { border-block-end: 1px solid var(--plc-edge); padding-block-end: 2px; margin-block-end: 2px; }
+#plc-connection-preview .plc-ws-block-head b { color: var(--plc-blue); font-weight: 500; }
+#plc-connection-preview .plc-ws-readout :first-child { color: var(--plc-subtle); }
+#plc-connection-preview .plc-ws-hold { display: block; padding: 2px; text-align: center; background: var(--plc-ribbon); border-radius: 2px; }
+#plc-connection-preview .plc-ws-inspector {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 7px;
+  margin-top: auto; padding: 5px 8px; border-top: 1px solid var(--plc-edge);
+  background: var(--plc-shell); color: var(--plc-text); font-size: 12px;
+}
+#plc-connection-preview .plc-ws-inspector span:nth-child(2) {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 6px;
+  border: 1px solid var(--plc-edge); border-radius: 4px; background: var(--plc-input);
+}
+#plc-connection-preview .plc-ws-inspector button {
+  padding: 4px 6px; border: 1px solid var(--plc-edge); border-radius: 4px;
+  background: var(--plc-command); color: var(--plc-subtle); font: inherit; opacity: .6;
+}
+
+@container plc-routine (max-width: 540px) {
+  #plc-connection-preview .plc-ws-tiles > span { inline-size: 47px; }
+  #plc-connection-preview .plc-ws-branched { grid-template-columns: minmax(8px, .25fr) minmax(81px, 1fr) minmax(9px, .45fr) minmax(185px, 2fr) minmax(8px, .25fr); }
+  #plc-connection-preview .plc-ws-monitor .plc-ws-tag { inline-size: 100%; white-space: normal; }
+  #plc-connection-preview .plc-ws-output .plc-ws-top { padding-inline-end: 3%; }
+}
+@container plc-routine (max-width: 365px) {
+  #plc-connection-preview .plc-ws-ladder { --plc-rung-number: 27px; --plc-ladder-right: 6px; }
+  #plc-connection-preview .plc-ws-branched { grid-template-columns: 5px minmax(74px, 1fr) minmax(7px, .12fr) minmax(157px, 2.05fr) 5px; }
+  #plc-connection-preview .plc-ws-output .plc-ws-bottom { padding-inline: 3px; }
+  #plc-connection-preview .plc-ws-block { padding-inline: 4px; }
+  #plc-connection-preview .plc-ws-series .plc-ws-leg { padding-inline: 4px; }
+}
+</style>
+
+<script>
+  (() => {
+    const root = document.getElementById('plc-connection-preview');
+    const chrome = root.querySelector('#plc-preview-chrome');
+    const tree = root.querySelector('#plc-preview-tree');
+    const workspace = root.querySelector('#plc-preview-workspace');
+
+    for (const preview of root.querySelectorAll('.plc-window')) {
+      preview.querySelector('.plc-chrome-slot').append(chrome.content.cloneNode(true));
+      preview.querySelector('.plc-tree-slot').append(tree.content.cloneNode(true));
+      preview.querySelector('.plc-workspace-slot').append(workspace.content.cloneNode(true));
+      const controller = preview.querySelector('.plc-controller');
+      const path = preview.querySelector('[data-path]');
+      const connectionState = controller.querySelector('[data-read="connection"]');
+      const connectionButton = controller.querySelector('[data-command="connection"]');
+      const modeButton = controller.querySelector('[data-command="mode"]');
+      const state = { mode: 'run', path: path.value, status: 'Run command accepted.' };
+      const modeNames = { offline: 'Offline', connecting: 'Connecting…', stop: 'Stop', run: 'Run' };
+      let connectTimer;
+
+      function showPanel(panel) {
+        for (const item of controller.querySelectorAll('[data-panel]')) item.hidden = item.dataset.panel !== panel;
+        for (const trigger of controller.querySelectorAll('[data-pop]'))
+          trigger.setAttribute('aria-expanded', String(trigger.dataset.pop === panel));
+      }
+
+      function setIcon(button, name) {
+        const holder = button.querySelector('[data-icon]');
+        if (!holder || holder.dataset.icon === name) return;
+        const icon = document.createElement('i');
+        icon.setAttribute('data-lucide', name);
+        icon.setAttribute('aria-hidden', 'true');
+        holder.dataset.icon = name;
+        holder.replaceChildren(icon);
+      }
+
+      function render() {
+        const mode = state.mode;
+        const online = mode === 'run' || mode === 'stop';
+        const connecting = mode === 'connecting';
+        preview.dataset.mode = mode;
+        if (connectionState) connectionState.textContent = online ? 'Connected' : connecting ? 'Connecting…' : 'Disconnected';
+        preview.querySelector('[data-read="mode"]').textContent = connectionState && !online ? '—' : modeNames[mode];
+        preview.querySelector('[data-read="simulator"]').textContent = online ? `Simulator · ${modeNames[mode]}` : 'Simulator';
+        preview.querySelector('[data-read="rung-tool"]').textContent = online ? 'Stage Rung' : 'Add Rung';
+        preview.querySelector('[data-read="status"]').textContent = state.status;
+        const endpoint = controller.querySelector('[data-read="path"]');
+        if (endpoint) {
+          endpoint.textContent = state.path;
+          endpoint.closest('button').setAttribute('aria-label', `Controller path ${state.path}`);
+        }
+        path.readOnly = online || connecting;
+
+        connectionButton.querySelector('[data-command-label]').textContent = online ? 'Disconnect' : 'Connect';
+        connectionButton.disabled = connecting;
+        setIcon(connectionButton, online ? 'unlink' : 'link');
+        modeButton.querySelector('[data-command-label]').textContent = mode === 'run' ? 'Stop' : 'Run';
+        setIcon(modeButton, mode === 'run' ? 'square' : 'play');
+        modeButton.disabled = !online;
+        controller.querySelector('[data-command="download"]').disabled = mode !== 'stop';
+        controller.querySelector('[data-command="upload"]').disabled = !online;
+        if (globalThis.lucide) lucide.createIcons({ attrs: { width: 14, height: 14 } });
+      }
+
+      controller.addEventListener('click', (event) => {
+        const button = event.target.closest('button');
+        if (!button || button.disabled) return;
+        if (button.dataset.pop) {
+          showPanel(button.getAttribute('aria-expanded') === 'true' ? null : button.dataset.pop);
+          return;
+        }
+        switch (button.dataset.command) {
+          case 'connection':
+            if (state.mode !== 'offline') {
+              state.mode = 'offline';
+              state.status = 'Disconnected.';
+            } else if (connectionState) {
+              state.mode = 'connecting';
+              state.status = `Connecting to ${state.path}…`;
+              connectTimer = setTimeout(() => {
+                state.mode = 'stop';
+                state.status = `Connected to ${state.path}.`;
+                render();
+              }, 850);
+            } else {
+              state.mode = 'stop';
+              state.status = `Connected to ${state.path}.`;
+            }
+            break;
+          case 'mode':
+            state.mode = state.mode === 'run' ? 'stop' : 'run';
+            state.status = `${modeNames[state.mode]} command accepted.`;
+            break;
+          case 'download': state.status = 'Download complete. The controller is stopped.'; break;
+          case 'upload': state.status = 'Uploaded Supply Fan.'; break;
+        }
+        showPanel(null);
+        render();
+      });
+      controller.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          controller.querySelector('[aria-expanded="true"]')?.focus();
+          showPanel(null);
+        }
+      });
+      path.addEventListener('change', () => {
+        state.path = path.value.trim() || '127.0.0.1';
+        path.value = state.path;
+        render();
+      });
+
+      render();
+      if (globalThis.Tweak) {
+        const tweak = new Tweak({ container: controller, onChange: () => {
+          clearTimeout(connectTimer);
+          state.status = state.mode === 'offline' ? 'Disconnected.' : state.mode === 'connecting'
+            ? `Connecting to ${state.path}…` : `Connected · ${modeNames[state.mode]}`;
+          showPanel(null);
+          render();
+        } });
+        const options = [
+          { label: 'Run', value: 'run' }, { label: 'Stop', value: 'stop' }, { label: 'Offline', value: 'offline' }
+        ];
+        if (connectionState) options.push({ label: 'Connecting…', value: 'connecting' });
+        tweak.addSelect(state, 'mode', { label: 'Controller state', options });
+      }
+    }
+  })();
+</script>

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="BuiltInExamples.props" />
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Rungbrandt</AssemblyName>
+    <Product>Rungbrandt</Product>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>Assets/XicContact.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LadderEditor.Core/LadderEditor.Core.csproj" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
+    <EmbeddedResource Include="$(ApplicationIcon)" LogicalName="LadderEditor.XicContact.ico" />
+    <Content Include="../../firmware/artifacts/esp32-devkitc-32-flash-setup.bin"
+             Condition="'$(BundleLegacyFirmware)' != 'false' And Exists('../../firmware/artifacts/esp32-devkitc-32-flash-setup.bin')"
+             Link="Firmware/esp32-devkitc-32-flash-setup.bin"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../firmware/artifacts/esptool.exe" Condition="'$(BundleLegacyFirmware)' != 'false' And Exists('../../firmware/artifacts/esptool.exe')"
+             Link="Firmware/esptool.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../firmware/artifacts/esptool-LICENSE.txt" Condition="'$(BundleLegacyFirmware)' != 'false' And Exists('../../firmware/artifacts/esptool-LICENSE.txt')"
+             Link="Firmware/esptool-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

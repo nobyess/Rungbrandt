@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arduino Setup</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --work: light-dark(#fafbfd,#23262b);
+    --band: light-dark(#f1f2f5,#1b1d22);
+    --section: light-dark(#eceef2,#25272b);
+    --edge: light-dark(#cbd0d8,#3a3e47);
+    --control: light-dark(#fff,#2c3037);
+    --hover: light-dark(#e5e8ee,#333740);
+    --pressed: light-dark(#d7dce5,#40454f);
+    --primary: light-dark(#246294,#205d89);
+    --primary-hover: light-dark(#184b77,#2b709e);
+    --muted: light-dark(#536275,#a1abba);
+    --link: light-dark(#2370a2,#84c9fa);
+    --head: light-dark(#e2e6ed,#303238);
+    --head-text: light-dark(#394454,#dce1ea);
+    --ready: light-dark(#186645,#83d6aa);
+    --warning: light-dark(#8b5206,#e9bd6a);
+    font: 14px/19px "Segoe UI", system-ui, sans-serif;
+    color: light-dark(#17191d,#fff);
+    background: var(--work);
+  }
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body, p, h2 { margin: 0 }
+  body { display: grid; grid-template-rows: auto minmax(0,1fr); height: 100dvh }
+  nav, footer, .line { display: flex; align-items: center; gap: 8px }
+  nav { flex-wrap: wrap; justify-content: center; padding: 8px; background: var(--band) }
+  button, input, select { font: inherit; color: inherit; background: var(--control); border: 1px solid var(--edge); border-radius: 4px; padding: 4px 6px }
+  button:enabled:hover, summary:hover, .board:hover { background: var(--hover) }
+  button:enabled:active { background: var(--pressed) }
+  input:not([type]) { background: var(--band); width: 100%; min-width: 0 }
+  input[type=checkbox] { margin: 0; width: 17px; height: 17px }
+  :disabled { opacity: .55 }
+  :focus-visible { outline: 2px solid var(--link); outline-offset: -2px }
+  .primary { min-width: 68px; background: var(--primary); border-color: transparent; color: white }
+  .primary:enabled:hover { background: var(--primary-hover) }
+  a { color: var(--link) }
+  .muted { color: var(--muted) }
+  main { width: min(100%,570px); height: min(100%,430px); display: grid; grid-template-rows: minmax(0,1fr) auto; grid-row: 2; justify-self: center }
+  article { padding: 10px; overflow: auto; scrollbar-width: thin }
+  article > * + * { margin-top: 9px }
+  footer { background: var(--section); border-top: 1px solid var(--edge); justify-content: end; padding: 8px 12px }
+  section { background: var(--band); border: 1px solid var(--edge); border-radius: 4px; padding: 0 10px 10px }
+  h2 { position: relative; font-size: inherit; text-align: center; padding: 6px 0; line-height: 28px; border-bottom: 1px solid var(--edge); margin-bottom: 7px }
+  h2 button { position: absolute; right: 0; top: 6px; font-weight: 400; line-height: 19px }
+  .group { border-radius: 4px; background: var(--section); padding: 0 10px; max-width: 520px; margin-inline: auto }
+  .group > * { padding-block: 6px }
+  .group > * + * { border-top: 1px solid var(--edge) }
+  .field { display: grid; grid-template-columns: 112px minmax(0,1fr); align-items: center; gap: 8px; overflow-wrap: anywhere }
+  .platform { justify-content: space-between; font-variant-numeric: tabular-nums }
+  #status { color: var(--ready) }
+  #status::before { content: ""; display: inline-block; border-radius: 50%; background: currentColor; width: 8px; height: 8px; margin-right: 6px; vertical-align: 1px }
+  #status.warn { color: var(--warning) }
+  summary { display: flex; justify-content: space-between; align-items: center; font-weight: 600; padding: 5px 10px 5px 4px }
+  summary::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg) }
+  details[open] summary::after { transform: rotate(225deg) }
+  details > div { padding: 4px; display: grid; gap: 6px }
+  #target { width: min(100%,920px); height: min(100%,640px); container-type: inline-size }
+  #target article { display: flex; flex-direction: column; gap: 8px }
+  #target article > * { margin: 0 }
+  .filters label, #count { white-space: nowrap }
+  .filters label { gap: 6px }
+  @container (width < 440px) {
+    .filters { flex-wrap: wrap; justify-content: space-between }
+  }
+  .picker { min-height: 56px; flex: 1; display: grid; grid-template-columns: minmax(0,1fr) 235px; grid-template-rows: minmax(0,1fr); gap: 10px }
+  .catalog { overflow: auto; scrollbar-width: thin; container-type: inline-size }
+  .family { padding: 4px 10px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted); background: var(--section); border-bottom: 1px solid var(--edge) }
+  #preview { background: var(--band); border: 1px solid var(--edge); border-radius: 4px; padding: 10px; display: flex; flex-direction: column; gap: 8px; text-align: center; overflow: auto; scrollbar-width: thin }
+  #previewName { font-weight: 600 }
+  #diagram { width: 100%; min-height: 72px; flex: 1 }
+  #diagram polygon { fill: light-dark(#f9fbfd,#24272e); stroke: var(--edge); stroke-width: .333 }
+  #diagram circle { fill: var(--muted) }
+  #diagram text { fill: currentColor; font-weight: 600; text-anchor: middle }
+  #diagram.icon { width: 60px; align-self: center }
+  #diagram path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.25; vector-effect: non-scaling-stroke }
+  .picker:has(#preview[hidden]) { grid-template-columns: minmax(0,1fr) }
+  @container (width < 780px) {
+    .picker { grid-template-columns: minmax(0,1fr) }
+    #preview { display: none }
+  }
+  .columns { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr) 114px; gap: 8px; padding: 4px 10px }
+  .columns span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden }
+  .header { background: var(--head); color: var(--head-text); font-size: 12px; font-weight: 600; position: sticky; top: 0; border-bottom: 1px solid var(--edge) }
+  .board { width: 100%; min-height: 28px; scroll-margin-top: 28px; border: 0; border-radius: 0; text-align: left; background: transparent }
+  .board[aria-pressed=true] { background: light-dark(#91c3ed,#135988); color: light-dark(#000,#fff) }
+  .info { max-height: 42%; overflow: auto; scrollbar-width: thin; overflow-wrap: anywhere }
+  #hint { white-space: pre-line }
+  #properties { margin-top: 4px }
+  #target footer { display: grid; grid-template-columns: 100% }
+  #target footer .line { justify-content: end }
+  @media (max-width: 390px) {
+    .field { grid-template-columns: 1fr; gap: 4px }
+    h2 button { position: static; display: block; margin-left: auto }
+  }
+  @container (width < 590px) or (780px <= width < 835px) {
+    .columns { grid-template-columns: minmax(0,1fr) 114px }
+    .columns span:nth-child(2) { display: none }
+  }
+</style>
+</head>
+<body>
+<nav aria-label="Mockup controls">
+  <select aria-label="Dialog" id="view"><option value="setup">Arduino Setup</option><option value="target">Add Target</option></select>
+  <select aria-label="Theme" id="theme"><option value="light dark">System</option><option value="dark">Dark</option><option value="light">Light</option></select>
+  <label class="line"><input type="checkbox" id="missing">Missing installation</label>
+</nav>
+<main id="setup" aria-label="Arduino Setup">
+  <article>
+    <section>
+      <h2>Arduino Environment<button id="recheck">Recheck</button></h2>
+      <div class="group">
+        <p id="status" aria-live="polite">Arduino IDE 2 detected</p>
+        <div class="field installed">Arduino CLI<span>1.5.1</span></div>
+        <div class="field installed">Location<span>C:\Program Files\Arduino IDE\resources\app\lib\backend\resources\arduino-cli.exe</span></div>
+        <div id="guide" hidden>
+          <p>Install Arduino IDE 2 to build and download programs to hardware. You can use the simulator without Arduino software.</p>
+          <a href="https://www.arduino.cc/en/software/">Get Arduino IDE</a>
+        </div>
+      </div>
+    </section>
+    <section class="installed">
+      <h2>Installed Platforms</h2>
+      <div class="group">
+        <div class="line platform">Arduino AVR Boards<span>1.8.8</span></div>
+        <div class="line platform">esp32 by Espressif Systems<span>3.3.11</span></div>
+      </div>
+    </section>
+    <details id="advanced">
+      <summary>Advanced Configuration</summary>
+      <div>
+        <label class="line"><input type="checkbox" id="custom">Use a custom Arduino CLI</label>
+        <div class="field"><label for="exe">Executable</label><span class="line"><input id="exe" placeholder="Path to arduino-cli"><button>Browse…</button></span></div>
+        <div class="field"><label for="config">Configuration</label><span class="line"><input id="config" placeholder="CLI default (optional)"><button>Browse…</button></span></div>
+        <div class="line"><span class="muted">Apply checks the selected CLI and saves the setting for all projects on this computer.</span><button id="apply" class="primary" disabled>Apply</button></div>
+      </div>
+    </details>
+  </article>
+  <footer><button id="close">Close</button></footer>
+</main>
+<main id="target" aria-label="Add Target" hidden>
+  <article>
+    <div class="line filters">
+      <input id="search" aria-label="Search boards, brands or models" placeholder="Search boards, brands or models">
+      <label class="line" title="Show planned targets and other boards detected by Arduino.">
+        <input type="checkbox" id="others">Include other boards
+      </label>
+      <span class="muted" id="count"></span>
+    </div>
+    <div class="picker">
+      <div class="catalog" role="group" aria-label="Board catalog">
+        <div class="columns header"><span>Board</span><span>Board ID</span><span>Status</span></div>
+        <div id="boards"></div>
+      </div>
+      <aside id="preview" aria-label="Board preview">
+        <p id="previewName"></p>
+        <svg id="diagram" aria-hidden="true"></svg>
+        <p id="previewNote" class="muted"></p>
+      </aside>
+    </div>
+    <div class="info">
+      <p class="muted" id="hint"></p>
+      <details id="properties" hidden><summary>Board details</summary><div></div></details>
+    </div>
+  </article>
+  <footer>
+    <label class="field">Name (optional)<input id="name" placeholder="Use board name"></label>
+    <div class="line"><button id="cancel">Cancel</button><button id="add" class="primary">Add</button></div>
+  </footer>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  $('view').value = params.get('view') === 'target' ? 'target' : 'setup';
+  $('theme').value = params.get('theme') || 'light dark';
+  $('missing').checked = params.get('missing') === '1';
+  $('others').checked = params.get('others') === '1';
+  $('advanced').open = params.get('advanced') === '1';
+  $('search').value = params.get('search') || '';
+  document.querySelector('nav').hidden = params.has('view');
+
+  function render() {
+    const missing = $('missing').checked;
+    document.documentElement.style.colorScheme = $('theme').value;
+    document.title = $('view').selectedOptions[0]?.text || 'Rungbrandt';
+    $('setup').hidden = $('view').value !== 'setup';
+    $('target').hidden = !$('setup').hidden;
+    document.querySelectorAll('.installed').forEach(el => el.hidden = missing);
+    $('guide').hidden = !missing;
+    $('status').classList.toggle('warn', missing);
+    $('status').textContent = missing ? 'Arduino CLI was not found' : 'Arduino IDE 2 detected';
+    filterBoards();
+    if (!$('target').hidden) $('search').focus();
+  }
+
+  // Simplified silhouettes in millimetres. The header tuples are x, y, columns, rows.
+  const rectangle = (w,h) => [[0,0],[w,0],[w,h],[0,h]];
+  const shield = h => [[0,0],[53.34,0],[53.34,h-4],[51.82,h-2.54],[40.39,h-2.54],
+    [37.85,h],[5.08,h],[2.54,h-2.54],[0,h-2.54]];
+  const commonHeaders = [[2.54,27.94,1,8],[50.8,18.796,1,10],[50.8,45.72,1,8]];
+  const programming = [[25.4,63.627,3,2],[44.958,15.748,2,3]];
+  const connectors = [['USB',38.1,3.81],['DC',8.38,3.81]];
+  const layouts = {
+    uno: [shield(68.58), [...commonHeaders,[2.54,50.8,1,6],...programming], connectors],
+    nano: [rectangle(17.78,43.18), [[1.27,3.81,1,15],[16.51,3.81,1,15],[6.35,39.27,3,2]],
+      [['USB',8.89,1.65]]],
+    mega: [shield(101.6), [...commonHeaders,[2.54,50.8,1,8],[2.54,73.66,1,8],[50.8,68.58,1,8],
+      [7.62,93.98,18,2],...programming], [['USB',38.1,3],['DC',8.38,3]]],
+    embed: [rectangle(38.6,54.2), [[1.52,1.7,2,21],[34.54,14.4,2,14],[26.92,49.96,5,2],[14.22,49.96,3,2]],
+      [['USB',24.36,2.5]]],
+    pro: [rectangle(17.78,33.02), [[1.27,3.81,1,12],[16.51,3.81,1,12],[2.54,1.27,6,1],
+      [13.59,12.57,1,2],[13.59,22.99,1,2]], [['FTDI',8.89,3.81]]],
+    devkit: [[[0,6.04],[5,6.04],[5,0],[23,0],[23,6.04],[27.94,6.04],[27.94,54.3],[0,54.3]],
+      [[1.245,7.29,1,19],[26.645,7.29,1,19]], [['USB',13.97,53.05]]],
+    doit: [rectangle(28.2,51.8), [[1.4,5.8,1,15],[26.8,5.8,1,15]], [['USB',14.1,49.8]]],
+    mini: [[[2,0],[29.36,0],[31.36,2],[31.36,39],[2.54,39],[2.54,32.5],[0,32.5],[0,2]],
+      [[1.71,7.62,2,10],[27.11,7.62,2,10]], [['USB',15.68,37]]],
+    d1: [shield(68.58), [...commonHeaders,[2.54,50.8,1,6],[7.62,35.56,1,3],[43.18,38.1,1,6]], connectors],
+    lite: [rectangle(25.4,49.5), [[1.27,7.5,1,13],[24.13,7.5,1,13]], [['BAT',4.5,46],['USB',20,46]]],
+    devkitM: [rectangle(25.4,38.91), [[1.27,1.675,1,15],[24.13,1.675,1,15]], [['USB',12.7,37.235]]],
+    superMini: [rectangle(18,22.52), [[1.38,2.37,1,8],[16.62,2.37,1,8]], [['USB',9,1.6]]],
+    xiao: [rectangle(17.8,21), [[1.28,2.88,1,7],[16.52,2.88,1,7]], [['USB',8.9,1.55]]],
+    devkitS3: [[[0,5.6],[3.7,5.6],[3.7,0],[21.7,0],[21.7,5.6],[25.4,5.6],[25.4,68.34],[0,68.34]],
+      [[1.27,7,1,22],[24.13,7,1,22]], [['UART',6.35,65.8],['USB',19.05,65.8]]],
+    s3Mini: [rectangle(18,23.5), [[1.38,1.59,1,9],[16.62,1.59,1,9]], [['USB',9,1.59]]]
+  };
+  function showPreview(board) {
+    $('preview').hidden = !board;
+    $('previewName').textContent = board?.name || '';
+    $('previewNote').textContent = board?.chip || board?.state || '';
+    const svg = $('diagram');
+    const layout = layouts[board?.layout];
+    svg.replaceChildren();
+    svg.classList.toggle('icon', !layout);
+    function shape(tag, attributes) {
+      const node = document.createElementNS(svg.namespaceURI, tag);
+      for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+      svg.append(node);
+      return node;
+    }
+    if (!board) return;
+    if (!layout) {
+      svg.setAttribute('viewBox', '1 1 14 14');
+      shape('path', { d: board.state === 'Built-in'
+        ? 'M2 3 H14 V11 H2 Z M8 11 V14 M5 14 H11'
+        : 'M2 4 H14 V12 H2 Z M5 7 H5.2 M8 7 H8.2 M11 7 H11.2 M5 9 H11' });
+      return;
+    }
+    const [outline, headers, labels] = layout;
+    const width = Math.max(...outline.map(p => p[0])), height = Math.max(...outline.map(p => p[1]));
+    svg.setAttribute('viewBox', [-1,-1,width+2,height+2].join(' '));
+    shape('polygon', {points: outline.join(' ')});
+    for (const [x,y,cols,rows] of headers)
+      for (let i = 0; i < cols * rows; ++i)
+        shape('circle', {cx: x + 2.54 * (i % cols), cy: y + 2.54 * Math.floor(i / cols), r: 4/6});
+    for (const [label,x,y] of labels)
+      shape('text', {x, y, 'dominant-baseline': 'central', 'font-size': 13/6}).textContent = label;
+  }
+
+  // Each row represents one physical design. Model names are searchable without occupying extra rows.
+  const mega = 'arduino:avr:mega:cpu=atmega2560';
+  const s3Serial = ':USBMode=hwcdc,CDCOnBoot=default,UploadMode=default,';
+  const profiles = [
+    ['uno', 'Arduino Uno R3 (ATmega328P)', 'arduino:avr:uno',
+      'Uno R3 or a matching 16 MHz ATmega328P board.',
+      ['ELEGOO Uno R3', 'LAFVIN Uno R3', 'Keyestudio KS0001', 'Uno R3 SMD', 'CH340G Uno R3']],
+    ['nano', 'Arduino Nano V3 (ATmega328P)', 'arduino:avr:nano:cpu=atmega328',
+      'Classic 16 MHz Nano. Select Old Bootloader on the target page if required.',
+      ['Classic Nano', 'ELEGOO Nano V3.0', 'LAFVIN Nano 3.0', 'AZDelivery Nano V3', 'Keyestudio KS0173',
+        'Nano V3 CH340G', 'Nano V3 FT232']],
+    ['mega', 'Arduino Mega 2560 R3', mega,
+      'Full-size Mega with a double header across the end.',
+      ['Arduino Mega 2560 Rev3', 'ELEGOO Mega 2560 R3', 'Keyestudio KS0002', 'Mega 2560 CH340G']],
+    ['embed', 'Mega 2560 Pro Embed', mega,
+      'Compact ATmega2560 with paired side headers and a two-row corner block.',
+      ['Keyestudio Mega 2560 Pro (KS0502)', 'RobotDyn Mega 2560 Pro Embed', 'Mega 2560 Pro Embed CH340G']],
+    ['pro', 'Arduino Pro Mini (5 V, 16 MHz)', 'arduino:avr:pro:cpu=16MHzatmega328',
+      'ATmega328P with interior A4–A7 pads. Requires a USB-to-serial adapter.',
+      ['SparkFun Pro Mini 328', 'Pro Mini FTDI']],
+    ['devkit', 'ESP32 DevKitC (38 Pin)', 'esp32:esp32:esp32:FlashSize=4M,PartitionScheme=default',
+      'Classic ESP32 with 4 MB flash and 19 pins per side. Match the header order.',
+      ['Espressif ESP32-DevKitC-32E', 'Espressif ESP32-DevKitC-32UE', 'ESP32 Dev Module', 'Ai-Thinker NodeMCU-32S',
+        'AZDelivery Dev Kit C V4', 'HiLetgo 38 pin ESP-32S', 'ELEGOO ESP-WROOM-32 (38 pin)',
+        'ESP32-WROOM-32 (38 pin)', 'esp32:esp32:nodemcu-32s']],
+    ['doit', 'ESP32 DevKit V1 (30 Pin)', 'esp32:esp32:esp32doit-devkit-v1',
+      'Classic ESP32 with 4 MB flash and 15 pins per side. GPIO0 is absent from the headers.',
+      ['DOIT ESP32 DevKit V1', 'ESP-WROOM-32 (30 pin)', 'ESP32-WROOM-32 (30 pin)']],
+    ['mini', 'ESP32 D1 Mini', 'esp32:esp32:d1_mini32:PartitionScheme=default',
+      'Classic ESP32 with 4 MB flash and four rows of ten contacts.',
+      ['WEMOS D1 Mini ESP32', 'MH-ET LIVE ESP32 MiniKit', 'D1 Mini32', 'esp32:esp32:mhetesp32minikit']],
+    ['d1', 'ESP32 D1 R32', 'esp32:esp32:d1_uno32:PartitionScheme=default',
+      'Classic ESP32 with 4 MB flash and Uno-style headers. Match the GPIO numbers.',
+      ['WEMOS D1 R32', 'DOIT ESPduino-32', 'esp32:esp32:esp32doit-espduino']],
+    ['lite', 'ESP32 LOLIN32 Lite', 'esp32:esp32:lolin32-lite',
+      'Classic ESP32 with 4 MB flash and 13 pins per side. GPIO22 drives the active-low LED.',
+      ['WEMOS LOLIN32 Lite V1.0.0']],
+    ['devkitM', 'ESP32-C3-DevKitM-1', 'esp32:esp32:esp32c3:CDCOnBoot=default,FlashSize=4M,PartitionScheme=default',
+      '4 MB flash and 15 pins per side. Use the onboard USB-to-UART port.',
+      ['Espressif ESP32-C3-DevKitM-1', 'ESP32-C3-MINI-1 DevKitM'], 'ESP32-C3'],
+    ['superMini', 'ESP32-C3 SuperMini', 'esp32:esp32:makergo_c3_supermini:CDCOnBoot=default,PartitionScheme=default',
+      '4 MB flash and 8 pins per side. Match the pin labels with USB-C at the top and 5V at upper right.',
+      ['MakerGO ESP32 C3 SuperMini', 'NoLogo ESP32-C3 Super Mini', 'ESP32-C3 SuperMini 16 pin',
+        'esp32:esp32:nologo_esp32c3_super_mini'], 'ESP32-C3'],
+    ['xiao', 'Seeed Studio XIAO ESP32C3', 'esp32:esp32:XIAO_ESP32C3:CDCOnBoot=default,FlashSize=4M,PartitionScheme=default',
+      '14-pin XIAO with 4 MB flash. Use the native USB-C port.',
+      ['Seeed XIAO ESP32-C3'], 'ESP32-C3'],
+    ['devkitS3', 'ESP32-S3-DevKitC-1 (N16R8)', 'esp32:esp32:esp32s3' + s3Serial + 'FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB',
+      'N16R8 only, with 16 MB flash and 8 MB octal PSRAM. Use the USB-to-UART port for download and monitoring.',
+      ['Espressif ESP32-S3-DevKitC-1 N16R8', 'ESP32-S3-WROOM-1-N16R8 44 pin'], 'ESP32-S3', '16 MB flash · 8 MB octal PSRAM'],
+    ['s3Mini', 'ESP32-S3 SuperMini (FH4R2)', 'esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,UploadMode=default,FlashSize=4M,PSRAM=enabled,PartitionScheme=default',
+      '4 MB flash and 2 MB PSRAM. With USB-C at the top, check for TX at upper left and 5V at upper right.',
+      ['ESP32-S3FH4R2 Super Mini', 'ESP32 S3 SuperMini 18 pin'], 'ESP32-S3', '4 MB flash · 2 MB PSRAM'],
+    ['xiao', 'Seeed Studio XIAO ESP32S3', 'esp32:esp32:XIAO_ESP32S3' + s3Serial + 'FlashSize=8M,PSRAM=opi,PartitionScheme=default_8MB',
+      '14-pin XIAO with 8 MB flash and 8 MB PSRAM. Use the native USB-C port.',
+      ['Seeed XIAO ESP32-S3'], 'ESP32-S3', '8 MB flash · 8 MB PSRAM'],
+    ['s3Mini', 'Waveshare ESP32-S3-Zero', 'esp32:esp32:waveshare_esp32_s3_zero' + s3Serial + 'PSRAM=enabled,PartitionScheme=default',
+      '4 MB flash and 2 MB PSRAM. Use the native USB-C port. The map shows the two rows of nine pins.',
+      ['Waveshare ESP32-S3-Zero-M', 'Waveshare S3 Zero-M'], 'ESP32-S3', '4 MB flash · 2 MB PSRAM']
+  ];
+
+  const packageName = fqbn => fqbn.startsWith('arduino:avr:') ? 'Arduino AVR Boards' : 'esp32 by Espressif Systems';
+  function filterBoards() {
+    const missing = $('missing').checked;
+    const others = $('others').checked;
+    const status = missing ? 'Setup required' : 'Supported';
+    const rows = [
+      {name: 'Simulator', state: 'Built-in'},
+      ...profiles.map(([layout, name, fqbn, hint, models, espChip = 'ESP32', espMemory = '4 MB flash']) => {
+        const avr = fqbn.startsWith('arduino:avr:');
+        const chip = !avr ? espChip : fqbn === mega ? 'ATmega2560' : 'ATmega328P';
+        const family = avr ? 'Arduino AVR' : 'Espressif ' + chip;
+        const memory = !avr ? espMemory : fqbn === mega ? '16 MHz · 253,952 bytes flash · 8,192 bytes RAM'
+          : '16 MHz · ' + (layout === 'uno' ? '32,256' : '30,720') + ' bytes flash · 2,048 bytes RAM';
+        const installed = packageName(fqbn) + (avr ? ' 1.8.8' : ' 3.3.11') + ' · Arduino IDE 2';
+        const setup = 'You can add this target now. Open Edit → Arduino Setup for installation help.';
+        return {name, fqbn, state: status, family, layout, chip, models,
+          detail: chip + ' · ' + memory, hint: hint + '\n' + (missing ? setup : installed)};
+      })
+    ];
+    if (others) rows.push({name: 'Mini PC', state: 'Planned'});
+    if (others && !missing) rows.push(
+      {name: 'Adafruit Feather ESP32 V2', fqbn: 'esp32:esp32:adafruit_feather_esp32_v2', state: 'Discovered', detail: 'ESP32'},
+      {name: 'Arduino Leonardo', fqbn: 'arduino:avr:leonardo', state: 'Discovered', detail: 'ATmega32U4'});
+    const normalize = text => text.toLowerCase().replace(/[^\p{L}\p{Nd}]/gu, '');
+    const terms = $('search').value.split(/\s+/).map(normalize).filter(Boolean);
+    const matches = rows.filter(board => {
+      const {name, fqbn, chip, models = []} = board;
+      const search = [name, fqbn, chip, fqbn && packageName(fqbn)].filter(Boolean).map(normalize);
+      if (terms.includes('mega') && chip === 'ATmega328P') return false;
+      const extra = terms.filter(term => !search.some(value => value.includes(term)));
+      if (!extra.length) return true;
+      board.match = models.find(model => extra.every(term => normalize(model).includes(term)));
+      return !!board.match;
+    });
+    $('boards').replaceChildren();
+    $('boards').parentElement.scrollTop = 0;
+    $('count').textContent = matches.length === 1 ? '1 result' : matches.length + ' results';
+    $('hint').textContent = others ? 'No matching boards.' :
+      'No matching boards. Select Include other boards to search the full catalog.';
+    $('properties').hidden = $('add').disabled = $('name').disabled = true;
+    if (!matches.length) showPreview(null);
+    let lastGroup;
+    for (const board of matches) {
+      const {name, fqbn, state, detail, hint, match} = board;
+      const group = board.family || (state === 'Built-in' ? '' : state);
+      if (group && group !== lastGroup) {
+        const heading = document.createElement('div');
+        heading.className = 'family';
+        heading.textContent = group;
+        $('boards').append(heading);
+      }
+      lastGroup = group;
+      const id = fqbn ? fqbn.split(':', 3).join(':') : '—';
+      const row = document.createElement('button');
+      row.className = 'columns board';
+      row.title = fqbn ? name + ' · ' + fqbn : name;
+      row.setAttribute('aria-label', [name, state, id].join(', '));
+      for (const value of [name,id,state]) {
+        const span = document.createElement('span');
+        span.textContent = value;
+        row.append(span);
+      }
+      row.onclick = () => {
+        for (const other of $('boards').querySelectorAll('button')) other.setAttribute('aria-pressed', other === row);
+        showPreview(board);
+        $('add').disabled = $('name').disabled = state === 'Discovered';
+        $('properties').hidden = missing || !detail;
+        $('properties').open = false;
+        $('properties').lastElementChild.textContent = [fqbn, detail].join(' · ');
+        $('hint').textContent = (match ? match + ' · ' : '') + (hint || {
+          'Built-in': 'The simulator runs in Rungbrandt without Arduino software.',
+          'Planned': 'You can add this target for planning. Build and download are unavailable.',
+          'Discovered': 'Arduino recognizes this board. A Rungbrandt profile is required to add it as a target.'
+        }[state]);
+        $('hint').parentElement.scrollTop = 0;
+      };
+      $('boards').append(row);
+    }
+    $('boards').querySelector('button')?.click();
+  }
+  $('custom').onchange = () => {
+    document.querySelectorAll('#advanced .field').forEach(el => el.hidden = !$('custom').checked);
+    $('apply').disabled = !$('custom').checked;
+    $('advanced').scrollIntoView({block:'nearest'});
+  };
+  $('custom').onchange();
+  $('search').oninput = filterBoards;
+  $('others').onchange = filterBoards;
+  $('search').onkeydown = event => {
+    if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    const buttons = [...$('boards').querySelectorAll('button')];
+    const index = buttons.findIndex(row => row.getAttribute('aria-pressed') === 'true');
+    const next = buttons[index + (event.key === 'ArrowUp' ? -1 : 1)];
+    next?.click();
+    next?.scrollIntoView({block: 'nearest'});
+    event.preventDefault();
+  };
+  document.querySelector('nav').onchange = render;
+  $('recheck').onclick = () => { $('status').textContent = 'Checking for Arduino tools…'; setTimeout(render, 650); };
+  $('close').onclick = $('cancel').onclick = $('add').onclick = () => {
+    $('target').hidden = $('setup').hidden = true;
+    document.querySelector('nav').hidden = false;
+    $('view').selectedIndex = -1;
+  };
+  render();
+</script>
+</body>
+</html>

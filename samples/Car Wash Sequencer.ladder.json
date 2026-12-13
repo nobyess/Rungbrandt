@@ -1,0 +1,517 @@
+{
+  "formatVersion": 2,
+  "id": "a4861cff-8573-4c4b-9511-f87098988989",
+  "revision": "a62849b0-6844-483c-834d-4534d181046c",
+  "name": "Car Wash Sequencer",
+  "description": "Run the simulator and open Main. Press Next to advance one stage, Back to reverse, or Reset to return to Ready. Switch Enable off and try pressing Next. The position stays put. Watch Wash.Output in Global Tags or follow the six stage lights below SEQ. To repeat the cycle, go offline, check Loop on SEQ and download again.",
+  "arithmetic": "nearestEven",
+  "customTypes": [],
+  "globalTags": [
+    {
+      "id": "8e76164c-c1f1-4bcf-94ee-5020c15ae642",
+      "name": "Next",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Advance one stage per press.",
+      "value": {}
+    },
+    {
+      "id": "68ec99bc-a9de-4564-bc15-69d2aa0b94a7",
+      "name": "Back",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Return to the previous stage.",
+      "value": {}
+    },
+    {
+      "id": "cf1f5aee-5f0f-4318-a416-0dd58c87b4a9",
+      "name": "Reset",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Return to Ready, even while paused.",
+      "value": {}
+    },
+    {
+      "id": "843cd2a4-a290-4db5-a83b-3edddb3ccc56",
+      "name": "Enable",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Switch off to pause at the current stage.",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "1d892709-d34e-4097-be2d-37b95fce8f9f",
+      "name": "Wash",
+      "type": {
+        "typeId": "0000001a-0000-0000-0000-000000000000"
+      },
+      "description": "One green dot marks the active stage.",
+      "value": {}
+    },
+    {
+      "id": "bb1621d4-f7e4-4daf-a9bb-fe8ebaf95024",
+      "name": "Ready",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "98473d0b-ddd2-4bb1-ac4a-2de5b17a927a",
+      "name": "Pre_Rinse",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "59774a51-a393-46ca-81d1-cb22af7fab69",
+      "name": "Foam",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "c2ee108f-d171-4c98-85ef-58a56eae956a",
+      "name": "Rinse",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "59f38f9b-f8c9-4735-9f5d-f672ee890b81",
+      "name": "Dry",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    },
+    {
+      "id": "c5631b42-2ecd-4563-9cdf-20996db620dd",
+      "name": "Complete",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {}
+    }
+  ],
+  "routines": [
+    {
+      "id": "65eae0e2-902f-498c-adb6-841aed836337",
+      "name": "Main",
+      "privateTags": [],
+      "rungs": [
+        {
+          "id": "3601880d-c7fd-4ed5-9bbc-de809839e20d",
+          "comment": "Press Next to step through the wash. Hold it down to see that the sequence advances only once.",
+          "body": {
+            "id": "ea6c7ec2-341f-44bc-94f0-1cdcff5b6d2f",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "BTN",
+                "operands": {
+                  "Tag": {
+                    "tagId": "8e76164c-c1f1-4bcf-94ee-5020c15ae642",
+                    "steps": []
+                  }
+                },
+                "id": "41497b94-4a84-42cc-b755-f0594a5458dc"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1d892709-d34e-4097-be2d-37b95fce8f9f",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "0000003c-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "93799d12-58be-4810-af6d-ee9b536cc5d1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "267029b9-5e37-436d-b0b1-10078b9085af",
+          "comment": "",
+          "body": {
+            "id": "6c8f9fc9-f603-4513-9db0-2537f146eca3",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "BTN",
+                "operands": {
+                  "Tag": {
+                    "tagId": "68ec99bc-a9de-4564-bc15-69d2aa0b94a7",
+                    "steps": []
+                  }
+                },
+                "id": "af42e5c0-d0c8-4786-bf01-18d08978e7b3"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1d892709-d34e-4097-be2d-37b95fce8f9f",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "0000003d-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "18b93b51-9565-4326-b4df-595b15270e7e"
+              }
+            ]
+          }
+        },
+        {
+          "id": "b1365b26-d9d4-49ff-b162-b4ff48a80563",
+          "comment": "",
+          "body": {
+            "id": "52ee18f0-98c9-44e4-99e2-8e2aad75fd31",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "BTN",
+                "operands": {
+                  "Tag": {
+                    "tagId": "cf1f5aee-5f0f-4318-a416-0dd58c87b4a9",
+                    "steps": []
+                  }
+                },
+                "id": "873f80fc-aace-4858-b867-bb24b74c52cc"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1d892709-d34e-4097-be2d-37b95fce8f9f",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "0000003e-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "72273d5a-16ad-46a9-b853-72b52210bc77"
+              }
+            ]
+          }
+        },
+        {
+          "id": "3148d1ac-03da-4443-8486-3d93b65dab3b",
+          "comment": "Ready → Pre-rinse → Foam → Rinse → Dry → Complete. Reset starts over.",
+          "body": {
+            "id": "116ba3b4-e5d7-4af0-93d6-85509de6113b",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "SW",
+                "operands": {
+                  "Tag": {
+                    "tagId": "843cd2a4-a290-4db5-a83b-3edddb3ccc56",
+                    "steps": []
+                  }
+                },
+                "id": "ce748385-f782-49ee-bc41-828063bf8af1"
+              },
+              {
+                "kind": "instruction",
+                "definition": "SEQ",
+                "operands": {
+                  "Sequencer": {
+                    "tagId": "1d892709-d34e-4097-be2d-37b95fce8f9f",
+                    "steps": []
+                  }
+                },
+                "id": "f7bafc82-c178-4ddb-b830-a07fd455e974",
+                "sequencer": {
+                  "length": 6,
+                  "loop": false
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "fbb94c20-5a23-4fef-aaf1-e926664c6b78",
+          "comment": "Position 1 turns on bit 0. Each new position lights just one stage.",
+          "body": {
+            "id": "645d74da-3ffa-41b4-b08a-791affa5aa9c",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1d892709-d34e-4097-be2d-37b95fce8f9f",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "0000003f-0000-0000-0000-000000000000"
+                      },
+                      {
+                        "kind": "bit",
+                        "bit": 0
+                      }
+                    ]
+                  }
+                },
+                "id": "08c6a7a6-1544-4886-84eb-f325ba5d175a"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "bb1621d4-f7e4-4daf-a9bb-fe8ebaf95024",
+                    "steps": []
+                  }
+                },
+                "id": "5ff48f84-3570-408f-a715-1c47d59fb36c"
+              }
+            ]
+          }
+        },
+        {
+          "id": "35c5c41f-f831-4f4c-a7e9-c9be77a5fe97",
+          "comment": "",
+          "body": {
+            "id": "d11171fb-dbee-474c-a948-0418708dfd60",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1d892709-d34e-4097-be2d-37b95fce8f9f",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "0000003f-0000-0000-0000-000000000000"
+                      },
+                      {
+                        "kind": "bit",
+                        "bit": 1
+                      }
+                    ]
+                  }
+                },
+                "id": "effe936d-7492-48aa-bc1e-9e66d526025a"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "98473d0b-ddd2-4bb1-ac4a-2de5b17a927a",
+                    "steps": []
+                  }
+                },
+                "id": "f0891a71-68e1-4b9b-9da2-45d91ffb4051"
+              }
+            ]
+          }
+        },
+        {
+          "id": "df9fa58b-809f-4072-98f1-096a4c3d8073",
+          "comment": "",
+          "body": {
+            "id": "dc3c9a80-d9ea-42f3-9d8d-baaa98b6363e",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1d892709-d34e-4097-be2d-37b95fce8f9f",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "0000003f-0000-0000-0000-000000000000"
+                      },
+                      {
+                        "kind": "bit",
+                        "bit": 2
+                      }
+                    ]
+                  }
+                },
+                "id": "a1d23874-ef55-4a5a-b4f8-456ced1d3e54"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "59774a51-a393-46ca-81d1-cb22af7fab69",
+                    "steps": []
+                  }
+                },
+                "id": "f9ff0cf3-fc68-4f66-92da-0d6c3c5bf42b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "3f1fd102-98ad-44d4-a974-d0a365633380",
+          "comment": "",
+          "body": {
+            "id": "7ca34974-1895-49a8-9e45-3154fb5e8088",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1d892709-d34e-4097-be2d-37b95fce8f9f",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "0000003f-0000-0000-0000-000000000000"
+                      },
+                      {
+                        "kind": "bit",
+                        "bit": 3
+                      }
+                    ]
+                  }
+                },
+                "id": "2e0e9b4a-a30a-4778-95f4-36cdf3b539e9"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c2ee108f-d171-4c98-85ef-58a56eae956a",
+                    "steps": []
+                  }
+                },
+                "id": "aa37404b-54d4-42cc-8aeb-7a0bc13cca19"
+              }
+            ]
+          }
+        },
+        {
+          "id": "f7e35c47-bd1b-4fae-bd5e-97eac9c49a6d",
+          "comment": "",
+          "body": {
+            "id": "7d0bb4fe-3ef4-4c7b-9675-b390312223b4",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1d892709-d34e-4097-be2d-37b95fce8f9f",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "0000003f-0000-0000-0000-000000000000"
+                      },
+                      {
+                        "kind": "bit",
+                        "bit": 4
+                      }
+                    ]
+                  }
+                },
+                "id": "73d5828f-c719-4f5a-89f4-6504f9bb8765"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "59f38f9b-f8c9-4735-9f5d-f672ee890b81",
+                    "steps": []
+                  }
+                },
+                "id": "707b56ab-973b-4ad0-bf71-8ae4e6309abc"
+              }
+            ]
+          }
+        },
+        {
+          "id": "fecd0057-614c-4bca-81dd-4e3c2ca0bf9b",
+          "comment": "With Loop off, the wash stays here until you press Back or Reset.",
+          "body": {
+            "id": "d9d93278-d707-4d9c-ab73-16c1c25a43a4",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1d892709-d34e-4097-be2d-37b95fce8f9f",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "0000003f-0000-0000-0000-000000000000"
+                      },
+                      {
+                        "kind": "bit",
+                        "bit": 5
+                      }
+                    ]
+                  }
+                },
+                "id": "ed327b9d-f31b-4bfe-9282-ac4258c493b3"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c5631b42-2ecd-4563-9cdf-20996db620dd",
+                    "steps": []
+                  }
+                },
+                "id": "8428facd-7ae6-4eb7-a27f-575adea0c704"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ioBindings": [],
+  "controllerPath": "localhost",
+  "activeBuildTargetId": "245f2ada-9e37-463c-a388-8349de2c3867",
+  "buildTargets": [
+    {
+      "id": "245f2ada-9e37-463c-a388-8349de2c3867",
+      "name": "Simulator",
+      "description": "Explore the SEQ instruction with the controls in Main.",
+      "system": "vmAdvanced",
+      "ioBindings": [],
+      "controllerPath": "localhost"
+    }
+  ]
+}

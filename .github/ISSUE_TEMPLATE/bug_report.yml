@@ -1,0 +1,39 @@
+name: Bug report
+description: Report a problem with the editor, simulator, or a controller.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use a blank project or an example from **Help → Examples** if possible.
+        Keep private ladder projects and settings local. Remove credentials, port names, network addresses, and personal paths from logs and screenshots.
+  - type: input
+    id: environment
+    attributes:
+      label: Version and operating system
+      description: Include the Rungbrandt release or commit if known.
+      placeholder: Windows 11, built from main
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Target
+      description: Specify the offline editor, simulator, or board model. For hardware, include the board package version and connection type if known.
+      placeholder: Arduino Nano V3, ATmega328P, USB
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Start with the project you opened. Include the relevant rung, instruction, or tag values.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+      description: What did you expect, and what happened instead? Include any relevant error message.
+    validations:
+      required: true

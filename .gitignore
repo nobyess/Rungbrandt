@@ -1,0 +1,24 @@
+**/bin/
+**/obj/
+.vs/
+*.user
+*.tmp
+/firmware/artifacts/
+/firmware/build/
+/firmware/local/
+/firmware/sdkconfig
+/firmware/sdkconfig.old
+
+# Release build and packaging output
+/artifacts/
+/dist/
+
+# Keep controller projects private by default. Only include reviewed examples.
+*.ladder.json
+!/samples/Air Handler Simulator.ladder.json
+!/samples/Batch Counter.ladder.json
+!/samples/Car Wash Sequencer.ladder.json
+!/samples/ESP32 Capacity Bench.ladder.json
+!/samples/Nano Supply Fan.ladder.json
+!/samples/Supply Fan.ladder.json
+!/samples/Traffic Light Sequencer.ladder.json

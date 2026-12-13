@@ -1,0 +1,297 @@
+{
+  "formatVersion": 2,
+  "id": "00000064-0000-0000-0000-000000000000",
+  "revision": "15c7bb39-486d-4397-9c77-a54aad8b02fb",
+  "name": "Supply Fan",
+  "customTypes": [
+    {
+      "id": "0000006e-0000-0000-0000-000000000000",
+      "name": "FAN_STATUS",
+      "members": [
+        {
+          "id": "0000006f-0000-0000-0000-000000000000",
+          "name": "StatusWord",
+          "type": {
+            "typeId": "00000004-0000-0000-0000-000000000000"
+          },
+          "description": "Bit 0 indicates run feedback",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "00000070-0000-0000-0000-000000000000",
+      "name": "FAN_DATA",
+      "members": [
+        {
+          "id": "00000071-0000-0000-0000-000000000000",
+          "name": "Status",
+          "type": {
+            "typeId": "0000006e-0000-0000-0000-000000000000"
+          },
+          "description": "Fan status fields",
+          "readOnly": false
+        }
+      ]
+    }
+  ],
+  "globalTags": [
+    {
+      "id": "00000078-0000-0000-0000-000000000000",
+      "name": "Fan_Request",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Request to run the supply fan",
+      "value": {}
+    },
+    {
+      "id": "00000079-0000-0000-0000-000000000000",
+      "name": "Fan_Proven",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "ioScope": "input",
+      "description": "Run feedback from the supply fan",
+      "value": {}
+    },
+    {
+      "id": "0000007a-0000-0000-0000-000000000000",
+      "name": "Fan_Command",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "ioScope": "output",
+      "description": "Command to run the supply fan",
+      "value": {}
+    },
+    {
+      "id": "0000007b-0000-0000-0000-000000000000",
+      "name": "Fan_Proof_Alarm",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Run feedback missing for five seconds",
+      "value": {}
+    },
+    {
+      "id": "0000007c-0000-0000-0000-000000000000",
+      "name": "FanIndex",
+      "type": {
+        "typeId": "00000004-0000-0000-0000-000000000000"
+      },
+      "description": "Selected fan record",
+      "value": {
+        "scalar": "0"
+      }
+    },
+    {
+      "id": "0000007d-0000-0000-0000-000000000000",
+      "name": "Fans",
+      "type": {
+        "typeId": "00000070-0000-0000-0000-000000000000",
+        "length": 4
+      },
+      "description": "Indexed fan status records",
+      "value": {}
+    }
+  ],
+  "routines": [
+    {
+      "id": "00000082-0000-0000-0000-000000000000",
+      "name": "Main",
+      "privateTags": [
+        {
+          "id": "00000083-0000-0000-0000-000000000000",
+          "name": "ProofTimer",
+          "type": {
+            "typeId": "00000014-0000-0000-0000-000000000000"
+          },
+          "description": "Time allowed for run feedback",
+          "value": {
+            "members": {
+              "0000001e-0000-0000-0000-000000000000": {
+                "scalar": "5000"
+              }
+            }
+          }
+        }
+      ],
+      "rungs": [
+        {
+          "id": "00000084-0000-0000-0000-000000000000",
+          "comment": "Command the fan and time missing run feedback.",
+          "body": {
+            "id": "00000085-0000-0000-0000-000000000000",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "00000078-0000-0000-0000-000000000000",
+                    "steps": []
+                  }
+                },
+                "id": "00000086-0000-0000-0000-000000000000"
+              },
+              {
+                "kind": "branch",
+                "paths": [
+                  {
+                    "id": "00000088-0000-0000-0000-000000000000",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "OTE",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "0000007a-0000-0000-0000-000000000000",
+                            "steps": []
+                          }
+                        },
+                        "id": "00000089-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "0000008a-0000-0000-0000-000000000000",
+                    "elements": [
+                      {
+                        "kind": "instruction",
+                        "definition": "XIO",
+                        "operands": {
+                          "Tag": {
+                            "tagId": "00000079-0000-0000-0000-000000000000",
+                            "steps": []
+                          }
+                        },
+                        "id": "0000008b-0000-0000-0000-000000000000"
+                      },
+                      {
+                        "kind": "instruction",
+                        "definition": "TON",
+                        "operands": {
+                          "Timer": {
+                            "tagId": "00000083-0000-0000-0000-000000000000",
+                            "steps": []
+                          }
+                        },
+                        "id": "0000008c-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                ],
+                "id": "00000087-0000-0000-0000-000000000000"
+              }
+            ]
+          }
+        },
+        {
+          "id": "0000008d-0000-0000-0000-000000000000",
+          "comment": "Raise the alarm after five seconds without feedback.",
+          "body": {
+            "id": "0000008e-0000-0000-0000-000000000000",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "00000083-0000-0000-0000-000000000000",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "00000022-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "0000008f-0000-0000-0000-000000000000"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "0000007b-0000-0000-0000-000000000000",
+                    "steps": []
+                  }
+                },
+                "id": "00000090-0000-0000-0000-000000000000"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "00000096-0000-0000-0000-000000000000",
+      "name": "Status",
+      "privateTags": [],
+      "rungs": [
+        {
+          "id": "00000097-0000-0000-0000-000000000000",
+          "comment": "Copy run feedback to bit 0 of the selected fan’s status word.",
+          "body": {
+            "id": "00000098-0000-0000-0000-000000000000",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "00000079-0000-0000-0000-000000000000",
+                    "steps": []
+                  }
+                },
+                "id": "00000099-0000-0000-0000-000000000000"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "0000007d-0000-0000-0000-000000000000",
+                    "steps": [
+                      {
+                        "kind": "index",
+                        "indexTagId": "0000007c-0000-0000-0000-000000000000"
+                      },
+                      {
+                        "kind": "member",
+                        "memberId": "00000071-0000-0000-0000-000000000000"
+                      },
+                      {
+                        "kind": "member",
+                        "memberId": "0000006f-0000-0000-0000-000000000000"
+                      },
+                      {
+                        "kind": "bit",
+                        "bit": 0
+                      }
+                    ]
+                  }
+                },
+                "id": "0000009a-0000-0000-0000-000000000000"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ioBindings": [],
+  "activeBuildTargetId": "a3f99738-3098-4bab-b594-b9e4db57d13f",
+  "buildTargets": [
+    {
+      "id": "a3f99738-3098-4bab-b594-b9e4db57d13f",
+      "name": "Simulator",
+      "description": "",
+      "system": "vmAdvanced",
+      "ioBindings": [],
+      "controllerPath": "localhost"
+    }
+  ],
+  "controllerPath": "localhost"
+}
