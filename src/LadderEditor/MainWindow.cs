@@ -112,15 +112,16 @@ public sealed partial class MainWindow : Window
         !BuildSummaryVersions().SequenceEqual(_savedBuildVersions) || _buildTargetView?.HasPendingWifiSettings == true;
 
     public MainWindow(string? path = null) : this(path, SimulatorStorage.DefaultPath, RibbonFavorites.DefaultPath,
-        RecentProjects.DefaultPath, ToolchainSettingsStore.DefaultPath) { }
+        RecentProjects.DefaultPath, ToolchainSettingsStore.DefaultPath, FirstRunNotice.DefaultPath) { }
 
     internal MainWindow(string? path, string simulatorStoragePath) : this(path, simulatorStoragePath,
         Path.Combine(Path.GetDirectoryName(Path.GetFullPath(simulatorStoragePath))!, "ribbon-favorites.json"),
         Path.Combine(Path.GetDirectoryName(Path.GetFullPath(simulatorStoragePath))!, "recent-projects.json"),
-        Path.Combine(Path.GetDirectoryName(Path.GetFullPath(simulatorStoragePath))!, "build-tools.json")) { }
+        Path.Combine(Path.GetDirectoryName(Path.GetFullPath(simulatorStoragePath))!, "build-tools.json"),
+        Path.Combine(Path.GetDirectoryName(Path.GetFullPath(simulatorStoragePath))!, "first-run-notice.txt")) { }
 
     private MainWindow(string? path, string simulatorStoragePath, string ribbonFavoritesPath, string recentProjectsPath,
-        string toolchainSettingsPath)
+        string toolchainSettingsPath, string noticePath)
     {
         _simulatorStoragePath = simulatorStoragePath;
         Favorites = new(ribbonFavoritesPath);
@@ -190,12 +191,14 @@ public sealed partial class MainWindow : Window
         var help = new MenuItem
         {
             Header = "_Help",
-            ItemsSource = new[]
+            ItemsSource = new object[]
             {
                 quickStart,
                 Item("_Manual…", async () => await OpenManualAsync()),
                 instructionHelp,
-                examples
+                examples,
+                new Separator(),
+                Item("_About Rungbrandt…", async () => await new AboutDialog(this).ShowDialog(this))
             }
         };
         help.SubmenuOpened += (_, _) =>
@@ -310,8 +313,19 @@ public sealed partial class MainWindow : Window
         }, handledEventsToo: true);
         AddHandler(PointerPressedEvent, TrackNavigationPress, RoutingStrategies.Tunnel);
         AddHandler(PointerReleasedEvent, ActivateNavigationClick, RoutingStrategies.Bubble, handledEventsToo: true);
-        Opened += (_, _) =>
+        Opened += async (_, _) =>
         {
+            var notice = new FirstRunNotice(noticePath);
+            if (!notice.IsAcknowledged)
+            {
+                if (!await new AboutDialog(this, firstRun: true).ShowDialog<bool>(this))
+                {
+                    Close();
+                    return;
+                }
+                if (!notice.TryAcknowledge())
+                    Status("Could not save your acknowledgment. The beta warning will appear again next time.");
+            }
             FocusWorkspace();
             _ = DiscoverBuildToolsAsync();
         };
@@ -678,7 +692,8 @@ public sealed partial class MainWindow : Window
             QueueWatchRefresh();
         }
         _navigation.SelectedItem = FindNavigationItem(page);
-        if (content is LadderView ladder)
+        // At startup, Opened gives the workspace focus after the beta notice closes.
+        if (IsVisible && content is LadderView ladder)
             Dispatcher.UIThread.Post(() =>
             {
                 if (ReferenceEquals(_workspace.Content, ladder)) ladder.FocusCanvas();

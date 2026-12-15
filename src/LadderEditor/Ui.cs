@@ -15,6 +15,13 @@ internal static class Ui
         return button;
     }
 
+    public static HyperlinkButton Link(string label, string url)
+    {
+        var link = new HyperlinkButton { Content = label, NavigateUri = new Uri(url), Padding = new Thickness(0), MinHeight = 0 };
+        ShellStyle.LinkColor(link);
+        return link;
+    }
+
     public static TextBlock Text(string label, bool bold = false) => new()
     {
         Text = label,

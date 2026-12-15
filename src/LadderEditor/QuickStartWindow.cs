@@ -121,8 +121,8 @@ internal sealed class QuickStartWindow : Window
     {
         var links = new WrapPanel { ItemSpacing = 14, LineSpacing = 4 };
         links.Children.Add(ArduinoIdeLink("Arduino IDE 2"));
-        links.Children.Add(Link("Arduino CLI", "https://docs.arduino.cc/arduino-cli/installation/"));
-        links.Children.Add(Link("ESP32 setup", "https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html"));
+        links.Children.Add(Ui.Link("Arduino CLI", "https://docs.arduino.cc/arduino-cli/installation/"));
+        links.Children.Add(Ui.Link("ESP32 setup", "https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html"));
         return SettingsLayout.Card("Set up Arduino", new StackPanel
         {
             Spacing = 6,
@@ -135,14 +135,7 @@ internal sealed class QuickStartWindow : Window
         });
     }
 
-    internal static HyperlinkButton ArduinoIdeLink(string label) => Link(label, "https://www.arduino.cc/en/software/");
-
-    private static HyperlinkButton Link(string label, string url)
-    {
-        var link = new HyperlinkButton { Content = label, NavigateUri = new Uri(url), Padding = new Thickness(0), MinHeight = 0 };
-        ShellStyle.LinkColor(link);
-        return link;
-    }
+    internal static HyperlinkButton ArduinoIdeLink(string label) => Ui.Link(label, "https://www.arduino.cc/en/software/");
 
     private static TextBlock Text(string value) => new()
     {

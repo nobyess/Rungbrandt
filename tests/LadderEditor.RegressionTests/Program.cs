@@ -15,6 +15,7 @@ internal static class Program
         (string Name, Action Test)[] cases =
         [
             ("The manual covers every instruction and its operands", ManualCases.CatalogCoverage),
+            ("The first-run notice requires explicit acknowledgment per user", FirstRunNoticeCases.Acknowledgment),
             ("Target switching preserves per-target mappings and address", ProjectCases.SwitchTargets),
             ("Board maps preserve Nano and DevKitC header wiring and orientation", BoardPinoutCases.BuiltInMaps),
             ("AVR layouts expose the right contacts and enforce digital pin ownership", BoardPinoutCases.AvrLayouts),

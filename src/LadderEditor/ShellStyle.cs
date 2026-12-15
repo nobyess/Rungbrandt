@@ -590,6 +590,14 @@ internal static partial class ShellStyle
 
     public static void Muted(TextBlock text) => text.Bind(TextBlock.ForegroundProperty, Resource(ControllerInactiveText));
 
+    public static Control WarningLabel(string message)
+    {
+        var text = Ui.Text(message, bold: true);
+        text.TextWrapping = TextWrapping.Wrap;
+        text.Bind(TextBlock.ForegroundProperty, Resource(ControllerStoppedText));
+        return IconLabel(text, ShellIcon.Warning, 16);
+    }
+
     public static void ColorTreeGuide(TemplatedControl guide) => guide.Bind(TemplatedControl.ForegroundProperty, Resource(TreeGuideStroke));
 
     public static IDisposable ColorIoTagName(TextBlock label, bool input) =>

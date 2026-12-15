@@ -4,6 +4,7 @@
     <OutputType>WinExe</OutputType>
     <AssemblyName>Rungbrandt</AssemblyName>
     <Product>Rungbrandt</Product>
+    <InformationalVersion Condition="'$(Version)' == ''">Development</InformationalVersion>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

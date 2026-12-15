@@ -31,8 +31,10 @@
   .menu, footer { grid-column: 1 / -1; padding: 0 10px; gap: 12px; border-bottom: 1px solid var(--line); }
   .menu button { background: transparent; border: 0; padding: 0; }
   #helpMenu { position: fixed; inset: 34px auto auto 69px; margin: 0; padding: 5px 0; min-width: 143px; color: inherit; border: 1px solid var(--line); border-radius: 5px; background: light-dark(#f1f1f1, #2b2b2b); }
-  #helpMenu a:not([hidden]) { display: flex; justify-content: space-between; padding: 4px 12px; color: inherit; text-decoration: none; }
-  #helpMenu a:hover { background: var(--hover); }
+  #helpMenu a:not([hidden]), #showAbout { display: flex; justify-content: space-between; padding: 4px 12px; color: inherit; text-decoration: none; }
+  #helpMenu a:hover, #showAbout:hover { background: var(--hover); }
+  #helpMenu hr { margin-inline: 12px; }
+  #showAbout { width: 100%; height: auto; border-radius: 0; }
   footer { border-top: 1px solid var(--line); border-bottom: none; justify-content: space-between; }
   aside { background: var(--sidebar); border-right: 1px solid var(--line); overflow: auto; }
   header { height: 45px; padding: 8px; background: var(--band); border-bottom: 1px solid var(--line); font-weight: 600; }
@@ -77,6 +79,20 @@
   dialog { width: 458px; color: inherit; background: light-dark(#eceef2, #25272b); padding: 16px; border: 1px solid var(--line); border-radius: 6px; }
   dialog form { display: grid; gap: 9px; }
   dialog .row { justify-content: end; }
+  #about { width: 452px; padding: 0; }
+  #about::backdrop { background: #0004; }
+  #about .identity { display: flex; gap: 12px; align-items: center; background: var(--band); padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  #about h2 { margin: 0; font-size: 20px; font-weight: 600; }
+  #about small, #about dt { font-size: inherit; color: light-dark(#536275, #a1abba); }
+  #about dl { margin: 0 0 0 auto; display: grid; grid-template-columns: auto auto; gap: 3px 10px; max-width: 190px; overflow-wrap: anywhere; }
+  #about dd { margin: 0; }
+  #about section { padding: 14px 16px; }
+  #about strong { display: flex; align-items: center; gap: 7px; color: light-dark(#8b5206, #e9bd6a); font-weight: 600; }
+  #about p { margin: 8px 0 0; }
+  #about footer { padding: 10px 16px; gap: 6px; background: var(--band); }
+  #about a { color: light-dark(#2370a2, #84c9fa); margin-right: auto; }
+  #about button { min-width: 68px; }
+  #about button[hidden] { display: none; }
   .split { flex: 1; min-height: 0; display: grid; grid-template-columns: 204px minmax(0,1fr); grid-template-rows: minmax(0,1fr); }
   .split aside { padding: 6px; }
   .split .pane[hidden] { display: none; }
@@ -105,6 +121,8 @@
     <a href="../docs/manual.html">Manual…</a>
     <a id="instructionHelp" href="../docs/manual.html#BTN" hidden>BTN Help… <span>F1</span></a>
     <a href="quick-start.html#sim">Examples <span>›</span></a>
+    <hr>
+    <button id="showAbout">About Rungbrandt…</button>
   </div>
 </div>
 <aside><header id="connection"><i data-icon="controller"></i><span>Offline</span><button id="connect" hidden>Connect</button></header>
@@ -120,6 +138,23 @@
 </aside>
 <main></main>
 <footer><span role="status">Offline</span><small>⚠ 0　⊗ 0</small></footer>
+<dialog id="about" aria-label="About Rungbrandt">
+  <div class="identity">
+    <img src="../src/LadderEditor/Assets/XicContact.ico" width="44" height="44" alt="">
+    <div><h2>Rungbrandt</h2><small>Designed by Noby Ess</small></div>
+    <dl><dt>Version</dt><dd>0.2.0-beta.1</dd><dt>Build</dt><dd>4524cb8</dd></dl>
+  </div>
+  <section>
+    <strong><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M8 1.5 L14.5 13.5 H1.5 Z M8 5.5 V9 M8 11 V11.25"/></svg>Beta software. Use Rungbrandt at your own risk.</strong>
+    <p>Rungbrandt can control physical equipment. Test your program in the simulator first. Do not rely on Rungbrandt for safety functions.</p>
+    <p>Rungbrandt is provided as is, without warranty. To the extent permitted by law, the authors and contributors accept no liability for injury, damage, or loss resulting from its use.</p>
+  </section>
+  <footer>
+    <a href="https://github.com/nobyess/Rungbrandt" target="_blank" rel="noopener">Rungbrandt on GitHub</a>
+    <button id="exit" hidden>Exit</button>
+    <button class="apply" id="dismiss">Close</button>
+  </footer>
+</dialog>
 <script>
   const theme = new URLSearchParams(location.search).get('theme');
   if (['dark', 'light'].includes(theme)) document.documentElement.style.colorScheme = theme;
@@ -136,13 +171,27 @@
     io: 'M4 4h8v8H4z M6 6h4v4H6z M2 6h2 M2 10h2 M12 6h2 M12 10h2 M6 2v2 M10 2v2 M6 12v2 M10 12v2'
   };
   const $ = selector => document.querySelector(selector);
+  function about(firstRun) {
+    const dialog = $('#about');
+    dialog.setAttribute('aria-label', firstRun ? 'Before you use Rungbrandt' : 'About Rungbrandt');
+    $('#exit').hidden = !firstRun;
+    $('#dismiss').textContent = firstRun ? 'I understand' : 'Close';
+    $('#exit').onclick = () => dialog.close('exit');
+    $('#dismiss').onclick = () => dialog.close('ok');
+    dialog.onclose = () => {
+      if (firstRun && dialog.returnValue !== 'ok') document.body.textContent = 'Rungbrandt closed.';
+    };
+    dialog.showModal();
+    $('#dismiss').focus();
+  }
+  $('#showAbout').onclick = () => { $('#helpMenu').hidePopover(); about(false); };
   $('#helpMenu').addEventListener('beforetoggle', () => {
     const selected = !!$('.rung span');
     $('#instructionHelp').hidden = !selected;
     $('#quickStart span').hidden = selected;
   });
   document.addEventListener('keydown', event => {
-    if (event.key !== 'F1' || event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) return;
+    if (event.key !== 'F1' || event.altKey || event.ctrlKey || event.shiftKey || event.metaKey || $('#about').open) return;
     event.preventDefault();
     location.href = $('.rung span') ? $('#instructionHelp').href : $('#quickStart').href;
   });
@@ -438,7 +487,7 @@
       $('.table[aria-pressed=true]').setAttribute('aria-pressed', false);
       item.setAttribute('aria-pressed', true);
       for (const i of [0,1,3]) fields[i].value = item.children[i].textContent;
-      $('.apply').onclick = () => { for (const i of [0,1,3]) item.children[i].textContent = fields[i].value; };
+      $('main .apply').onclick = () => { for (const i of [0,1,3]) item.children[i].textContent = fields[i].value; };
     });
     $('.table.item').click();
   }
@@ -462,5 +511,6 @@
   }
   if (location.hash === '#pid') show('types', true);
   else show(['#types', '#targets', '#ladder', '#global', '#private'].includes(location.hash) ? location.hash.slice(1) : 'routines');
+  if (location.hash === '#first-run' || location.hash === '#about') about(location.hash === '#first-run');
 </script>
 </html>

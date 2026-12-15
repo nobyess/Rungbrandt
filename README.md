@@ -2,6 +2,13 @@
 
 Rungbrandt is a Windows desktop environment for programming, testing, and monitoring PLCs with ladder logic. Write routines, define global and private tags, and test programs in a local simulator. Build and flash the same project for supported Arduino AVR and ESP32 boards, then monitor and write live tag values from the editor.
 
+> [!WARNING]
+> **Beta software. Use Rungbrandt at your own risk.**
+>
+> Rungbrandt can control physical equipment. Test your program in the simulator first. Do not rely on Rungbrandt for safety functions.
+>
+> Rungbrandt is provided as is, without warranty. To the extent permitted by law, the authors and contributors accept no liability for injury, damage, or loss resulting from its use. See the [MIT license](LICENSE).
+
 [Download the Windows beta](https://github.com/nobyess/Rungbrandt/releases/tag/v0.1.0-beta.1) · [Quick Start](docs/quick-start.md) · [Example projects](samples/)
 
 <picture>
