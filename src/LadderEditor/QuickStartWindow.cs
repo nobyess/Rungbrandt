@@ -53,7 +53,7 @@ internal sealed class QuickStartWindow : Window
         var close = Ui.Button("Close", Close);
         close.HorizontalAlignment = HorizontalAlignment.Right;
         var footer = Ui.Grid("*,Auto");
-        var hint = Text("Press F1 in the editor to reopen this guide.");
+        var hint = Text("Select a ladder instruction and press F1 for its manual page.");
         ShellStyle.Muted(hint);
         footer.Place(hint, 0);
         footer.Place(close, 1);

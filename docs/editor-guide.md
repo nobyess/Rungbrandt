@@ -1,6 +1,6 @@
 # Editor guide
 
-Press **F1** or choose **Help → Quick Start** for the [Quick Start guide](quick-start.md). It covers the simulator, your first rung and optional hardware setup.
+Choose **Help → Manual** to open the [offline manual](manual.html) in your browser. Select one ladder instruction and press **F1** to go straight to its page. Otherwise, **F1** opens the [Quick Start guide](quick-start.md), also available under **Help → Quick Start**.
 
 ## Edit the ladder
 

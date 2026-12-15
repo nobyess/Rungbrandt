@@ -185,10 +185,27 @@ public sealed partial class MainWindow : Window
             ItemsSource = BuiltInExamples.All.Select(example =>
                 Item(example.Name, () => OpenExample(example))).ToArray()
         };
+        var quickStart = Item("_Quick Start…", ShowQuickStart);
+        var instructionHelp = Item("", ShowContextHelp);
         var help = new MenuItem
         {
             Header = "_Help",
-            ItemsSource = new[] { Item("_Quick Start…", ShowQuickStart, Key.F1, KeyModifiers.None), examples }
+            ItemsSource = new[]
+            {
+                quickStart,
+                Item("_Manual…", async () => await OpenManualAsync()),
+                instructionHelp,
+                examples
+            }
+        };
+        help.SubmenuOpened += (_, _) =>
+        {
+            var instruction = SelectedInstruction;
+            quickStart.InputGesture = instruction is null ? new KeyGesture(Key.F1) : null;
+            instructionHelp.IsVisible = instruction is not null;
+            if (instruction is null) return;
+            instructionHelp.Header = $"{instruction.Name} Help…";
+            instructionHelp.InputGesture = new KeyGesture(Key.F1);
         };
         var menu = new Menu { ItemsSource = new[] { file, edit, help } };
         menu.Closed += (_, _) =>
@@ -333,6 +350,34 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    private InstructionDefinition? SelectedInstruction => (_workspace.Content as LadderView)?.SelectedInstruction;
+
+    private void ShowContextHelp()
+    {
+        if (SelectedInstruction is { } instruction) _ = OpenManualAsync(instruction);
+        else ShowQuickStart();
+    }
+
+    private async Task OpenManualAsync(InstructionDefinition? instruction = null)
+    {
+        var manual = new FileInfo(Path.Combine(AppContext.BaseDirectory, "Help", "manual.html"));
+        try
+        {
+            if (!manual.Exists)
+            {
+                Status($"Manual not found at {manual.FullName}.");
+                return;
+            }
+            var file = instruction is null ? manual : ManualHelp.TopicLink(manual, instruction);
+            if (!await Launcher.LaunchFileInfoAsync(file))
+                Status($"Open the manual in a browser from {file.FullName}.");
+        }
+        catch (Exception error) when (IsFileError(error) || error is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            Status($"Could not open the manual. {error.Message}");
+        }
+    }
+
     private void ShowQuickStart()
     {
         if (_quickStart is not null)
@@ -366,6 +411,12 @@ public sealed partial class MainWindow : Window
 
     private void OnShortcut(object? sender, KeyEventArgs args)
     {
+        if (args.Key == Key.F1 && args.KeyModifiers == KeyModifiers.None)
+        {
+            args.Handled = true;
+            ShowContextHelp();
+            return;
+        }
         if ((args.Key is Key.Z or Key.Y) && args.Source is TextBox) return;
         foreach (var shortcut in _shortcuts)
         {

@@ -29,6 +29,10 @@
   :focus-visible { outline: 2px solid var(--edge); outline-offset: 1px; }
   svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.4; }
   .menu, footer { grid-column: 1 / -1; padding: 0 10px; gap: 12px; border-bottom: 1px solid var(--line); }
+  .menu button { background: transparent; border: 0; padding: 0; }
+  #helpMenu { position: fixed; inset: 34px auto auto 69px; margin: 0; padding: 5px 0; min-width: 143px; color: inherit; border: 1px solid var(--line); border-radius: 5px; background: light-dark(#f1f1f1, #2b2b2b); }
+  #helpMenu a:not([hidden]) { display: flex; justify-content: space-between; padding: 4px 12px; color: inherit; text-decoration: none; }
+  #helpMenu a:hover { background: var(--hover); }
   footer { border-top: 1px solid var(--line); border-bottom: none; justify-content: space-between; }
   aside { background: var(--sidebar); border-right: 1px solid var(--line); overflow: auto; }
   header { height: 45px; padding: 8px; background: var(--band); border-bottom: 1px solid var(--line); font-weight: 600; }
@@ -95,7 +99,14 @@
   .rung span { text-align: center; white-space: pre-line; padding: 6px; margin-bottom: 14px; background: var(--selected); border-radius: 4px; }
   @media (max-width: 960px) { .fields { grid-template-columns: 1fr 1fr; } }
 </style>
-<div class="menu">File <span>Edit</span> Help</div>
+<div class="menu">File <span>Edit</span><button popovertarget="helpMenu">Help</button>
+  <div id="helpMenu" popover>
+    <a id="quickStart" href="quick-start.html">Quick Start… <span>F1</span></a>
+    <a href="../docs/manual.html">Manual…</a>
+    <a id="instructionHelp" href="../docs/manual.html#BTN" hidden>BTN Help… <span>F1</span></a>
+    <a href="quick-start.html#sim">Examples <span>›</span></a>
+  </div>
+</div>
 <aside><header id="connection"><i data-icon="controller"></i><span>Offline</span><button id="connect" hidden>Connect</button></header>
   <nav aria-label="Project">
     <span><i data-icon="cross"></i>Cross Reference</span><hr>
@@ -125,6 +136,16 @@
     io: 'M4 4h8v8H4z M6 6h4v4H6z M2 6h2 M2 10h2 M12 6h2 M12 10h2 M6 2v2 M10 2v2 M6 12v2 M10 12v2'
   };
   const $ = selector => document.querySelector(selector);
+  $('#helpMenu').addEventListener('beforetoggle', () => {
+    const selected = !!$('.rung span');
+    $('#instructionHelp').hidden = !selected;
+    $('#quickStart span').hidden = selected;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'F1' || event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) return;
+    event.preventDefault();
+    location.href = $('.rung span') ? $('#instructionHelp').href : $('#quickStart').href;
+  });
   const icon = name => '<svg aria-hidden="true" viewBox="0 0 16 16"><path d="' + paths[name] + '"/></svg>';
   document.querySelectorAll('[data-icon]').forEach(el => el.outerHTML = icon(el.dataset.icon));
   const trash = label => '<button class="delete">' + icon('trash') + label + '</button>';

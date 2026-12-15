@@ -135,6 +135,7 @@ dotnet run --project tests/LadderEditor.MegaRbpTests
 dotnet run --project tests/LadderEditor.Esp32RbpTests
 ```
 
+- [Rungbrandt manual](docs/manual.html) includes illustrated ladder basics and an instruction index. In a source build, choose **Help → Manual**. To read it from a checkout, open the HTML file in a browser.
 - [Editor guide](docs/editor-guide.md) covers the ladder, tags, diagnostics, simulator, and hardware deployment.
 - [Example projects](samples/) include the built-in simulator examples and Nano bench project.
 - [Regression checks](tests/README.md) describes optional host-built firmware tests.

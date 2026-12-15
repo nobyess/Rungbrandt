@@ -133,6 +133,7 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
     }
 
     internal bool ShowsInstructionRibbon => _ribbon.IsVisible;
+    internal InstructionDefinition? SelectedInstruction { get; private set; }
 
     internal bool FocusCanvas() => _canvas.Focus();
 
@@ -299,6 +300,7 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
     private void RefreshSelection()
     {
         _selectionVersion++;
+        SelectedInstruction = null;
         var (rung, path) = Location();
         var index = PathInsertionIndex(path);
         var target = _branchTarget;
@@ -334,6 +336,7 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
         }
         else if (selected.Count == 1 && selected[0] is Instruction instruction && Catalog.Instruction(instruction.Definition) is { } definition)
         {
+            SelectedInstruction = definition;
             deleteTip = $"Delete the selected {definition.Name} instruction";
             var row = new WrapPanel { ItemSpacing = 6, LineSpacing = 4 };
             row.Children.Add(Ui.Text(definition.Name, true));

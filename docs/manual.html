@@ -1,0 +1,1105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Rungbrandt Manual</title>
+<style>
+:root {
+  --paper:#fff; --band:#f3f6f9; --sidebar:#eef2f6; --line:#d2dce5; --ink:#182b3e;
+  --muted:#486076; --link:#075f9b; --blue:#136ca9; --pale:#deefff; --green:#007355; --wash:#e0f5ec;
+  --wire:#627a8f; --mono:Consolas,"Liberation Mono",monospace;
+  font:16px/1.48 "Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--paper);
+}
+@media screen and (prefers-color-scheme:dark) {
+  :root {
+    --paper:#202328; --band:#272c33; --sidebar:#191c21; --line:#3e4854; --ink:#edf3f9;
+    --muted:#aebfce; --link:#88ccff; --blue:#6dbbfa; --pale:#153e60; --green:#63dfb4; --wash:#164638;
+    --wire:#98afc4;
+  }
+}
+* { box-sizing:border-box }
+body,h1,h2,h3,p,figure,ol,ul { margin:0 }
+a { color:var(--link); text-decoration:underline; text-underline-offset:3px }
+button,input { font:inherit; color:inherit }
+button { background:var(--paper); border:1px solid var(--line); border-radius:5px; padding:5px 12px; cursor:pointer; font-weight:600 }
+button:hover, nav a:hover, .index a:hover, .jump:hover { background:var(--pale); color:var(--link) }
+a:focus-visible,button:focus-visible,input:focus-visible { outline:3px solid var(--blue); outline-offset:2px }
+[hidden] { display:none !important }
+code { font:600 .93em var(--mono); overflow-wrap:anywhere; color:var(--link) }
+strong,h1,h2,h3 { font-weight:650 }
+aside { background:var(--sidebar); border-right:1px solid var(--line); position:fixed; inset:0 auto 0 0; width:275px; display:flex; flex-direction:column }
+.brand { font-weight:650; display:flex; gap:10px; align-items:center; text-decoration:none; color:var(--ink); font-size:18px; padding:21px 19px 15px }
+.brand span { font-weight:400; color:var(--muted); font-size:15px }
+.search { padding:0 16px 15px; border-bottom:1px solid var(--line) }
+#query { width:100%; border-radius:5px; border:1px solid var(--line); padding:8px 10px; background:var(--paper); font-size:14px }
+nav { padding:10px 10px 32px; overflow:auto; font-size:14px; scrollbar-width:thin }
+nav a { text-decoration:none; color:var(--ink); border-radius:4px; display:flex; align-items:baseline; padding:6px 10px; gap:8px; line-height:1.32 }
+nav a[aria-current] { color:var(--link); background:var(--pale); box-shadow:inset 3px 0 var(--blue); font-weight:600 }
+nav b { font:600 14px var(--mono); flex:none; width:55px }
+nav .topic { font-size:12px; margin:16px 10px 5px; color:var(--muted); text-transform:uppercase; letter-spacing:.095em; font-weight:650 }
+nav .topic:first-child { margin-top:4px }
+nav .empty { padding:12px; color:var(--muted) }
+main { margin-left:275px }
+.toolbar { position:sticky; top:0; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:18px; font-size:14px; background:var(--paper); z-index:1; padding:12px clamp(16px,4vw,60px) }
+.toolbar a { text-decoration:none; font-weight:600 }
+.toolbar span { color:var(--muted); margin-right:auto; font-variant-numeric:tabular-nums }
+#contents { display:none }
+#pages { max-width:850px; padding:clamp(20px,4vw,52px) clamp(16px,4vw,55px) 32px; margin:auto }
+article { display:none }
+article.current { display:block }
+.kicker { display:flex; align-items:center; gap:10px; font-weight:650; color:var(--link); font-size:13px; letter-spacing:.09em; text-transform:uppercase; margin-bottom:11px }
+.kicker::before { content:""; height:3px; width:24px; background:var(--blue) }
+h1 { font-size:clamp(28px,3.4vw,40px); line-height:1.14; letter-spacing:-.03em; margin:0 0 15px; text-wrap:balance }
+h1:focus { outline:none }
+h1 code { font-size:1em; margin-right:.38em }
+.ref h1 { font-size:clamp(25px,3vw,34px) }
+h2 { font-size:21px; line-height:1.28; margin:26px 0 9px; letter-spacing:-.015em }
+.lead { font-size:18px; line-height:1.46; color:var(--muted); margin-bottom:20px }
+p + p { margin-top:11px }
+ol,ul { padding-left:23px }
+li { padding-left:4px; margin:7px 0 }
+li::marker { font-weight:650; color:var(--link) }
+figure { margin:12px 0 15px; break-inside:avoid }
+.drawing { background:var(--band); border:1px solid var(--line); border-radius:7px; padding:10px 14px }
+.drawing svg { display:block; width:100%; max-width:640px; margin:auto; overflow:visible }
+svg text { font:600 16px var(--mono); fill:var(--ink) }
+svg text.op { fill:var(--link); font-size:15px }
+svg text.small { fill:var(--muted); font-size:14px; font-weight:400 }
+svg .on { fill:var(--green) }
+figcaption { margin-top:10px }
+.try { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:6px 0 2px; font-size:14px }
+.try button { font-family:var(--mono); min-width:84px }
+.try button[aria-pressed=true] { color:var(--green); background:var(--wash); border-color:var(--green) }
+.try output { margin-left:auto; color:var(--muted); font-weight:600 }
+.try output.on { color:var(--green) }
+.tip { margin:20px 0; border-left:3px solid var(--blue); padding:11px 15px; background:var(--band); border-radius:0 5px 5px 0 }
+table { width:100%; border-collapse:collapse; text-align:left; line-height:1.35; font-size:15px }
+th,td { padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top }
+th { background:var(--band); font-size:.9em; color:var(--muted); font-weight:650 }
+p + table { margin-top:10px }
+td:first-child { font-weight:600 }
+#projects td:last-child, article:not(.ref) td:first-child { white-space:nowrap }
+.ref th:first-child { width:24% }
+.ref th:nth-child(2) { width:20% }
+.ref td:nth-child(2) { font-family:var(--mono); font-size:.95em; color:var(--muted) }
+.related { display:flex; gap:10px 15px; align-items:baseline; flex-wrap:wrap; font-size:15px; color:var(--muted); margin-top:22px }
+.related a { font-weight:600 }
+.jump { display:flex; align-items:baseline; justify-content:space-between; border-bottom:1px solid var(--line); text-decoration:none; padding:9px 0; font-weight:600; gap:14px }
+.jump small { font-weight:400; color:var(--muted) }
+.index { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:24px }
+.index a { text-decoration:none; display:flex; gap:7px; align-items:baseline; font-size:14px; color:var(--ink); padding:7px 0; border-bottom:1px solid var(--line) }
+.index code { min-width:58px; font-size:1em }
+.index span { margin-left:auto; color:var(--muted); font-variant-numeric:tabular-nums }
+footer { display:flex; align-items:baseline; justify-content:space-between; border-top:1px solid var(--line); padding-top:17px; margin-top:30px; gap:12px; font-size:14px }
+footer a { font-weight:600; text-decoration:none }
+footer a:last-child { margin-left:auto; text-align:right }
+.folio { display:none }
+@media screen and (max-width:960px) { .index { grid-template-columns:1fr } }
+@media screen and (max-width:800px) {
+  aside { display:none; width:100%; inset:55px 0 0; z-index:2; border:0 }
+  aside.open { display:flex }
+  #contents { display:block }
+  main { margin-left:0 }
+  .toolbar { gap:12px; padding:9px 14px; height:55px }
+  .brand { padding-top:14px }
+  body.browsing { overflow:hidden }
+}
+@media screen and (max-width:520px) {
+  body { font-size:15px }
+  .toolbar span { display:none }
+  .toolbar a { margin-left:auto }
+  .toolbar { font-size:13px; gap:7px }
+  .lead { font-size:16px }
+  .drawing { padding:6px }
+  table { font-size:13px; overflow-wrap:anywhere }
+  td,th { padding:7px 4px }
+  #projects table, #projects tbody, .ref table, .ref tbody { display:block }
+  #projects thead, .ref thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  #projects tr, .ref tr { display:grid; grid-template-columns:1fr auto; gap:2px 10px; padding:7px 0; border-bottom:1px solid var(--line) }
+  #projects td, .ref td { padding:0; border:0 }
+  .ref td:last-child, #projects td:nth-child(2) { grid-column:1/-1 }
+  #projects td:last-child { grid-column:2; grid-row:1 }
+  #online td:first-child { white-space:normal }
+  .ref td:nth-child(2) { color:var(--link) }
+  .ref table { font-size:14px }
+  .try { font-size:12px; gap:6px }
+  .try button { min-width:66px; padding:6px 8px }
+  svg text { font-size:17px }
+  svg text.small { font-size:15px }
+}
+@page { size:7.5in 10in; margin:0 }
+@media print {
+  body { print-color-adjust:exact; -webkit-print-color-adjust:exact; font-size:15px; line-height:1.43 }
+  main,#pages { margin:0; padding:0; max-width:none }
+  aside,.toolbar,footer,.try,.screen { display:none !important }
+  article { display:block; position:relative; height:959px; padding:40px 48px 76px; break-after:page }
+  article:last-child { break-after:auto }
+  h1 { font-size:35px; margin-bottom:12px }
+  .ref h1 { font-size:31px }
+  h2 { font-size:19px; margin:20px 0 8px }
+  .lead { font-size:17px; margin-bottom:16px }
+  a { text-decoration:none }
+  .tip { margin:16px 0 }
+  .drawing { padding:10px 13px }
+  .related { font-size:14px }
+  .folio { display:flex; position:absolute; left:48px; right:48px; bottom:32px; border-top:1px solid var(--line); padding-top:10px;
+           font-weight:600; font-size:13px; color:var(--muted); gap:17px }
+  .folio b { margin-left:auto; font-variant-numeric:tabular-nums }
+  table { font-size:14px }
+  th,td { padding:8px }
+  .jump { padding:5px 0 }
+  #basics li { margin:5px 0 }
+  #basics .drawing svg { max-width:530px }
+  #paths .drawing svg { max-width:530px }
+  .ref[data-section="Interface"] :is(th,td) { padding:4px 8px }
+  .ref[data-section="Interface"] .drawing svg { max-width:474px }
+  .ref[data-section="Interface"] .drawing { padding:4px 12px }
+  .ref[data-section="Interface"] :is(h2,.lead,.tip,.related,figure) { margin:10px 0 }
+  .ref[data-section="Interface"] .tip { padding:7px 12px }
+  .index { column-gap:20px }
+  .index a { padding:6px 0; font-size:13px; line-height:1.31; gap:5px }
+  .index code { min-width:51px }
+}
+</style>
+</head>
+<body>
+<aside id="sidebar">
+  <a href="#using" class="brand">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#133653"/><path d="M4 16H12M20 16H28M12 8V24M20 8V24" stroke="#a2deff" stroke-width="2.2"/></svg>
+    Rungbrandt <span>Manual</span>
+  </a>
+  <div class="search"><input type="search" id="query" aria-label="Search the manual" placeholder="Search the manual" autocomplete="off"></div>
+  <nav aria-label="Manual contents" id="nav"></nav>
+</aside>
+<main>
+  <div class="toolbar">
+    <button type="button" id="contents" aria-controls="sidebar" aria-expanded="false">Contents</button>
+    <span id="position"></span>
+    <a href="#index">Instruction index</a>
+    <button type="button" id="print">Print manual</button>
+  </div>
+  <div id="pages">
+    <article id="using" data-section="Using Rungbrandt" class="current">
+      <h1>Using Rungbrandt</h1>
+      <p class="lead">Write a ladder program on your computer and run it on a board or in the built-in simulator. You can try the simulator without installing Arduino tools.</p>
+      <h2>Run the Batch Counter</h2>
+      <ol>
+        <li>Open <strong>Help → Examples → Batch Counter</strong>. You get an editable copy. Use <strong>File → Save As</strong> if you want to keep it.</li>
+        <li>In the sidebar, choose <strong>Build and Connect → Simulator</strong>. Leave Port/Address set to <code>localhost</code>.</li>
+        <li>Choose <strong>Build &amp; Download</strong>, then <strong>Download</strong>. This replaces the simulator’s current program and values. Confirm, then choose <strong>OK</strong> to start the program.</li>
+        <li>Open <strong>Routines → Main</strong>. Turn <code>Part_Sensor</code> on and off three times. Watch <code>Parts.ACC</code> go from 0 to 3.</li>
+      </ol>
+      <figure>
+        <div class="drawing" id="batch"></div>
+        <figcaption>On the third count, <code>Parts.DN</code> turns on. This rung lights <code>Batch_Complete</code>. Hold <code>Reset_Batch</code> briefly to clear the count.</figcaption>
+      </figure>
+      <h2>Where to go next</h2>
+      <a class="jump" href="#projects">Projects and tags <small>2</small></a>
+      <a class="jump" href="#targets">Build and Connect <small>3</small></a>
+      <a class="jump" href="#online">Working online <small>4</small></a>
+      <a class="jump" href="#basics">Ladder Basics <small>5</small></a>
+      <a class="jump" href="#paths">Series and parallel paths <small>6</small></a>
+      <a class="jump" href="#index">Instruction index <small>7</small></a>
+    </article>
+    <article id="projects" data-section="Using Rungbrandt">
+      <h1>Projects and tags</h1>
+      <p class="lead">A project holds your routines, tags and target settings. Save it with <strong>Ctrl+S</strong>. Project files end in <code>.ladder.json</code>.</p>
+      <h2>Find your way around</h2>
+      <p>Open <strong>Project</strong> to set the name, description and arithmetic version. Choose <strong>Apply</strong> to accept edits, then save the file.</p>
+      <p>A <strong>routine</strong> is a set of rungs. A new project starts with one routine, <strong>Main</strong>. Select <strong>Routines</strong> to change the order in which the controller runs them.</p>
+      <h2>Choose where a tag belongs</h2>
+      <p>A tag is a name for a value. Choose <strong>+ Tag</strong> in a tag list, or create one as you add an instruction. A tag or constant used by an instruction is called an <strong>operand</strong>.</p>
+      <table>
+        <thead><tr><th>List</th><th>Use it for</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>Global Tags</td><td>Values shared across routines, including physical I/O.</td><td><code>Input.PartHere</code></td></tr>
+          <tr><td>Private Tags</td><td>Choose <strong>Private Tags</strong> above the ladder for values local to that routine.</td><td><code>StepCount</code></td></tr>
+          <tr><td>System Tags</td><td>Read-only values. Right-click a System operand and choose <strong>Show In List</strong>.</td><td><code>System.FirstScan</code></td></tr>
+        </tbody>
+      </table>
+      <h2>Choose a type</h2>
+      <p>Use <code>BOOL</code> for on or off, <code>DINT</code> for a whole number and <code>REAL</code> for a value with a fractional part. These work in the simulator and on native boards.</p>
+      <p>A structure groups values under one name. Expand a <code>TIMER</code> called <code>Delay</code> to see its preset <code>Delay.PRE</code> and elapsed time <code>Delay.ACC</code>. Use <strong>Data Types</strong> to inspect structures or define your own.</p>
+      <div class="tip">Right-click an operand and choose <strong>Cross Reference</strong> to see which instructions read or change it. <strong>Show In List</strong> takes you to the tag.</div>
+    </article>
+    <article id="targets" data-section="Using Rungbrandt">
+      <h1>Build and Connect</h1>
+      <p class="lead">A target is where the program runs. One project can have a simulator and several boards. Each board keeps its own pin assignments and connection settings.</p>
+      <table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>Build</td><td>Checks and compiles the project for the selected target. You can build before plugging in a board.</td></tr>
+          <tr><td>Download</td><td>Sends the program from the PC to the target. Replaces the program and loads the initial values.</td></tr>
+          <tr><td>Connect</td><td>Opens a link to the program already on the target.</td></tr>
+          <tr><td>Upload</td><td>Retrieves an editable project from the simulator or a board that has a stored copy.</td></tr>
+        </tbody>
+      </table>
+      <h2>Put a program on a board</h2>
+      <ol>
+        <li>Install Arduino IDE 2 or Arduino CLI and the board package. In the IDE’s Boards Manager, use <strong>Arduino AVR Boards</strong> for classic AVR boards or <strong>esp32</strong> by Espressif Systems for ESP32. In Rungbrandt, choose <strong>Edit → Arduino Setup → Recheck</strong>.</li>
+        <li>While offline, open <strong>Build and Connect → + Target</strong>. Search for the board, compare its pin layout with the preview and choose <strong>Add</strong>.</li>
+        <li>Open the new target. Under <strong>I/O Mapping → Configure</strong>, assign compatible pins to your global <code>Input.*</code> and <code>Output.*</code> tags. Choose <strong>Apply</strong>. Change physical I/O offline and download in Stop.</li>
+        <li>Save your work. On Windows, select the board’s USB port under <strong>Program &amp; Deploy</strong>. Check the board and port before choosing <strong>Build &amp; Download</strong>. Review the log and confirm <strong>Download</strong>. The board starts the new program in Run. Choose <strong>OK</strong> to monitor it.</li>
+      </ol>
+      <div class="tip"><strong>Store Project In Download</strong> adds an editable copy to flash. It takes extra space and anyone with USB access can retrieve it. Keep a copy on your PC.</div>
+    </article>
+    <article id="online" data-section="Using Rungbrandt">
+      <h1>Working online</h1>
+      <p class="lead">To see a running program, open its target under <strong>Build and Connect</strong>. Under <strong>Connect &amp; Monitor</strong>, enter the port or address and choose <strong>Connect</strong>.</p>
+      <p>Use <code>localhost</code> for the simulator or the board’s USB port for hardware. A paired ESP32 can also use its IP address over Secure TCP. Set up Wi-Fi during the USB download.</p>
+      <h2>Check the mode</h2>
+      <p>Choose the arrow beside the target in the sidebar. <strong>Run</strong> starts scanning. <strong>Stop</strong> pauses scans and keeps the connection open. <strong>Disconnect</strong> ends monitoring and lets you switch targets.</p>
+      <p>A hardware controller can keep running after you disconnect. The simulator stops when its last client disconnects. Disconnect to edit rungs. Download changes in Stop.</p>
+      <h2>Decide which value to change</h2>
+      <p>In <strong>Global Tags</strong> or <strong>Private Tags</strong>, double-click the value you want to edit. For example, set a timer preset to 1000 ms and try 1500 ms online.</p>
+      <table>
+        <thead><tr><th>Column</th><th>Preset</th><th>When it takes effect</th></tr></thead>
+        <tbody>
+          <tr><td>Initial Value</td><td><code>1000</code></td><td>Edit offline. The next download sets the startup value, even with project storage off.</td></tr>
+          <tr><td>Live Value</td><td><code>1500</code></td><td>Writes to the connected controller. The saved preset stays at 1000.</td></tr>
+        </tbody>
+      </table>
+      <p class="tip">To keep 1500, right-click the row and choose <strong>Copy Live Value to Initial Value</strong>. Save the project and download it again. Until then a board may report <strong>Project Mismatch</strong> when you reconnect.</p>
+      <h2>When something looks wrong</h2>
+      <p>Click the warning or error count at the bottom right for <strong>Project Diagnostics</strong>. Click the status message at the bottom left for the session history. If the projects differ, decide which copy to keep before you upload or download.</p>
+    </article>
+    <article id="basics" data-section="Ladder Basics">
+      <h1>Ladder Basics</h1>
+      <p class="lead">Start with one switch and one lamp. Both are internal BOOL tags, so you can try this without wiring anything.</p>
+      <h2>Read a rung</h2>
+      <p>Follow the horizontal line from left to right. The switch passes a true condition when it’s on. The coil at the right writes that condition to <code>Lamp</code>.</p>
+      <figure>
+        <div class="drawing" data-demo="switch"></div>
+        <figcaption><span class="screen">Click <strong>Enable</strong> above. </span>With the switch on, <code>Lamp</code> is 1. Turn it off and <code>Lamp</code> returns to 0.</figcaption>
+      </figure>
+      <h2>Build it in Main</h2>
+      <ol>
+        <li>While offline, choose <strong>File → New Project</strong>. In <strong>Main</strong>, click the empty wire.</li>
+        <li>Choose <strong>Logic → SW</strong>. Double-click <strong>Select operand</strong>, type <code>Enable</code> and choose <strong>Create Global</strong>.</li>
+        <li>Click the wire after the switch. Choose <strong>Logic → OTE</strong> and create <code>Lamp</code>.</li>
+        <li>Choose <strong>Build and Connect → Simulator → Build &amp; Download</strong>. Choose <strong>Download</strong>, confirm, then choose <strong>OK</strong>. Return to <strong>Main</strong> and click the switch.</li>
+      </ol>
+      <h2>What happens on each scan?</h2>
+      <p>In Run, the controller works through the routines in order, reading each ladder from top to bottom. One pass is a <strong>scan</strong>. A later rung sees values written earlier in the scan. A block wired straight to the left rail runs every scan.</p>
+      <div class="tip">A change from 0 to 1 is a <strong>rising edge</strong>. A change from 1 to 0 is a <strong>falling edge</strong>. Turning a switch on and holding it gives you one rising edge.</div>
+    </article>
+    <article id="paths" data-section="Ladder Basics">
+      <h1>Series and parallel paths</h1>
+      <p class="lead">A contact tests a bit. An <a href="#XIC">XIC</a> passes when its bit is 1. An <a href="#XIO">XIO</a> passes when its bit is 0. An <a href="#OTE">OTE</a> coil writes the result.</p>
+      <h2>Series (AND)</h2>
+      <figure>
+        <div class="drawing" data-demo="series"></div>
+        <figcaption>Both <code>Ready</code> and <code>Request</code> must be 1 for <code>Lamp</code> to turn on.</figcaption>
+      </figure>
+      <h2>Parallel (OR)</h2>
+      <figure>
+        <div class="drawing" data-demo="parallel"></div>
+        <figcaption>Either contact can turn on <code>Lamp</code>. It stays on if both are true. A bare wire across a branch always passes the incoming condition.</figcaption>
+      </figure>
+      <h2>Try a branch in the editor</h2>
+      <p>Offline, select a point on the left rail and choose <strong>Add Rung</strong>. Click its wire and choose <strong>Rung → Add Branch</strong>. Place an XIC on each path and a coil after the join. Drag a top corner to change the branch span.</p>
+      <div class="tip">Try the diagrams separately. If two OTE coils write <code>Lamp</code>, the last write sets its value for that scan.</div>
+    </article>
+    <article id="index" data-section="Reference">
+      <h1>Instruction index</h1>
+      <p class="lead">Choose an instruction below. To add it in the editor, click a wire, press <strong>Insert</strong> and type the short name, such as <code>TON</code>.</p>
+      <div class="index"></div>
+    </article>
+  </div>
+  <noscript>Enable JavaScript in your browser for the instruction pages and diagrams.</noscript>
+</main>
+<script type="application/json" id="instructions">
+[
+  {
+    "op": "XIC",
+    "group": "Logic",
+    "title": "Examine if closed",
+    "summary": "Passes the incoming rung condition when the selected bit is true. A false bit blocks the path.",
+    "operands": [["Tag","BOOL","Bit to test, such as a sensor or a timer’s done bit"]],
+    "args": ["PartHere"],
+    "coil": "PartLamp",
+    "example": "When `PartHere` is 1, `PartLamp` turns on. When `PartHere` returns to 0, the lamp turns off.",
+    "note": "The contact highlights when its bit is true, even if an earlier contact blocks the rung.",
+    "related": ["XIO","OTE","ONS"]
+  },
+  {
+    "op": "XIO",
+    "group": "Logic",
+    "title": "Examine if open",
+    "summary": "Passes the incoming rung condition when the selected bit is false. A true bit blocks the path.",
+    "operands": [["Tag","BOOL","Bit to test for a value of 0"]],
+    "args": ["TankFull"],
+    "coil": "FillRequest",
+    "example": "With `TankFull` at 0, `FillRequest` turns on. When `TankFull` becomes 1, `FillRequest` turns off.",
+    "note": "Choose the contact by the tag value you need. Check what the input actually reads in both sensor states.",
+    "related": ["XIC","OTE"]
+  },
+  {
+    "op": "OTE",
+    "group": "Logic",
+    "title": "Output energize",
+    "summary": "Writes the rung condition to a bit every scan. A true rung sets the bit and a false rung clears it.",
+    "operands": [["Tag","BOOL","Writable bit that follows the rung"]],
+    "when": "Ready",
+    "args": ["ReadyLamp"],
+    "example": "When `Ready` turns on, `ReadyLamp` follows. Set `Ready` to 0 and the next scan clears `ReadyLamp`.",
+    "note": "If several instructions write the same bit, the last write in scan order determines its final value.",
+    "related": ["OTL","OTU","XIC"]
+  },
+  {
+    "op": "OTL",
+    "group": "Logic",
+    "title": "Output latch",
+    "summary": "Sets a bit when the rung is true. A false rung leaves the bit unchanged.",
+    "operands": [["Tag","BOOL","Writable bit to set and leave on"]],
+    "when": "JamDetected",
+    "args": ["JamMemory"],
+    "example": "A one-scan pulse on `JamDetected` sets `JamMemory` to 1. After `JamDetected` returns to 0, `JamMemory` stays at 1.",
+    "note": "Pair with an `OTU` on the same bit when a separate condition should clear the latch.",
+    "related": ["OTU","OTE","TOG"]
+  },
+  {
+    "op": "OTU",
+    "group": "Logic",
+    "title": "Output unlatch",
+    "summary": "Clears a bit when the rung is true. A false rung leaves the bit unchanged.",
+    "operands": [["Tag","BOOL","Writable bit to clear"]],
+    "when": "ClearJam",
+    "args": ["JamMemory"],
+    "example": "Start with `JamMemory` at 1. A pulse on `ClearJam` writes 0 to `JamMemory`. Releasing `ClearJam` leaves it at 0.",
+    "note": "When latch and unlatch are both true, the one that runs last wins. Place the preferred action later in the scan.",
+    "related": ["OTL","OTE","BTN"]
+  },
+  {
+    "op": "TOG",
+    "group": "Logic",
+    "title": "Toggle on a rising edge",
+    "summary": "Flips a bit once when the rung becomes true. The rung must go false before it can trigger another flip.",
+    "operands": [["Tag","BOOL","Writable bit to invert on each rising edge"]],
+    "when": "NextPage",
+    "args": ["PageSelect"],
+    "example": "Start with `PageSelect` at 0. A press of `NextPage` sets `PageSelect` to 1. Release and press again to return it to 0.",
+    "note": "If the rung is already true when the controller enters Run, the first scan flips the bit once.",
+    "related": ["ONS","OTL","OTU"]
+  },
+  {
+    "op": "ONS",
+    "group": "Logic",
+    "title": "One shot on a rising edge",
+    "summary": "Passes a true condition for one scan when the incoming rung changes from false to true.",
+    "operands": [["Storage","BOOL","Dedicated writable bit that remembers the incoming state"]],
+    "when": "PartHere",
+    "args": ["PartMemory"],
+    "coil": "NewPart",
+    "example": "After `PartHere` rises from 0 to 1, `NewPart` is 1 for one scan. It returns to 0 even if the part stays in place.",
+    "note": "Entering Run sets the storage bit. An input that starts true must go false and rise again to produce a pulse.",
+    "related": ["OSF","TOG","CTU"]
+  },
+  {
+    "op": "OSF",
+    "group": "Logic",
+    "title": "One shot on a falling edge",
+    "summary": "Pulses the output bit for one scan when the incoming rung changes from true to false. The condition passed to the right still follows the rung.",
+    "operands": [["Storage","BOOL","Dedicated writable bit that remembers the previous rung state"],
+                 ["Output","BOOL","Separate writable bit that receives the pulse"]],
+    "when": "PartHere",
+    "args": ["WasHere","PartLeft"],
+    "example": "When `PartHere` drops from 1 to 0, `PartLeft` becomes 1 for one scan. `WasHere` becomes 0.",
+    "note": "Both bits start cleared on entering Run. Read `PartLeft` with `XIC` on a later rung to use the pulse.",
+    "related": ["ONS","XIC","CTU"]
+  },
+  {
+    "op": "BTN",
+    "group": "Logic",
+    "title": "Momentary button",
+    "summary": "Press and hold the on-screen button while connected in Run. The contact passes the incoming condition while its tag is true.",
+    "operands": [["Tag","BOOL","Dedicated private or global tag with no I/O binding"]],
+    "args": ["TestButton"],
+    "coil": "TestLamp",
+    "example": "Hold `TestButton` to set it to 1 and light `TestLamp`. Release the button and the lamp turns off.",
+    "note": "Stop, Fault or a 750 ms gap in hold updates clears the button. An `OTU` can also clear it during a press.",
+    "related": ["SW","XIC","OTU"]
+  },
+  {
+    "op": "SW",
+    "group": "Logic",
+    "title": "Maintained switch",
+    "summary": "Click the switch to change its bit between on and off. Like `XIC`, the contact passes the incoming condition while the bit is true.",
+    "operands": [["Tag","BOOL","Private or global tag with no I/O binding"]],
+    "args": ["TestMode"],
+    "coil": "TestLamp",
+    "example": "Click `TestMode` to turn on `TestLamp`. Release the mouse and the lamp stays on. Click again to turn it off.",
+    "note": "Offline clicks change the initial value. Online clicks change the live value.",
+    "related": ["BTN","XIC","TOG"]
+  },
+  {
+    "op": "MOV",
+    "group": "Data",
+    "title": "Move a number",
+    "summary": "Copies a number into a tag on every true scan. The source keeps its value.",
+    "operands": [["Source","Number","Tag or constant to copy"],
+                 ["Destination","Number","Writable tag for the copy"]],
+    "when": "LoadRecipe",
+    "args": ["24","BatchSize"],
+    "example": "While `LoadRecipe` is on, MOV copies 24 into `BatchSize`. When `LoadRecipe` turns off, MOV leaves `BatchSize` alone.",
+    "note": "For integer destinations, Nearest even rounds 3.5 to 4 and 2.5 to 2. Legacy truncates toward zero. Choose the arithmetic version on the Project page.",
+    "related": ["CLR","ONS","SCP"]
+  },
+  {
+    "op": "CLR",
+    "group": "Data",
+    "title": "Clear a number",
+    "summary": "Writes zero to a numeric tag on every scan while the rung is true.",
+    "operands": [["Destination","Number","Writable tag to set to zero"]],
+    "when": "NewBatch",
+    "args": ["ScrapCount"],
+    "example": "With `NewBatch` on, CLR changes `ScrapCount` from 6 to 0.",
+    "note": "Use RES to reset a timer or counter instance. Clearing its ACC field alone leaves the other members untouched.",
+    "related": ["MOV","RES"]
+  },
+  {
+    "op": "POPCNT",
+    "group": "Data",
+    "title": "Count set bits",
+    "summary": "Counts the ones in the source's binary representation and writes the count to an integer tag.",
+    "operands": [["Source","Integer","Word or constant to inspect"],
+                 ["Destination","Integer","Number of bits set to one"]],
+    "args": ["AlarmBits","ActiveAlarms"],
+    "example": "If `AlarmBits` is 13, its low four bits are 1101. POPCNT writes 3 to `ActiveAlarms`.",
+    "note": "Width matters for negative values. A DINT of -1 has 32 set bits. An INT of -1 has 16.",
+    "related": ["AND","XOR"]
+  },
+  {
+    "op": "SHL",
+    "group": "Data",
+    "title": "Shift left",
+    "summary": "Moves bits toward the high end of the source word. Zeros enter at the low end and bits shifted out are discarded.",
+    "operands": [["Source","Integer","Starting bit pattern"],
+                 ["Count","Integer","Positions to shift left"],
+                 ["Destination","Integer","Writable tag for the shifted bits"]],
+    "args": ["1","StepIndex","StepMask"],
+    "example": "With `StepIndex` at 3, shifting 1 left by 3 writes 8 to `StepMask`.",
+    "note": "A count at least as large as the source width gives zero. A negative count faults.",
+    "related": ["SHR","SEQ"]
+  },
+  {
+    "op": "SHR",
+    "group": "Data",
+    "title": "Shift right",
+    "summary": "Moves bits toward the low end and discards bits that fall off. Zeros enter at the high end, even for a negative source.",
+    "operands": [["Source","Integer","Starting bit pattern"],
+                 ["Count","Integer","Positions to shift right"],
+                 ["Destination","Integer","Writable tag for the shifted bits"]],
+    "args": ["PackedData","4","HighNibble"],
+    "example": "With `PackedData` at 176, shifting right by 4 writes 11 to `HighNibble`.",
+    "note": "A negative count faults. A count at or above the source width clears the result.",
+    "related": ["SHL","AND"]
+  },
+  {
+    "op": "AND",
+    "group": "Data",
+    "title": "Bitwise AND",
+    "summary": "Keeps a bit only where both sources have a one in the same position.",
+    "operands": [["Source A","Integer","Word to filter"],
+                 ["Source B","Integer","Mask of bits to keep"],
+                 ["Destination","Integer","Writable tag for the filtered bits"]],
+    "args": ["StatusWord","15","Code"],
+    "example": "With `StatusWord` at 173, a mask of 15 keeps the low four bits. AND writes 13 to `Code`.",
+    "note": "Use a mask of 1 to isolate bit zero. The result is 1 for odd numbers and 0 for even numbers.",
+    "related": ["OR","XOR","NOT"]
+  },
+  {
+    "op": "OR",
+    "group": "Data",
+    "title": "Bitwise OR",
+    "summary": "Sets a result bit wherever either source or both sources have a one.",
+    "operands": [["Source A","Integer","Starting word"],
+                 ["Source B","Integer","Additional bits to set"],
+                 ["Destination","Integer","Writable tag for the combined bits"]],
+    "args": ["Flags","2","NewFlags"],
+    "example": "With `Flags` at 5, OR combines it with 2 and writes 7 to `NewFlags`.",
+    "note": "Applying the same mask again keeps those bits set. Use XOR when you want to flip them.",
+    "related": ["AND","XOR"]
+  },
+  {
+    "op": "XOR",
+    "group": "Data",
+    "title": "Bitwise exclusive OR",
+    "summary": "Sets a result bit where the two corresponding source bits differ. Matching pairs produce zero.",
+    "operands": [["Source A","Integer","First bit pattern"],
+                 ["Source B","Integer","Second bit pattern"],
+                 ["Destination","Integer","Writable tag marking different bits"]],
+    "args": ["Previous","Current","ChangedBits"],
+    "example": "If `Previous` is 9 and `Current` is 13, XOR writes 4 to `ChangedBits`. Only bit 2 changed.",
+    "note": "To compare successive scans, use MOV after XOR to save `Current` into `Previous`.",
+    "related": ["MOV","OR","POPCNT"]
+  },
+  {
+    "op": "NOT",
+    "group": "Data",
+    "title": "Bitwise NOT",
+    "summary": "Flips every bit across the source integer's width. Each zero becomes one and each one becomes zero.",
+    "operands": [["Source","Integer","Word or constant to invert"],
+                 ["Destination","Integer","Writable tag for the inverted bits"]],
+    "args": ["Mask","Inverse"],
+    "example": "With a DINT named `Mask` set to 5, NOT writes -6 to the DINT `Inverse`.",
+    "note": "Use matching widths for a full-word inversion. Integer constants are 32 bits, and a narrower destination keeps only the low bits.",
+    "related": ["AND","XOR"]
+  },
+  {
+    "op": "EQU",
+    "group": "Compare",
+    "title": "Equal",
+    "summary": "Passes the incoming rung condition when both numbers are equal.",
+    "operands": [["Source A","Number","Numeric tag or constant to test"],
+                 ["Source B","Number","Value to match"]],
+    "args": ["Station","3"],
+    "coil": "AtStation3",
+    "example": "With `Station` at 3, `AtStation3` turns on. At 2 or 4, it turns off.",
+    "note": "EQU checks for an exact match. For a measurement that fluctuates, use LIM to allow a small range.",
+    "related": ["NEQ","LIM"]
+  },
+  {
+    "op": "NEQ",
+    "group": "Compare",
+    "title": "Not equal",
+    "summary": "Passes the incoming rung condition when the two numbers differ.",
+    "operands": [["Source A","Number","Numeric tag or constant to test"],
+                 ["Source B","Number","Value to compare against"]],
+    "args": ["Selected","Loaded"],
+    "coil": "RecipeChanged",
+    "example": "If `Selected` is 4 and `Loaded` is 2, `RecipeChanged` turns on. Loading recipe 4 turns it off.",
+    "note": "The condition stays true for the entire mismatch. Add ONS after NEQ to signal it for one scan.",
+    "related": ["EQU","ONS"]
+  },
+  {
+    "op": "LES",
+    "group": "Compare",
+    "title": "Less than",
+    "summary": "Passes the incoming rung condition when Source A is below Source B.",
+    "operands": [["Source A","Number","Value to test"],
+                 ["Source B","Number","Threshold, excluded from the match"]],
+    "args": ["Stock","10"],
+    "coil": "Reorder",
+    "example": "With `Stock` at 9, `Reorder` turns on. At exactly 10, `Reorder` turns off.",
+    "note": "Put the changing quantity first. Swapping the sources changes the test to greater than.",
+    "related": ["LEQ","GRT"]
+  },
+  {
+    "op": "LEQ",
+    "group": "Compare",
+    "title": "Less than or equal",
+    "summary": "Passes the incoming rung condition when Source A is at or below Source B.",
+    "operands": [["Source A","Number","Value to test"],
+                 ["Source B","Number","Highest value that passes"]],
+    "args": ["Rejects","Limit"],
+    "coil": "WithinLimit",
+    "example": "With `Limit` at 5, a `Rejects` count of 5 turns `WithinLimit` on. The sixth reject turns it off.",
+    "note": "Use a tag for the limit when different products allow different numbers of rejects.",
+    "related": ["LES","GRT","LIM"]
+  },
+  {
+    "op": "GRT",
+    "group": "Compare",
+    "title": "Greater than",
+    "summary": "Passes the incoming rung condition when Source A exceeds Source B.",
+    "operands": [["Source A","Number","Value to test"],
+                 ["Source B","Number","Threshold, excluded from the match"]],
+    "args": ["Weight","500"],
+    "coil": "Overweight",
+    "example": "At a `Weight` of 500, `Overweight` stays off. At 501, it turns on.",
+    "note": "Use the same units for both sources. A threshold of 500 grams is 0.5 kilograms.",
+    "related": ["GEQ","LEQ"]
+  },
+  {
+    "op": "GEQ",
+    "group": "Compare",
+    "title": "Greater than or equal",
+    "summary": "Passes the incoming rung condition when Source A reaches or exceeds Source B.",
+    "operands": [["Source A","Number","Value to test"],
+                 ["Source B","Number","Lowest value that passes"]],
+    "args": ["Parts.ACC","Target"],
+    "coil": "BatchReady",
+    "example": "With `Target` set to 12, a jump in `Parts.ACC` from 11 to 13 turns `BatchReady` on. A count of 12 also qualifies.",
+    "note": "Use GEQ when a count might skip the exact target between scans.",
+    "related": ["GRT","EQU","CTU"]
+  },
+  {
+    "op": "LIM",
+    "group": "Compare",
+    "title": "Limit test",
+    "summary": "The path passes when the test value is between the limits, including both endpoints. If Low Limit exceeds High Limit, values at or above Low Limit or at or below High Limit pass.",
+    "operands": [["Low Limit","Number","Start of range"],
+                 ["Test","Number","Value to check"],
+                 ["High Limit","Number","End of range"]],
+    "args": ["350","Angle","10"],
+    "coil": "NearZero",
+    "example": "With limits of 350 and 10 degrees, `Angle` values of 355, 0 and 10 turn `NearZero` on. At 180, it turns off.",
+    "note": "When the limits are equal, only that exact value passes.",
+    "related": ["GEQ","LEQ","EQU"]
+  },
+  {
+    "op": "ADD",
+    "group": "Math",
+    "title": "Add",
+    "summary": "Adds two numbers and writes their sum on every true scan.",
+    "operands": [["Source A","Number","First value to add"],
+                 ["Source B","Number","Second value to add"],
+                 ["Destination","Number","Writable tag for the sum"]],
+    "args": ["InStock","Arriving","Available"],
+    "example": "With `InStock` at 18 and `Arriving` at 6, ADD writes 24 to `Available`.",
+    "note": "If the destination also supplies one input, the sum accumulates every true scan. Use ONS for one addition per rising edge.",
+    "related": ["SUB","ONS","CTU"]
+  },
+  {
+    "op": "SUB",
+    "group": "Math",
+    "title": "Subtract",
+    "summary": "Subtracts Source B from Source A and writes the difference to the destination.",
+    "operands": [["Source A","Number","Starting value"],
+                 ["Source B","Number","Amount to subtract"],
+                 ["Destination","Number","Writable tag for the difference"]],
+    "args": ["Target","Actual","Error"],
+    "example": "With `Target` at 50 and `Actual` at 53, SUB writes -3 to `Error`.",
+    "note": "Use a signed destination if the result can go below zero. A negative result faults with an unsigned destination.",
+    "related": ["ADD","ABS"]
+  },
+  {
+    "op": "MUL",
+    "group": "Math",
+    "title": "Multiply",
+    "summary": "Multiplies two numbers and writes the product to the destination.",
+    "operands": [["Source A","Number","Value to multiply"],
+                 ["Source B","Number","Multiplier"],
+                 ["Destination","Number","Writable tag for the product"]],
+    "args": ["Cartons","12","Pieces"],
+    "example": "With `Cartons` at 8, multiplying by 12 writes 96 to `Pieces`.",
+    "note": "Check the largest expected product when choosing a destination. An out-of-range result faults even if both inputs fit.",
+    "related": ["DIV","SCP"]
+  },
+  {
+    "op": "DIV",
+    "group": "Math",
+    "title": "Divide",
+    "summary": "Divides Source A by Source B. When all three operands are integers, DIV truncates the quotient toward zero.",
+    "operands": [["Source A","Number","Dividend"],
+                 ["Source B","Number","Nonzero divisor"],
+                 ["Destination","Number","Writable tag for the quotient"]],
+    "args": ["Pieces","6","FullBoxes"],
+    "example": "With 23 pieces and 6 per box, DIV writes 3 to `FullBoxes`. Both `Pieces` and `FullBoxes` are DINT tags.",
+    "note": "A zero divisor faults. Use a REAL destination to keep a fractional quotient.",
+    "related": ["MOD","MUL","NEQ"]
+  },
+  {
+    "op": "MOD",
+    "group": "Math",
+    "title": "Remainder",
+    "summary": "Writes the remainder after dividing Source A by Source B. A nonzero remainder has the sign of Source A.",
+    "operands": [["Source A","Number","Dividend"],
+                 ["Source B","Number","Nonzero divisor"],
+                 ["Destination","Number","Writable tag for the remainder"]],
+    "args": ["Pieces","6","LeftOver"],
+    "example": "With `Pieces` at 23 and room for 6 per box, MOD writes 5 to `LeftOver`.",
+    "note": "A zero divisor faults. For negative inputs, -17 divided by 5 leaves a remainder of -2.",
+    "related": ["DIV","ABS","NEQ"]
+  },
+  {
+    "op": "ABS",
+    "group": "Math",
+    "title": "Absolute value",
+    "summary": "Writes the magnitude of a number. Positive values and zero pass through unchanged.",
+    "operands": [["Source","Number","Signed difference or other numeric value"],
+                 ["Destination","Number","Writable tag for the magnitude"]],
+    "args": ["Error","Deviation"],
+    "example": "With `Error` at -3, ABS writes 3 to `Deviation`. `Error` stays at -3.",
+    "note": "The magnitude of the most negative DINT is 2147483648. It exceeds the positive DINT range and faults if stored in another DINT.",
+    "related": ["SUB","LES","LIM"]
+  },
+  {
+    "op": "SCP",
+    "group": "Math",
+    "title": "Scale with parameters",
+    "summary": "Scales an input from one range to another along a straight line. Enter the four limits on the block. No instance tag is needed.",
+    "operands": [["Input","Number","Value to scale"],
+                 ["Input Min","Number","First input endpoint"],
+                 ["Input Max","Number","Second input endpoint"],
+                 ["Scaled Min","Number","Output at Input Min"],
+                 ["Scaled Max","Number","Output at Input Max"],
+                 ["Destination","Number","Writable tag for the result"]],
+    "args": ["Signal","4","20","0","100","Percent"],
+    "example": "`Signal` at 12 is halfway from 4 to 20. SCP writes 50 to `Percent` on a scale of 0 to 100.",
+    "note": "SCP extends the line beyond the endpoints. Equal input endpoints cause a fault.",
+    "related": ["LIM","MUL","DIV"]
+  },
+  {
+    "op": "TON",
+    "group": "Timers",
+    "title": "On-delay timer",
+    "summary": "Measures how long the rung stays true. The done bit turns on when the elapsed time reaches the preset.",
+    "operands": [["Timer","TIMER","Timer tag. Preset (`PRE`) and elapsed time (`ACC`) are in milliseconds."]],
+    "when": "Ready",
+    "args": ["StartDelay"],
+    "example": "Double-click `PRE` on `StartDelay` and enter 2000. Hold `Ready` true for two seconds and `StartDelay.DN` becomes 1. If `Ready` drops after 900 ms instead, the timer resets.",
+    "note": "A false rung clears `ACC`, `EN`, `TT` and `DN`. Use `RTO` to keep partial time.",
+    "related": ["TOFF","RTO","RES"]
+  },
+  {
+    "op": "TOFF",
+    "group": "Timers",
+    "title": "Off-delay timer",
+    "summary": "Sets the done bit immediately while the rung is true. After the rung goes false, the bit stays on for the preset time.",
+    "operands": [["Timer","TIMER","Timer tag. Preset (`PRE`) and elapsed time (`ACC`) are in milliseconds."]],
+    "when": "Occupied",
+    "args": ["LampDelay"],
+    "example": "Set `LampDelay.PRE` to 3000. When `Occupied` drops from 1 to 0, `LampDelay.DN` stays on for three seconds and then clears.",
+    "note": "If the rung becomes true again during the delay, `ACC` returns to 0 and `DN` stays on.",
+    "related": ["TON","RTO","RES"]
+  },
+  {
+    "op": "RTO",
+    "group": "Timers",
+    "title": "Retentive on-delay timer",
+    "summary": "Adds time while the rung is true. When the rung goes false, the timer holds its accumulated time and done bit.",
+    "operands": [["Timer","TIMER","Timer tag. Preset (`PRE`) and elapsed time (`ACC`) are in milliseconds."]],
+    "when": "Running",
+    "args": ["RunTime"],
+    "example": "Set `RunTime.PRE` to 5000. `Running` stays true for two seconds, pauses, then stays true for three more. `RunTime.ACC` reaches 5000 and `RunTime.DN` turns on.",
+    "note": "Use `RES` on `RunTime` to clear the accumulated time and start a new interval.",
+    "related": ["RES","TON","TOFF"]
+  },
+  {
+    "op": "RES",
+    "group": "Timers",
+    "title": "Reset a timer or counter",
+    "summary": "Clears the accumulator and done bit each scan the rung is true. The preset stays unchanged.",
+    "operands": [["Instance","TIMER or COUNTER","Existing timer or counter tag to reset"]],
+    "when": "ResetBatch",
+    "args": ["Parts"],
+    "example": "With `Parts.PRE` and `Parts.ACC` both at 3, set `ResetBatch` to 1. `Parts.ACC` returns to 0, `Parts.DN` clears and `Parts.PRE` remains 3.",
+    "note": "A counter remembers its up and down input states through reset. A held input must fall and rise again to count.",
+    "related": ["RTO","CTU","CTD"]
+  },
+  {
+    "op": "CTU",
+    "group": "Counters",
+    "title": "Count up on a rising edge",
+    "summary": "Adds one when the rung changes from false to true. A held input counts once. The done bit turns on when the count reaches or exceeds the preset.",
+    "operands": [["Counter","COUNTER","Counter tag. Preset (`PRE`) and count (`ACC`) are signed integers."]],
+    "when": "PartHere",
+    "args": ["Parts"],
+    "example": "Start `Parts.ACC` at 0 and set `Parts.PRE` to 3. On the third rise of `PartHere`, `Parts.ACC` reaches 3 and `Parts.DN` turns on.",
+    "note": "An input already true on entering Run waits for a fresh rising edge. No separate `ONS` is needed.",
+    "related": ["CTD","RES","ONS"]
+  },
+  {
+    "op": "CTD",
+    "group": "Counters",
+    "title": "Count down on a rising edge",
+    "summary": "Subtracts one from the count when the rung changes from false to true. The done bit is true whenever the count is at least the preset.",
+    "operands": [["Counter","COUNTER","Counter tag. Preset (`PRE`) and count (`ACC`) are signed integers."]],
+    "when": "ItemRemoved",
+    "args": ["Stock"],
+    "example": "With `Stock.ACC` and `Stock.PRE` both at 5, a rising edge on `ItemRemoved` reduces `Stock.ACC` to 4 and clears `Stock.DN`.",
+    "note": "`CTU` and `CTD` can share a counter. Each tracks its own input and ignores a held signal on entering Run.",
+    "related": ["CTU","RES","ONS"]
+  },
+  {
+    "op": "PID",
+    "group": "Process",
+    "title": "Sampled loop control",
+    "summary": "Updates the control output on each rising edge of the rung. PID uses proportional, integral and derivative terms and the time between samples.",
+    "operands": [["Loop","PID_LOOP","Dedicated tag for gains, limits, mode and state"],
+                 ["PV","REAL","Measured process value tag"],
+                 ["SP","REAL","Setpoint tag in the same units as PV"],
+                 ["CV","REAL","Writable tag for the control output"]],
+    "when": "Sample",
+    "args": ["HeatingLoop","Measurement","Setpoint","Command"],
+    "example": "On `HeatingLoop`, set Auto and ReverseActing to 1. Set Kp to 2, Ki and Kd to 0, OutputMin to 0 and OutputMax to 100. With `Measurement` at 10 and `Setpoint` at 12, the first `Sample` pulse writes 4 to `Command`.",
+    "note": "Pulse `Sample` regularly. Holding it true takes just one sample. In manual mode, the loop applies ManualOutput within the same limits.",
+    "related": ["TON","SCP","LIM"]
+  },
+  {
+    "op": "SEQ",
+    "group": "Process",
+    "title": "Step sequencer",
+    "summary": "Starts at position 1 with bit 0 of Output on. While enabled, a rising edge on Step advances one position and a rising edge on Back retreats one.",
+    "operands": [["Sequencer","SEQUENCER","Dedicated tag for the commands and status"],
+                 ["Length","Setting","1 to 32 positions, default 6"],
+                 ["Loop","Checkbox","Wrap at either end when checked. Off by default"]],
+    "when": "Enable",
+    "args": ["Wash"],
+    "example": "In Car Wash Sequencer, leave `Enable` on and press Next twice from Ready. Each press pulses `Wash.Step`. `Wash.POS` reaches 3, `Wash.Output` is 4 and bit 2 selects Foam.",
+    "note": "Disabling the rung holds position. Reset returns to 1 even while disabled. Simultaneous Step and Back edges cancel, and DN is true at the last position.",
+    "related": ["BTN","CTU","EQU"]
+  },
+  {
+    "op": "SRO",
+    "group": "Interface",
+    "title": "Shift register output",
+    "summary": "Sends the low bits of Data, highest selected bit first, and latches the pattern when it changes. A false rung requests logical zero.",
+    "operands": [["Data","DINT","Tag containing the output pattern"],
+                 ["Bit Count","DINT","Constant from 1 to 32, default 8"],
+                 ["Serial Data","BOOL","Output carrying each bit"],
+                 ["Clock","BOOL","Output pulsed for each bit"],
+                 ["Latch","BOOL","Output pulsed after the last bit"],
+                 ["Output Enable","BOOL","Optional output held low after startup"],
+                 ["Active Low","Checkbox","Invert transmitted bits. On by default"],
+                 ["Hold Last","Checkbox","Keep the latched pattern in Stop or Fault"]],
+    "when": "Display",
+    "args": ["Lamps","8","Output.Data","Output.Clock","Output.Latch","Output.OE"],
+    "example": "With `Display` on, `Lamps` at 5 and Active Low off, SRO sends `00000101`.",
+    "note": "Assign each signal its own active-high digital output. Reserve those tags for SRO. Set the polarity on the block.",
+    "related": ["SRI","SHL","AND"]
+  },
+  {
+    "op": "SRI",
+    "group": "Interface",
+    "title": "Shift register input",
+    "summary": "Captures a fresh word on every true scan. The first bit read becomes the highest selected bit, and a false rung leaves Destination unchanged.",
+    "operands": [["Destination","DINT","Writable tag for the captured word"],
+                 ["Bit Count","DINT","Constant from 1 to 32, default 8"],
+                 ["Serial Data","BOOL","Digital input with no pull or debounce"],
+                 ["Clock","BOOL","Output pulsed after each sample"],
+                 ["Load","BOOL","Output pulsed low before reading"],
+                 ["Active Low","Checkbox","Count low inputs as ones. On by default"]],
+    "when": "ReadKeys",
+    "args": ["Keys","8","Input.Data","Output.Clk","Output.Load"],
+    "example": "In the simulator, turn `ReadKeys` on and set `Input.Data` to 0. With Active Low checked, eight low samples produce 255 in `Keys`.",
+    "note": "The simulator holds Serial Data steady for the whole transfer. On hardware, map three distinct active-high pins and reserve both outputs for SRI.",
+    "related": ["SRO","AND","POPCNT"]
+  }
+]
+</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const records = JSON.parse(byId("instructions").textContent);
+const escaped = text => text.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const prose = text => escaped(text).replace(/\x60([^\x60]+)\x60/g, "<code>$1</code>");
+
+// Draw the examples from their actual operand labels and values. All artwork lives in this file.
+const ink = "var(--ink)", paper = "var(--band)", wire = "var(--wire)", green = "var(--green)";
+const line = (x,y,u,v,stroke=wire) => `<path d="M${x} ${y} L${u} ${v}" stroke="${stroke}" stroke-width="2" fill="none"/>`;
+const label = (x,y,s,kind="",anchor="middle") =>
+  `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${kind}">${escaped(s)}</text>`;
+function rung(h, body, description, block=false) {
+  return `<svg role="img" aria-label="${escaped(description)}" class="${block ? 'block' : ''}" viewBox="0 0 600 ${h}">
+     ${line(9,6,9,h-6)}${line(591,6,591,h-6)}${body}</svg>`;
+}
+function symbol(op,x,y,tag,on=false,showName=true) {
+  const color=on ? green : ink;
+  const contact = op==="XIC" || op==="XIO";
+  const width = contact ? 11 : op==="ONS" ? 24 : 22;
+  let path = "";
+  if (contact) {
+    path = `<path d="M-11 -11V11 M11 -11V11 ${op==="XIO" ? 'M-9 11L9 -11' : ''}" stroke="${color}" stroke-width="2.3"/>`;
+  } else if (op==="ONS") {
+    path = `<rect x="-24" y="-12" width="48" height="24" rx="3" stroke="${ink}" stroke-width="2" fill="none"/>`+label(0,5,"ONS");
+  } else {
+    const marker={OTL:"L",OTU:"U",TOG:"TOG"}[op] || "";
+    path = `<path d="M-15 -12Q-30 0 -15 12M15 -12Q30 0 15 12" stroke="${color}" stroke-width="2.3" fill="none"/>` + label(0,5,marker,"small");
+  }
+  return `<g transform="translate(${x} ${y})">
+      <rect x="-${width}" y="-13" width="${2*width}" height="26" fill="${on ? 'var(--wash)' : paper}"/>
+      ${path}${label(0,-21,tag,on ? "on" : "")}${showName ? label(0,34,op,"op") : ""}</g>`;
+}
+function block(x,y,w,op,rows) {
+  const h=38+rows.length*22, top=y-h/2;
+  return `<g transform="translate(${x} ${top})">
+     <rect x="0" y="0" width="${w}" height="${h}" rx="5" fill="var(--paper)" stroke="${wire}" stroke-width="1.5"/>
+     ${label(12,21,op,"op","start")}${line(1,29,w-1,29,"var(--line)")}
+     ${rows.map(([field,v],i)=>label(12,49+i*22,field,"small","start")+label(w-12,49+i*22,v,"","end")).join("")}</g>`;
+}
+function example(entry) {
+  const {op,when,coil,args,operands}=entry;
+  const plain=["XIC","XIO","ONS","OTE","OTL","OTU","TOG"].includes(op);
+  const rows=operands.slice(0,args.length).map(([field],i)=>[field,args[i]]);
+  const preset={TON:"2000 ms",TOFF:"3000 ms",RTO:"5000 ms",CTU:"3",CTD:"5"}[op];
+  if(preset) rows.push(["PRE",preset]);
+  if(op==="SEQ") rows.push(["Length","6"],["Loop","Off"]);
+  if(op==="SRO" || op==="SRI") rows.push(["Active Low",op==="SRI"?"On":"Off"]);
+  const h=plain ? 92 : Math.max(96,60+rows.length*22), y=h/2;
+  let drawing=line(9,y,591,y);
+  if(when) drawing+=symbol("XIC",112,y,when);
+  if(plain) drawing+=symbol(op,coil ? (when?294:140) : 484,y,args[0]);
+  else drawing+=block(coil?54:248,y,302,op,rows);
+  if(coil) drawing+=symbol("OTE",478,y,coil);
+  const description=[when && "XIC "+when, op+" "+args.join(", "),coil && "OTE "+coil].filter(Boolean).join(" then ");
+  return rung(h,drawing,description,!plain);
+}
+byId("batch").innerHTML=example({op:"XIC",args:["Parts.DN"],coil:"Batch_Complete",operands:[["Tag"]]});
+
+// Try the same two bits in series and in parallel. These switches change only the example on this page.
+function demonstration(box) {
+  const kind=box.dataset.demo, single=kind==="switch", parallel=kind==="parallel";
+  const names=single?["Enable"]:["Ready","Request"];
+  const bits=single?[true]:[true,false];
+  const controls=document.createElement("div");
+  controls.className="try";
+  const output=document.createElement("output");
+  const buttons=names.map((name,i)=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.onclick=()=>{bits[i]=!bits[i];draw()};
+    controls.append(button);
+    return button;
+  });
+  controls.append(output);
+  const drawing=document.createElement("div");
+  box.append(drawing,controls);
+  function draw() {
+    const on=parallel ? bits.some(Boolean) : bits.every(Boolean);
+    let d="";
+    if(single) {
+      d=line(9,48,591,48)+block(65,48,208,"SW",[["Enable",on?"ON":"OFF"]]);
+    } else if(parallel) {
+      d=line(9,44,591,44)+line(64,44,64,121)+line(64,121,340,121)+line(340,121,340,44);
+      for(const x of [64,340]) d+=`<circle cx="${x}" cy="44" r="3.6" fill="${wire}"/>`;
+      d+=symbol("XIC",202,44,names[0],bits[0])+symbol("XIC",202,121,names[1],bits[1]);
+    } else {
+      d=line(9,44,591,44)+symbol("XIC",125,44,names[0],bits[0])+symbol("XIC",300,44,names[1],bits[1]);
+    }
+    d+=symbol("OTE",488,single?48:44,"Lamp",on);
+    const state="Lamp "+(on?"ON":"OFF");
+    buttons.forEach((b,i)=>{
+      b.textContent=names[i]+" "+Number(bits[i]);
+      b.setAttribute("aria-pressed",bits[i]);
+    });
+    output.textContent=state;
+    output.className=on?"on":"";
+    const desc=names.map((n,i)=>n+" "+Number(bits[i])).join(parallel?" or ":" and ")+", "+state;
+    drawing.innerHTML=rung(parallel?164:single?96:88,d,desc);
+  }
+  draw();
+}
+document.querySelectorAll("[data-demo]").forEach(demonstration);
+
+const pages=byId("pages");
+const reference = op => `<a href="#${op}">${op}</a>`;
+for(const row of records) {
+  const page=document.createElement("article");
+  page.id=row.op;
+  page.dataset.section=row.group;
+  page.className="ref";
+  page.innerHTML=`<h1><code>${row.op}</code> ${escaped(row.title)}</h1>
+    <p class="lead">${prose(row.summary)}</p>
+    <h2>Operands</h2>
+    <table><thead><tr><th>Field</th><th>Type</th><th>Use</th></tr></thead>
+      <tbody>${row.operands.map(([name,type,role])=>
+        `<tr><td>${escaped(name)}</td><td>${escaped(type)}</td><td>${prose(role)}</td></tr>`).join("")}</tbody>
+    </table>
+    <h2>Example</h2>
+    <figure><div class="drawing">${example(row)}</div><figcaption>${prose(row.example)}</figcaption></figure>
+    <div class="tip">${prose(row.note)}</div>
+    <div class="related">See also ${row.related.map(reference).join("")}</div>`;
+  pages.append(page);
+}
+const articles=Array.from(pages.children);
+const pageNumber=id=>articles.findIndex(p=>p.id===id)+1;
+const index=document.querySelector(".index");
+const ordered=records.slice().sort((a,b)=>a.op.localeCompare(b.op,"en"));
+for(const row of ordered) {
+  index.insertAdjacentHTML("beforeend",`<a href="#${row.op}"><code>${row.op}</code>${escaped(row.title)}<span>${pageNumber(row.op)}</span></a>`);
+}
+const nav=byId("nav"), query=byId("query"), sidebar=byId("sidebar"), contents=byId("contents");
+let active, previous;
+const topics=articles.map((page,i)=>{
+  const title=page.querySelector("h1").textContent;
+  const heading=page.dataset.section;
+  const instruction=page.classList.contains("ref");
+  const group=instruction?heading:"Manual";
+  const link=document.createElement("a");
+  link.href="#"+page.id;
+  link.innerHTML=instruction?`<b>${page.id}</b>`+escaped(title.slice(page.id.length+1)):escaped(title);
+  const text=(title+" "+heading+" "+(page.id==="index"?"":page.textContent)).toLowerCase();
+  if(group!==previous) {
+    const category=document.createElement("div");
+    category.className="topic";
+    category.textContent=group;
+    nav.append(category);
+    previous=group;
+  }
+  nav.append(link);
+  const where=instruction ? "Instruction  /  "+(page.id==="RES"?"Timers and Counters":heading) :
+    (i===0?"01  /  Getting started":i<4?"01  /  Using Rungbrandt":i===4?"02  /  First program":i===5?"02  /  Ladder Basics":"03  /  Reference");
+  page.insertAdjacentHTML("afterbegin",`<div class="kicker">${where}</div>`);
+  page.querySelector("h1").tabIndex=-1;
+  const neighbor=(p,direction)=>{
+    if(!p) return "";
+    const name=p.classList.contains("ref") ? p.id : p.querySelector("h1").textContent;
+    return `<a href="#${p.id}">${direction<0?"← ":""}${escaped(name)}${direction>0?" →":""}</a>`;
+  };
+  page.insertAdjacentHTML("beforeend",`<footer>${neighbor(articles[i-1],-1)}${neighbor(articles[i+1],1)}</footer>
+      <div class="folio"><a href="#using">Rungbrandt Manual</a><a href="#index">Instruction index</a><b>${i+1}</b></div>`);
+  return {page,title,link,text,group};
+});
+const empty=document.createElement("p");
+empty.className="empty";
+empty.textContent="No matches. Try a shorter name or a different term.";
+nav.append(empty);
+function filter() {
+  const terms=query.value.trim().toLowerCase().split(/\s+/);
+  const shown=new Set();
+  for (const t of topics) {
+    t.link.hidden=!terms.every(word=>t.text.includes(word));
+    if(!t.link.hidden) shown.add(t.group);
+  }
+  for(const el of nav.querySelectorAll(".topic")) el.hidden=!shown.has(el.textContent);
+  empty.hidden=shown.size>0;
+  nav.scrollTop=0;
+}
+function menu(open) {
+  sidebar.classList.toggle("open",open);
+  document.body.classList.toggle("browsing",open);
+  contents.setAttribute("aria-expanded",open);
+  if(open) query.focus();
+}
+function showPage() {
+  const id=location.hash.slice(1).toLowerCase();
+  active=topics.find(t=>t.page.id.toLowerCase()===id)||topics[0];
+  for(const t of topics) {
+    t.page.classList.toggle("current",t===active);
+    if(t===active)t.link.setAttribute("aria-current","page");
+    else t.link.removeAttribute("aria-current");
+  }
+  document.title=active.title+" | Rungbrandt Manual";
+  byId("position").textContent=pageNumber(active.page.id)+" of "+topics.length;
+  if(query.value) { query.value=""; filter() }
+  menu(false);
+  active.link.scrollIntoView({block:"nearest"});
+  active.page.querySelector("h1").focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+contents.onclick=()=>menu(!sidebar.classList.contains("open"));
+query.oninput=filter;
+query.onkeydown=e=>{
+  if(e.key==="Enter") {
+    const exact=topics.find(t=>t.page.id.toLowerCase()===query.value.trim().toLowerCase());
+    (exact?.link||nav.querySelector("a:not([hidden])"))?.click();
+  }
+};
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape") {
+    if(query.value) { query.value=""; filter() }
+    else if(sidebar.classList.contains("open")) { menu(false); contents.focus() }
+    else query.blur();
+  } else if(e.key==="/" && !e.ctrlKey && !e.metaKey && e.target!==query) {
+    e.preventDefault();
+    if(contents.offsetWidth)menu(true);
+    query.focus();
+  }
+});
+document.addEventListener("click",e=>{
+  const hit=e.target.closest("a");
+  if(hit && hit.hash===location.hash) { e.preventDefault();showPage() }
+});
+window.addEventListener("hashchange",showPage);
+window.matchMedia("(max-width:800px)").addEventListener("change",()=>menu(false));
+byId("print").onclick=()=>window.print();
+filter();
+showPage();
+</script>
+</body>
+</html>

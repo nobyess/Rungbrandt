@@ -1,6 +1,8 @@
 # Rungbrandt Quick Start
 
-Rungbrandt opens a blank project with one empty rung in **Main**. Press **F1** or choose **Help → Quick Start** to keep the guide beside the editor. The simulator runs locally without a board or any Arduino software.
+Rungbrandt opens a blank project with one empty rung in **Main**. Choose **Help → Quick Start** to keep the guide beside the editor. The simulator runs locally without a board or any Arduino software.
+
+Select one ladder instruction and press **F1** to open its manual page. Otherwise, **F1** opens Quick Start.
 
 ## Run your first example
 
