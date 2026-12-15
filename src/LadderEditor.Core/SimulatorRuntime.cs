@@ -67,6 +67,9 @@ public sealed class SimulatorRuntime
     }
 
     private readonly object _gate = new();
+    private readonly long _started = Stopwatch.GetTimestamp();
+    private uint _peakScanUs;
+    private uint _scanOverruns;
     private volatile SimulatorProgram? _program;
     private readonly Action<string>? _persist;
     private readonly bool _onlineProgramChangesEnabled;
@@ -104,6 +107,34 @@ public sealed class SimulatorRuntime
     public Guid Revision => _program?.Project.Revision ?? Guid.Empty;
     public ControllerTarget? Target => _program?.Project.Target;
     public IReadOnlyList<SimulatorTag> Tags => _tags;
+    public static readonly TimeSpan ScanPeriod = TimeSpan.FromMilliseconds(20);
+    public uint UptimeMs => unchecked((uint)(Stopwatch.GetElapsedTime(_started).Ticks / TimeSpan.TicksPerMillisecond));
+
+    public (uint PeakScanUs, uint Overruns) ScanDiagnostics()
+    {
+        lock (_gate) return (_peakScanUs, _scanOverruns);
+    }
+
+    // A download always replaces the compiled program, even if its revision is unchanged.
+    // Definitions stay fixed for that instance, so building the directory need not stall a scan.
+    public SimulatorPublication CreatePublication(Func<string, bool> include) => new(this, _program, include);
+
+    internal bool IsActive(SimulatorProgram? program) => ReferenceEquals(_program, program);
+
+    internal SimulatorSnapshot? ReadPublished(SimulatorProgram? program, LiveReader[] readers, out LiveScalar?[] values)
+    {
+        lock (_gate)
+        {
+            if (!IsActive(program))
+            {
+                values = [];
+                return null;
+            }
+            var snapshot = ReadWatches(readers);
+            values = snapshot.Values;
+            return snapshot.Status;
+        }
+    }
 
     public string? ChangeProgram(OnlineProjectChange change, bool apply)
     {
@@ -710,7 +741,10 @@ public sealed class SimulatorRuntime
             foreach (var button in program.MomentaryButtons.Values) button.FinishScan();
             ExpireButtons(program);
             _scans++;
-            var elapsedUs = Stopwatch.GetElapsedTime(scanStartedAt).Ticks / TimeSpan.TicksPerMicrosecond;
+            var duration = Stopwatch.GetElapsedTime(scanStartedAt);
+            var elapsedUs = duration.Ticks / TimeSpan.TicksPerMicrosecond;
+            _peakScanUs = Math.Max(_peakScanUs, (uint)Math.Min(elapsedUs, uint.MaxValue));
+            if (duration > ScanPeriod && _scanOverruns < uint.MaxValue) ++_scanOverruns;
             _system.Value.AtPath(ScanTimePath, create: true)!.Scalar =
                 Math.Min(elapsedUs, int.MaxValue).ToString(CultureInfo.InvariantCulture);
         }

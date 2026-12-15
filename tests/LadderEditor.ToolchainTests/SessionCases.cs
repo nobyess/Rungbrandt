@@ -250,7 +250,7 @@ internal static class SessionCases
         }
 
         public Task<NativeBuildArtifact> BuildAsync(ToolchainCheck tools, string source, string fqbn,
-            CancellationToken token, IProgress<string>? progress, Func<Task>? checkpoint) => throw new NotSupportedException();
+            CancellationToken token, IProgress<string>? progress, Func<Task>? checkpoint, int projectArchiveBytes) => throw new NotSupportedException();
 
         public Task UploadAsync(NativeBuildArtifact artifact, string port, CancellationToken token,
             IProgress<string>? progress, Func<Task>? checkpoint) => throw new NotSupportedException();

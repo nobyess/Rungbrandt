@@ -38,6 +38,19 @@ public static partial class TagReferences
             ShiftRegisterOutput.SignalWriteError : MomentaryButton.OwnsTag(project, binding.TagId) ?
                 MomentaryButton.TagWriteError : null);
 
+    // Tag browsers need ownership for the whole table. Walk the ladder once, not once per BOOL.
+    public static IReadOnlySet<Guid> InstructionOwnedTags(LadderProject project)
+    {
+        var ids = new HashSet<Guid>();
+        foreach (var instruction in IoConfiguration.Instructions(project))
+        {
+            if (MomentaryButton.Target(instruction) is Guid button) ids.Add(button);
+            else if (instruction.Definition == ShiftRegisterOutput.Name) ids.UnionWith(ShiftRegisterOutput.SignalTags(instruction));
+            else if (instruction.Definition == ShiftRegisterInput.Name) ids.UnionWith(ShiftRegisterInput.OutputTags(instruction));
+        }
+        return ids;
+    }
+
     private static IEnumerable<Tag> Tags(LadderProject project, Routine routine) =>
         routine.PrivateTags.Concat(project.GlobalTags).Append(Catalog.SystemTag);
 

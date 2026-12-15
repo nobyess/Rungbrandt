@@ -4,6 +4,8 @@ Ideas and proposals for future versions.
 
 ## Future ideas
 
+- **Shared communications for editors, HMIs and PLCs.** In source builds, [Stage 7](rbp-preview.md#choose-a-hardware-monitor) makes RBP the hardware monitor on every supported board. New targets use USB. ESP32 adds [paired Secure TCP](rbp-preview.md#secure-tcp-on-esp32) and an optional read-only Standard TCP reader. Every supported board offers [project recovery](rbp-preview.md#recover-a-stored-project) when the editable copy fits in flash. Future work includes separate HMI enrollment and per-tag access. The [protocol draft](rbp-v1.md) describes proposed writes to published tags and includes [wire examples](rbp-v1-vectors.json).
+
 - **Interactive switches.** Explore maintained toggle and selector switches that drive simulated tag values directly from the ladder.
 - **PLC-to-PLC messaging instruction (`MSG`).** Trigger a batch read or write to a configured peer PLC. Choose remote tags by name in the editor and save their IDs and member or array paths with the project. Run the exchange outside the scan, then publish read results and status at a scan boundary. Expose Busy, Done, and Error flags with a configurable timeout.
 - **Online rung edits on the ESP32.** Explore bringing **Edit Rung → Verify → Apply** to hardware. Validate compiled program changes and signal ownership before activation. Switch programs between scans while preserving live tag values and compatible instruction state. Apply physical I/O mapping changes through a stopped deployment. Check the active revision on reconnect and save the verified program to flash separately in Stop.

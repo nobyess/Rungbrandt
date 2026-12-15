@@ -13,9 +13,41 @@ internal sealed partial class TagsView
     private Window? _valueDialog;
     private TextBlock? _liveValuePreview;
 
+    private const string InitialValueHelp = "Saved in the project and loaded at startup after download. Live changes do not overwrite it.";
+    private const string InputValueHelp = "The hardware supplies this input’s value.";
+    private const string ManagedValueHelp = "The instruction initializes this value.";
+
+    private static bool HardwareInput(LadderProject project, IoDirection? scope) =>
+        scope == IoDirection.Input && BuildCenter.ActiveTarget(project)?.Board is not null;
+
+    private Control InitialCell(Row row)
+    {
+        if (row.Scalar is null) return Ui.Text("");
+        var text = Ui.Text(row.InitialValue ?? "—");
+        // Cover the entire cell so clicking its padding never falls through to the live editor.
+        var cell = new Border { Child = text, Background = Brushes.Transparent };
+        var help = row.InitialValue is not null ? $"{row.InitialValue}\n{InitialValueHelp}" :
+            HardwareInput(_host.Project, row.Tag.IoScope) ? InputValueHelp : ManagedValueHelp;
+        if (row.InitialValue is null) ShellStyle.Muted(text);
+        ToolTip.SetTip(cell, help);
+        cell.DoubleTapped += async (_, args) =>
+        {
+            args.Handled = true;
+            if (row.InitialValue is null) _host.Status(help);
+            else if (LiveMode) _host.Status("Disconnect to edit the initial value, or right-click to copy the live value.");
+            else await EditValueAsync(row);
+        };
+        return cell;
+    }
+
+    private bool CanCopyInitialValue(Row row) =>
+        _host.CanCopyLiveValueToProject && _liveContext == (_host.LiveConnection, true) &&
+        _liveCells.TryGetValue(row, out var cell) && !string.IsNullOrWhiteSpace(cell.Value) &&
+        cell.Value == row.FormatLiveValue(_host.WatchedValue(cell.Reference));
+
     private bool CanEditValue(Row row) => !SystemTags && row.Scalar is not null && (LiveMode
-        ? LiveReady && _liveCells.ContainsKey(row) && _host.LiveValueWriteError(_host.Project, row.Reference) is null
-        : !_host.OnlineEditingLocked && !Sequencer.IsStatus(row.Reference));
+        ? LiveReady && _host.CanWriteLiveValues && _liveCells.ContainsKey(row) && _host.LiveValueWriteError(_host.Project, row.Reference) is null
+        : !_host.OnlineEditingLocked && row.InitialValue is not null);
 
     private Routine ValueRoutine(LadderProject project) =>
         project.Routines.Find(item => item.Id == _page.RoutineId) ?? project.Routines[0];
@@ -35,7 +67,7 @@ internal sealed partial class TagsView
                 _host.Status(restriction);
                 return;
             }
-            if (EditSavedBoolean(project, routine, binding, null, $"Toggled {label}.") is { } failure) _host.Status(failure);
+            if (EditSavedBoolean(project, routine, binding, null, $"Toggled the initial value of {label}.") is { } failure) _host.Status(failure);
             return;
         }
 
@@ -70,13 +102,15 @@ internal sealed partial class TagsView
         var routine = ValueRoutine(project);
         var label = TagReferences.Display(project, routine, binding);
         var cell = live ? _liveCells[row] : null;
-        var input = Ui.Field((live ? cell?.Value : row.Value) ?? "", live ? "Enter a value" : "Default");
-        AutomationProperties.SetName(input, "Value");
+        var input = Ui.Field((live ? cell?.Value : row.InitialValue) ?? "", live ? "Enter a value" : "Default");
+        var fieldLabel = live ? "New Live Value" : "Initial Value";
+        AutomationProperties.SetName(input, fieldLabel);
+        if (!live) ToolTip.SetTip(input, InitialValueHelp);
         var current = Ui.Text(cell?.Value ?? "—");
         var error = new TextBlock { TextWrapping = TextWrapping.Wrap, IsVisible = false };
         var dialog = new Window
         {
-            Title = live ? "Edit Live Value" : "Edit Value",
+            Title = live ? "Edit Live Value" : "Edit Initial Value",
             Width = 380, SizeToContent = SizeToContent.Height, CanResize = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false,
             RequestedThemeVariant = _host.RequestedThemeVariant
@@ -94,8 +128,15 @@ internal sealed partial class TagsView
 
         var content = new StackPanel { Spacing = 9 };
         content.Children.Add(new TextBlock { Text = label, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
-        if (live) content.Children.Add(Ui.Labeled("Current value", current));
-        content.Children.AddRange([Ui.Labeled("Value", input), error, actions]);
+        if (live)
+        {
+            var values = Ui.Grid("*,*");
+            values.ColumnSpacing = 8;
+            values.Place(Ui.Labeled("Initial Value", Ui.Text(row.InitialValue ?? "—")), 0);
+            values.Place(Ui.Labeled("Live Value", current), 1);
+            content.Children.Add(values);
+        }
+        content.Children.AddRange([Ui.Labeled(fieldLabel, input), error, actions]);
         dialog.Content = ShellStyle.Section(content, new Thickness(16), new Thickness(0));
         dialog.Opened += (_, _) => { input.Focus(); input.SelectAll(); };
 
@@ -149,7 +190,7 @@ internal sealed partial class TagsView
                     ShowError(restriction);
                     return;
                 }
-                var message = $"Updated {label} value.";
+                var message = $"Updated the initial value of {label}.";
                 if (row.BitStorage is not null)
                 {
                     if (EditSavedBoolean(project, routine, binding, savedValue == "true", message) is { } bitError)

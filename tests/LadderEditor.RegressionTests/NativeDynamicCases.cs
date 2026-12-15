@@ -179,14 +179,20 @@ internal static class NativeDynamicCases
                     "Projects without an SRI instruction should omit the input-shift driver.");
                 var project = CreateProject(board, shiftInputs: true, bitInstructions: true);
                 var target = BuildCenter.ActiveTarget(project)!;
-                target.StoreNativeProject = true;
+                target.StoreRbpProject = true;
                 var build = BuildCenter.PrepareNativeBuild(project, target);
+                Check(build.RbpSerial && !build.RbpSecureTcp && !build.RbpStandardTcp &&
+                    build.ProjectArchiveBytes > 0,
+                    "The host fixture needs USB editor firmware with a stored project.");
                 var sri = project.Routines.Single().Rungs.SelectMany(rung => rung.Body.Elements).OfType<Instruction>()
                     .Single(instruction => instruction.Definition == ShiftRegisterInput.Name);
                 Check(ShiftRegisterInput.TryGetBitCount(sri, out var sriBits), "The SRI test fixture must specify a valid bit count.");
-                var selectedWord = build.Watches.Single(watch => watch.Name == "Entries[Selector].Status.Words[1]");
+                var selectedWord = build.RbpEngineeringWatches.Single(watch => watch.Name == "Entries[Selector].Status.Words[1]");
                 Check(selectedWord.RoutineId == project.Routines.Single().Id && TagReferences.ValueWriteError(selectedWord.Binding) is not null,
                     "A global array indexed by a private tag must have a routine-scoped read-only watch.");
+                var slots = build.Watches.Concat(build.RbpEngineeringWatches)
+                    .ToDictionary(w => w.Name.StartsWith("Global.", StringComparison.Ordinal) ? w.Name[7..] : w.Name, w => w.Id);
+                Check(!slots.ContainsKey("System.ScanTime.0"), "Bit reads must use the parent DINT slot.");
                 File.WriteAllText(sketch, build.SketchSource);
                 File.WriteAllLines(watches,
                 [
@@ -199,7 +205,7 @@ internal static class NativeDynamicCases
                     Watch("sense", "Input.Sense"),
                     Watch("firstScan", "System.FirstScan"), Watch("oneSecond", "System.Timers.OneSecond"),
                     Watch("oneMinute", "System.Timers.OneMinute"), Watch("scanTime", "System.ScanTime"),
-                    Watch("scanTimeBit", "System.ScanTime.0"), Watch("observedFirstScan", "ObservedFirstScan"),
+                    Watch("observedFirstScan", "ObservedFirstScan"),
                     Watch("observedOneSecond", "ObservedOneSecond"), Watch("observedOneMinute", "ObservedOneMinute"),
                     Watch("observedScanTime", "ObservedScanTime"), Watch("observedScanTimeBit", "ObservedScanTimeBit"),
                     Watch("clearValue", "ClearValue"),
@@ -233,7 +239,7 @@ internal static class NativeDynamicCases
                     FirmwareCases.Run(executable, scenario);
 
                 string Watch(string identifier, string name) =>
-                    $"constexpr uint16_t {identifier}Slot = {build.Watches.Single(watch => watch.Name == name).Id};";
+                    $"constexpr uint16_t {identifier}Slot = {slots[name]};";
             }
         }
         finally

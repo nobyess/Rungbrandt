@@ -124,7 +124,8 @@ internal sealed partial class TagsView
         AutomationProperties.SetName(tagNamespace, "Namespace");
         AutomationProperties.SetName(type.Types, "Type");
         AutomationProperties.SetName(type.Length, "Array length");
-        AutomationProperties.SetName(value, "Value");
+        AutomationProperties.SetName(value, "Initial Value");
+        ToolTip.SetTip(value, InitialValueHelp);
         AutomationProperties.SetName(description, "Description");
 
         var dialog = new Window
@@ -144,7 +145,9 @@ internal sealed partial class TagsView
         typeFields.ColumnSpacing = 8;
         typeFields.Place(Ui.Labeled("Type", type.Types), 0);
         typeFields.Place(Ui.Labeled("Array length", type.Length), 1);
-        var valueField = Ui.Labeled("Value", value);
+        var valueField = Ui.Labeled("Initial Value", value);
+        var suppliedValue = Ui.Text("");
+        ShellStyle.Muted(suppliedValue);
         var error = new TextBlock { TextWrapping = TextWrapping.Wrap, IsVisible = false };
         var logicalDirection = new ComboBox { ItemsSource = new[] { "None", "Input", "Output" },
             SelectedIndex = logicalMapping is null ? 0 : (int)logicalMapping.Direction + 1 };
@@ -178,7 +181,7 @@ internal sealed partial class TagsView
         {
             Text = "Unmap this tag from its pins to change its namespace or type.", TextWrapping = TextWrapping.Wrap
         });
-        if (!online) body.Children.AddRange([valueField, Ui.Labeled("Description", description), logicalFields]);
+        if (!online) body.Children.AddRange([valueField, suppliedValue, Ui.Labeled("Description", description), logicalFields]);
         body.Children.AddRange([error, buttons]);
         dialog.Content = ShellStyle.Section(body, new Thickness(16), new Thickness(0));
 
@@ -212,7 +215,11 @@ internal sealed partial class TagsView
             error.IsVisible = false;
             var chosen = type.Read();
             var scalar = chosen is { IsArray: false } ? Catalog.Scalar(chosen.TypeId) : null;
-            valueField.IsVisible = scalar is not null;
+            var hardware = HardwareInput(project, SelectedNamespace());
+            var managed = !creating && scalar?.Id == Catalog.Bool && TagReferences.ValueWriteError(project, new(tag.Id, [])) is not null;
+            suppliedValue.IsVisible = scalar is not null && (hardware || managed);
+            suppliedValue.Text = hardware ? InputValueHelp : ManagedValueHelp;
+            valueField.IsVisible = scalar is not null && !suppliedValue.IsVisible;
             if (scalar is not null) value.PlaceholderText = FormatTagValue(scalar, Catalog.ScalarValue(scalar, null));
         }
 
@@ -239,7 +246,9 @@ internal sealed partial class TagsView
 
             var scalar = chosen.IsArray ? null : Catalog.Scalar(chosen.TypeId);
             string? savedValue = null;
-            if (!online && scalar is not null && !Catalog.TryNormalizeValue(scalar, value.Text?.Trim() ?? "", out savedValue))
+            if (!online && scalar is not null && suppliedValue.IsVisible)
+                savedValue = chosen == tag.Type ? tag.Value.Scalar : null;
+            else if (!online && scalar is not null && !Catalog.TryNormalizeValue(scalar, value.Text?.Trim() ?? "", out savedValue))
             {
                 ShowError($"Enter a valid {scalar.Name} value.");
                 return;

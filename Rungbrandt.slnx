@@ -1,13 +1,22 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/LadderEditor.Core/LadderEditor.Core.csproj" />
+    <Project Path="src/LadderEditor.Rbp/LadderEditor.Rbp.csproj" />
     <Project Path="src/LadderEditor/LadderEditor.csproj" />
+    <Project Path="src/Rbp.Client/Rbp.Client.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/LadderEditor.RegressionTests/LadderEditor.RegressionTests.csproj" />
+    <Project Path="tests/LadderEditor.RbpTests/LadderEditor.RbpTests.csproj" />
     <Project Path="tests/LadderEditor.ToolchainTests/LadderEditor.ToolchainTests.csproj" />
+    <Project Path="tests/LadderEditor.MegaRbpTests/LadderEditor.MegaRbpTests.csproj" />
+    <Project Path="tests/LadderEditor.Esp32RbpTests/LadderEditor.Esp32RbpTests.csproj" />
+    <Project Path="tests/Rbp.ClientTests/Rbp.ClientTests.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/PlcImagePack/PlcImagePack.csproj" />
+    <Project Path="tools/RbpClient/RbpClient.csproj" />
+    <Project Path="tools/RbpEsp32Bench/RbpEsp32Bench.csproj" />
+    <Project Path="tools/Rbp.Explorer/Rbp.Explorer.csproj" />
   </Folder>
 </Solution>

@@ -8,7 +8,8 @@ internal interface IToolchainProvider
         CancellationToken cancellationToken = default);
 
     Task<NativeBuildArtifact> BuildAsync(ToolchainCheck tools, string sketchSource, string fqbn,
-        CancellationToken cancellationToken = default, IProgress<string>? progress = null, Func<Task>? checkpoint = null);
+        CancellationToken cancellationToken = default, IProgress<string>? progress = null, Func<Task>? checkpoint = null,
+        int projectArchiveBytes = 0);
 
     Task UploadAsync(NativeBuildArtifact artifact, string port, CancellationToken cancellationToken = default,
         IProgress<string>? progress = null, Func<Task>? checkpoint = null);

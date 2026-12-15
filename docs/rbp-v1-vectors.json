@@ -1,0 +1,261 @@
+{
+  "spec": "RBP 1.0 draft 1",
+  "note": "Non-isolated pairs form one example session. Each malformed request replaces tx 6 in a fresh run of the preceding trace. See rbp-v1.md section 11.",
+  "frames": [
+    {
+      "name": "identify request",
+      "kind": "request",
+      "cbor": "[h'0000000000000000', 0, 1, [h'f0f1f2f3f4f5f6f7']]",
+      "hex": "52 42 01 00 00 16 84 48 00 00 00 00 00 00 00 00 00 01 81 48 f0 f1 f2 f3 f4 f5 f6 f7 4f 3e"
+    },
+    {
+      "name": "identify reply",
+      "kind": "reply",
+      "cbor": "[h'0102030405060708', 0, 0, [h'f0f1f2f3f4f5f6f7', null, h'101112131415161718191a1b1c1d1e1f', h'202122232425262728292a2b2c2d2e2f', 511, [64, 128, 8, 2, 2, 4, 125, 30000, 1]]]",
+      "hex": "52 42 01 01 00 4b 84 48 01 02 03 04 05 06 07 08 00 00 86 48 f0 f1 f2 f3 f4 f5 f6 f7 f6 50 10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f 50 20 21 22 23 24 25 26 27 28 29 2a 2b 2c 2d 2e 2f 19 01 ff 89 18 40 18 80 08 02 02 04 18 7d 19 75 30 01 ff 04"
+    },
+    {
+      "name": "status request",
+      "kind": "request",
+      "cbor": "[h'0102030405060708', 1, 2, []]",
+      "hex": "52 42 01 00 00 0d 84 48 01 02 03 04 05 06 07 08 01 02 80 1c 42"
+    },
+    {
+      "name": "status reply",
+      "kind": "reply",
+      "cbor": "[h'0102030405060708', 1, 0, [1, 100, 2050, null]]",
+      "hex": "52 42 01 01 00 14 84 48 01 02 03 04 05 06 07 08 01 00 84 01 18 64 19 08 02 f6 2b bb"
+    },
+    {
+      "name": "browse first request",
+      "kind": "request",
+      "cbor": "[h'0102030405060708', 2, 3, [null, 2]]",
+      "hex": "52 42 01 00 00 0f 84 48 01 02 03 04 05 06 07 08 02 03 82 f6 02 01 d2"
+    },
+    {
+      "name": "browse first reply",
+      "kind": "reply",
+      "cbor": "[h'0102030405060708', 2, 0, [true, [[2, h'f048df54bfe3f8d9381e086954ed5931', \"Output.Fan_Command\", 0, 1], [3, h'7bc5f497c72ec2b9d3d4ff4e69422efb', \"Global.Manual_Request\", 0, 3]]]]",
+      "hex": "52 42 01 01 00 62 84 48 01 02 03 04 05 06 07 08 02 00 82 f5 82 85 02 50 f0 48 df 54 bf e3 f8 d9 38 1e 08 69 54 ed 59 31 72 4f 75 74 70 75 74 2e 46 61 6e 5f 43 6f 6d 6d 61 6e 64 00 01 85 03 50 7b c5 f4 97 c7 2e c2 b9 d3 d4 ff 4e 69 42 2e fb 75 47 6c 6f 62 61 6c 2e 4d 61 6e 75 61 6c 5f 52 65 71 75 65 73 74 00 03 65 af"
+    },
+    {
+      "name": "browse next request",
+      "kind": "request",
+      "cbor": "[h'0102030405060708', 3, 3, [3, 2]]",
+      "hex": "52 42 01 00 00 0f 84 48 01 02 03 04 05 06 07 08 03 03 82 03 02 47 b7"
+    },
+    {
+      "name": "browse next reply",
+      "kind": "reply",
+      "cbor": "[h'0102030405060708', 3, 0, [false, [[8, h'447e1836093a3aa6d2c282c7e8ed1782', \"Global.Setpoint\", 2, 3]]]]",
+      "hex": "52 42 01 01 00 34 84 48 01 02 03 04 05 06 07 08 03 00 82 f4 81 85 08 50 44 7e 18 36 09 3a 3a a6 d2 c2 82 c7 e8 ed 17 82 6f 47 6c 6f 62 61 6c 2e 53 65 74 70 6f 69 6e 74 02 03 4e b0"
+    },
+    {
+      "name": "resolve key request",
+      "kind": "request",
+      "cbor": "[h'0102030405060708', 4, 4, [h'7bc5f497c72ec2b9d3d4ff4e69422efb']]",
+      "hex": "52 42 01 00 00 1e 84 48 01 02 03 04 05 06 07 08 04 04 81 50 7b c5 f4 97 c7 2e c2 b9 d3 d4 ff 4e 69 42 2e fb 9f 6a"
+    },
+    {
+      "name": "resolve key reply",
+      "kind": "reply",
+      "cbor": "[h'0102030405060708', 4, 0, [3, h'7bc5f497c72ec2b9d3d4ff4e69422efb', \"Global.Manual_Request\", 0, 3]]",
+      "hex": "52 42 01 01 00 37 84 48 01 02 03 04 05 06 07 08 04 00 85 03 50 7b c5 f4 97 c7 2e c2 b9 d3 d4 ff 4e 69 42 2e fb 75 47 6c 6f 62 61 6c 2e 4d 61 6e 75 61 6c 5f 52 65 71 75 65 73 74 00 03 a0 bd"
+    },
+    {
+      "name": "resolve name request",
+      "kind": "request",
+      "cbor": "[h'0102030405060708', 5, 4, [\"global.setpoint\"]]",
+      "hex": "52 42 01 00 00 1d 84 48 01 02 03 04 05 06 07 08 05 04 81 6f 67 6c 6f 62 61 6c 2e 73 65 74 70 6f 69 6e 74 ff 1d"
+    },
+    {
+      "name": "resolve name reply",
+      "kind": "reply",
+      "cbor": "[h'0102030405060708', 5, 0, [8, h'447e1836093a3aa6d2c282c7e8ed1782', \"Global.Setpoint\", 2, 3]]",
+      "hex": "52 42 01 01 00 31 84 48 01 02 03 04 05 06 07 08 05 00 85 08 50 44 7e 18 36 09 3a 3a a6 d2 c2 82 c7 e8 ed 17 82 6f 47 6c 6f 62 61 6c 2e 53 65 74 70 6f 69 6e 74 02 03 b0 23"
+    },
+    {
+      "name": "read fan request",
+      "kind": "request",
+      "cbor": "[h'0102030405060708', 6, 5, [2]]",
+      "hex": "52 42 01 00 00 0e 84 48 01 02 03 04 05 06 07 08 06 05 81 02 b5 56"
+    },
+    {
+      "name": "read fan reply",
+      "kind": "reply",
+      "cbor": "[h'0102030405060708', 6, 0, [1, 140, [[0, true]]]]",
+      "hex": "52 42 01 01 00 14 84 48 01 02 03 04 05 06 07 08 06 00 83 01 18 8c 81 82 00 f5 20 be"
+    },
+    {
+      "name": "watch request",
+      "kind": "request",
+      "cbor": "[h'0102030405060708', 7, 7, [0, [[2, null], [8, 0.5_2]]]]",
+      "hex": "52 42 01 00 00 19 84 48 01 02 03 04 05 06 07 08 07 07 82 00 82 82 02 f6 82 08 fa 3f 00 00 00 b6 9e"
+    },
+    {
+      "name": "watch reply",
+      "kind": "reply",
+      "cbor": "[h'0102030405060708', 7, 0, [1, 148, [[0, true], [0, 20.0_2]]]]",
+      "hex": "52 42 01 01 00 1b 84 48 01 02 03 04 05 06 07 08 07 00 83 01 18 94 82 82 00 f5 82 00 fa 41 a0 00 00 8d 22"
+    },
+    {
+      "name": "changes empty request",
+      "kind": "request",
+      "cbor": "[h'0102030405060708', 8, 8, [0]]",
+      "hex": "52 42 01 00 00 0e 84 48 01 02 03 04 05 06 07 08 08 08 81 00 75 1f"
+    },
+    {
+      "name": "changes empty reply",
+      "kind": "reply",
+      "cbor": "[h'0102030405060708', 8, 0, [1, 156, []]]",
+      "hex": "52 42 01 01 00 11 84 48 01 02 03 04 05 06 07 08 08 00 83 01 18 9c 80 ff fa"
+    },
+    {
+      "name": "changes at threshold request",
+      "kind": "request",
+      "cbor": "[h'0102030405060708', 9, 8, [0]]",
+      "hex": "52 42 01 00 00 0e 84 48 01 02 03 04 05 06 07 08 09 08 81 00 03 ab"
+    },
+    {
+      "name": "changes at threshold reply",
+      "kind": "reply",
+      "cbor": "[h'0102030405060708', 9, 0, [1, 164, [[1, 0, 20.5_2]]]]",
+      "hex": "52 42 01 01 00 19 84 48 01 02 03 04 05 06 07 08 09 00 83 01 18 a4 81 83 01 00 fa 41 a4 00 00 54 22"
+    },
+    {
+      "name": "write denied request",
+      "kind": "request",
+      "cbor": "[h'0102030405060708', 10, 6, [[8, 0, 1.0_2], [2, 0, false]]]",
+      "hex": "52 42 01 00 00 19 84 48 01 02 03 04 05 06 07 08 0a 06 82 83 08 00 fa 3f 80 00 00 83 02 00 f4 c5 6c"
+    },
+    {
+      "name": "write denied reply",
+      "kind": "reply",
+      "cbor": "[h'0102030405060708', 10, 7, 1]",
+      "hex": "52 42 01 01 00 0d 84 48 01 02 03 04 05 06 07 08 0a 07 01 3a cb"
+    },
+    {
+      "name": "write toggle request",
+      "kind": "request",
+      "cbor": "[h'0102030405060708', 11, 6, [[3, 1, null]]]",
+      "hex": "52 42 01 00 00 11 84 48 01 02 03 04 05 06 07 08 0b 06 81 83 03 01 f6 28 8d"
+    },
+    {
+      "name": "write toggle reply",
+      "kind": "reply",
+      "cbor": "[h'0102030405060708', 11, 0, [1, 180]]",
+      "hex": "52 42 01 01 00 10 84 48 01 02 03 04 05 06 07 08 0b 00 82 01 18 b4 3c 94"
+    },
+    {
+      "name": "read quality request",
+      "kind": "request",
+      "cbor": "[h'0102030405060708', 12, 5, [3, 8]]",
+      "hex": "52 42 01 00 00 0f 84 48 01 02 03 04 05 06 07 08 0c 05 82 03 08 a4 9d"
+    },
+    {
+      "name": "read quality reply",
+      "kind": "reply",
+      "cbor": "[h'0102030405060708', 12, 0, [1, 188, [[0, true], [1, null]]]]",
+      "hex": "52 42 01 01 00 17 84 48 01 02 03 04 05 06 07 08 0c 00 83 01 18 bc 82 82 00 f5 82 01 f6 14 d1"
+    },
+    {
+      "name": "changes bad request",
+      "kind": "request",
+      "cbor": "[h'0102030405060708', 13, 8, [0]]",
+      "hex": "52 42 01 00 00 0e 84 48 01 02 03 04 05 06 07 08 0d 08 81 00 c9 5a"
+    },
+    {
+      "name": "changes bad reply",
+      "kind": "reply",
+      "cbor": "[h'0102030405060708', 13, 0, [1, 196, [[1, 1, null]]]]",
+      "hex": "52 42 01 01 00 15 84 48 01 02 03 04 05 06 07 08 0d 00 83 01 18 c4 81 83 01 01 f6 5b c4"
+    },
+    {
+      "name": "clear watch request",
+      "kind": "request",
+      "cbor": "[h'0102030405060708', 14, 7, [0, []]]",
+      "hex": "52 42 01 00 00 0f 84 48 01 02 03 04 05 06 07 08 0e 07 82 00 80 48 a5"
+    },
+    {
+      "name": "clear watch reply",
+      "kind": "reply",
+      "cbor": "[h'0102030405060708', 14, 0, [1, 204, []]]",
+      "hex": "52 42 01 01 00 11 84 48 01 02 03 04 05 06 07 08 0e 00 83 01 18 cc 80 50 60"
+    },
+    {
+      "name": "diagnostics request",
+      "kind": "request",
+      "cbor": "[h'0102030405060708', 15, 9, []]",
+      "hex": "52 42 01 00 00 0d 84 48 01 02 03 04 05 06 07 08 0f 09 80 db b9"
+    },
+    {
+      "name": "diagnostics reply",
+      "kind": "reply",
+      "cbor": "[h'0102030405060708', 15, 0, [4300, 920, 3, 0, 0, 0, 16, 0, 0]]",
+      "hex": "52 42 01 01 00 1a 84 48 01 02 03 04 05 06 07 08 0f 00 89 19 10 cc 19 03 98 03 00 00 00 10 00 00 9b 28"
+    },
+    {
+      "name": "isolated wide scalars request",
+      "kind": "request",
+      "cbor": "[h'0102030405060708', 42, 5, [11, 12, 13, 14, 15]]",
+      "hex": "52 42 01 00 00 13 84 48 01 02 03 04 05 06 07 08 18 2a 05 85 0b 0c 0d 0e 0f ad 5f"
+    },
+    {
+      "name": "isolated wide scalars reply",
+      "kind": "reply",
+      "cbor": "[h'0102030405060708', 42, 0, [1, 4294967295, [[0, -9223372036854775808], [0, 18446744073709551615], [0, 1.0_2], [0, 1.0_3], [0, -2147483648]]]]",
+      "hex": "52 42 01 01 00 44 84 48 01 02 03 04 05 06 07 08 18 2a 00 83 01 1a ff ff ff ff 85 82 00 3b 7f ff ff ff ff ff ff ff 82 00 1b ff ff ff ff ff ff ff ff 82 00 fa 3f 80 00 00 82 00 fb 3f f0 00 00 00 00 00 00 82 00 3a 7f ff ff ff cc a9"
+    },
+    {
+      "name": "isolated max slots request",
+      "kind": "request",
+      "cbor": "[h'0102030405060708', 4294967295, 5, [65528, 65529, 65530, 65531, 65532, 65533, 65534, 65535]]",
+      "hex": "52 42 01 00 00 29 84 48 01 02 03 04 05 06 07 08 1a ff ff ff ff 05 88 19 ff f8 19 ff f9 19 ff fa 19 ff fb 19 ff fc 19 ff fd 19 ff fe 19 ff ff 2e 61"
+    },
+    {
+      "name": "isolated max slots reply",
+      "kind": "reply",
+      "cbor": "[h'0102030405060708', 4294967295, 0, [1, 4294967295, [[0, 18446744073709551615], [0, 18446744073709551614], [0, 18446744073709551613], [0, 18446744073709551612], [0, 18446744073709551611], [0, 18446744073709551610], [0, 18446744073709551609], [0, 18446744073709551608]]]]",
+      "hex": "52 42 01 01 00 70 84 48 01 02 03 04 05 06 07 08 1a ff ff ff ff 00 83 01 1a ff ff ff ff 88 82 00 1b ff ff ff ff ff ff ff ff 82 00 1b ff ff ff ff ff ff ff fe 82 00 1b ff ff ff ff ff ff ff fd 82 00 1b ff ff ff ff ff ff ff fc 82 00 1b ff ff ff ff ff ff ff fb 82 00 1b ff ff ff ff ff ff ff fa 82 00 1b ff ff ff ff ff ff ff f9 82 00 1b ff ff ff ff ff ff ff f8 3d ee"
+    },
+    {
+      "name": "isolated unknown service request",
+      "kind": "request",
+      "cbor": "[h'0102030405060708', 99, 99, []]",
+      "hex": "52 42 01 00 00 0f 84 48 01 02 03 04 05 06 07 08 18 63 18 63 80 f3 d8"
+    },
+    {
+      "name": "isolated unsupported reply",
+      "kind": "reply",
+      "cbor": "[h'0102030405060708', 99, 1, null]",
+      "hex": "52 42 01 01 00 0e 84 48 01 02 03 04 05 06 07 08 18 63 01 f6 81 81"
+    }
+  ],
+  "invalid": [
+    {
+      "name": "corrupt CRC",
+      "hex": "52 42 01 00 00 0e 84 48 01 02 03 04 05 06 07 08 06 05 81 02 b5 57",
+      "expected": "discard on serial / close TCP"
+    },
+    {
+      "name": "trailing CBOR",
+      "hex": "52 42 01 00 00 0f 84 48 01 02 03 04 05 06 07 08 06 05 81 02 00 09 5a",
+      "expected": "BAD_REQUEST (2)"
+    },
+    {
+      "name": "nonminimal slot",
+      "hex": "52 42 01 00 00 0f 84 48 01 02 03 04 05 06 07 08 06 05 81 18 02 c5 a0",
+      "expected": "BAD_REQUEST (2)"
+    },
+    {
+      "name": "indefinite slots",
+      "hex": "52 42 01 00 00 0f 84 48 01 02 03 04 05 06 07 08 06 05 9f 02 ff 4f c8",
+      "expected": "BAD_REQUEST (2)"
+    },
+    {
+      "name": "half float",
+      "hex": "52 42 01 00 00 13 84 48 01 02 03 04 05 06 07 08 06 06 81 83 08 00 f9 3c 00 0c bd",
+      "expected": "BAD_REQUEST (2)"
+    }
+  ]
+}

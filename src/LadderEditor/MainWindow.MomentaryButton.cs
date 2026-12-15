@@ -14,7 +14,8 @@ public sealed partial class MainWindow
     private readonly Dictionary<Guid, ButtonPress> _buttonPresses = [];
 
     internal bool CanPressMomentaryButton => CanWriteLiveValues && Simulation?.Mode == SimulatorMode.Run &&
-        !_onlineEditBusy && _changingControllerMode is null && (_nativeSession?.ButtonSlots.Count > 0 ||
+        !_onlineEditBusy && _changingControllerMode is null && (
+            _rbpSession is { Monitor.CanPress: true, ButtonSlots.Count: > 0 } ||
             Controller?.Identity is { } identity &&
             identity.BytecodeVersion >= (identity.ImageTarget is null ? 6 : Esp32ProgramImage.MomentaryButtonBytecodeVersion));
 
@@ -23,13 +24,12 @@ public sealed partial class MainWindow
         if (!CanPressMomentaryButton || Simulation is not { } snapshot || _buttonPresses.ContainsKey(instructionId)) return;
 
         ButtonPress press;
-        if (_nativeSession is { } native && native.ButtonSlots.TryGetValue(instructionId, out var slot))
+        if (_rbpSession is { Monitor: { CanPress: true } monitor } rbp && rbp.ButtonSlots.TryGetValue(instructionId, out var button))
         {
             var lease = (uint)Random.Shared.NextInt64(1, (long)uint.MaxValue + 1);
-            var monitor = native.Monitor;
-            var command = native.CommandToken;
             press = new(monitor, snapshot.Revision,
-                (held, beforeSend) => monitor.SetMomentaryButtonAsync(slot, lease, held, beforeSend, command), command);
+                (held, beforeSend) => SendRbpCommandAsync(rbp, monitor, ct => monitor.SetButtonAsync(button, held, lease, beforeSend, ct),
+                    held ? "button press" : "button release", beforeSend), monitor.Closed);
         }
         else if (Controller is { } controller)
         {
@@ -63,7 +63,8 @@ public sealed partial class MainWindow
             while ((first || !released.IsCancellationRequested) && CanPressMomentaryButton && LiveConnection == connection &&
                 Simulation?.Revision == press.Revision)
             {
-                var error = await press.SetHeld(true, first ? default : released);
+                // Cancel an unsent RBP press if the user releases during a slow poll.
+                var error = await press.SetHeld(true, first && connection is not RbpEditorMonitor ? default : released);
                 first = false;
                 if (error is not null)
                 {
@@ -86,7 +87,11 @@ public sealed partial class MainWindow
             if (LiveConnection == connection && Simulation?.Revision == press.Revision &&
                 !NativeMonitorBusy && !press.CommandToken.IsCancellationRequested)
             {
-                try { await press.SetHeld(false, default); }
+                try
+                {
+                    if (await press.SetHeld(false, default) is { } error && LiveConnection == connection)
+                        Status(error);
+                }
                 catch (Exception error) when (IsConnectionError(error))
                 {
                     if (!press.CommandToken.IsCancellationRequested)
@@ -99,8 +104,6 @@ public sealed partial class MainWindow
     private void HandleButtonConnectionError(object connection, Exception error, string context)
     {
         if (LiveConnection != connection) return;
-        var detail = ConnectionMessage(error, context);
-        if (_nativeSession is { } native) HandleNativeMonitorFailure(native, error, detail);
-        else DisconnectController(detail);
+        DisconnectController(ConnectionMessage(error, context));
     }
 }

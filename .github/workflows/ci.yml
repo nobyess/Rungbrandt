@@ -31,6 +31,20 @@ jobs:
           dotnet-version: '10.0.x'
       - name: Build
         run: dotnet build Rungbrandt.slnx --configuration Release
+      - name: Run RBP loopback checks
+        run: dotnet run --project tests/LadderEditor.RbpTests --configuration Release --no-build
+      - name: Check RBP client
+        run: dotnet run --project tests/Rbp.ClientTests --configuration Release --no-build
+      - name: Check ESP32 RBP bench isolation
+        run: dotnet run --project tests/LadderEditor.Esp32RbpTests --configuration Release --no-build
+      - name: Check ESP32 RBP pairing and test snapshots
+        run: dotnet run --project tools/RbpEsp32Bench --configuration Release --no-build -- --self-test
+      - name: Check AVR RBP builds
+        if: runner.os == 'Windows'
+        run: dotnet run --project tests/LadderEditor.MegaRbpTests --configuration Release --no-build
+      - name: Exercise AVR RBP firmware on the host
+        if: runner.os == 'Linux'
+        run: dotnet run --project tests/LadderEditor.MegaRbpTests --configuration Release --no-build -- --firmware
       - name: Run regressions
         if: runner.os != 'Linux'
         run: dotnet run --project tests/LadderEditor.RegressionTests --configuration Release --no-build

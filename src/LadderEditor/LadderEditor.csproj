@@ -11,6 +11,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../LadderEditor.Core/LadderEditor.Core.csproj" />
+    <ProjectReference Include="../LadderEditor.Rbp/LadderEditor.Rbp.csproj" />
+    <ProjectReference Include="../Rbp.Client/Rbp.Client.csproj" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />

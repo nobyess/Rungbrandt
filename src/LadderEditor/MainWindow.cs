@@ -50,6 +50,11 @@ public sealed partial class MainWindow : Window
     private readonly TextBlock _sidebarController = Ui.Text("Offline", bold: true);
     private readonly TextBlock _sidebarControllerMode = Ui.Text("", bold: true);
     private readonly Button _sidebarControllerHeader;
+    private readonly Button _sidebarControllerToggle;
+    private readonly Control _sidebarChevron;
+    private readonly Border _sidebarActions;
+    private readonly Button _sidebarModeCommand;
+    private readonly Button _sidebarDisconnect;
     private readonly StatusHistoryPopup _statusHistory;
     private readonly Button _diagnostics;
     private readonly TextBlock _warningCount = Ui.Text("0");
@@ -203,17 +208,30 @@ public sealed partial class MainWindow : Window
             args.Handled = true;
         }, RoutingStrategies.Tunnel);
         _controllerConnectionControls = BuildControllerConnectionControls();
-        var sidebar = Ui.Grid("*", "Auto,*");
+        var sidebar = Ui.Grid("*", "Auto,Auto,*");
         var controllerHeader = Ui.Grid("*,Auto");
-        controllerHeader.ColumnSpacing = 8;
         _sidebarController.TextWrapping = TextWrapping.Wrap;
         _sidebarController.MaxLines = 2;
-        controllerHeader.Place(ShellStyle.SidebarLabel(_sidebarController, ShellIcon.Controller), 0);
-        controllerHeader.Place(_sidebarControllerMode, 1);
-        _sidebarControllerMode.IsVisible = false;
-        _sidebarControllerHeader = ShellStyle.SidebarControllerHeader(controllerHeader, OpenControllerTarget);
-        sidebar.Place(_sidebarControllerHeader, 0);
-        sidebar.Place(_navigation, 0, 1);
+        _sidebarControllerHeader = ShellStyle.SidebarControllerHeader(
+            ShellStyle.SidebarLabel(_sidebarController, ShellIcon.Controller), OpenControllerTarget);
+        _sidebarModeCommand = Ui.Button("Run", async () => await ToggleControllerModeAsync());
+        ToolTip.SetShowOnDisabled(_sidebarModeCommand, true);
+        _sidebarDisconnect = Ui.Button("Disconnect", async () =>
+        {
+            if (IsControllerConnected) await ToggleControllerConnectionAsync();
+        });
+        ShellStyle.Command(_sidebarDisconnect, "Disconnect", ShellIcon.Disconnect);
+        _sidebarActions = ShellStyle.SidebarControllerActions(_sidebarControllerHeader, _sidebarModeCommand, _sidebarDisconnect);
+        _sidebarChevron = ShellStyle.SidebarChevron(_sidebarControllerMode);
+        _sidebarControllerToggle = ShellStyle.SidebarControllerHeader(Ui.Row(_sidebarControllerMode, _sidebarChevron),
+            () => SetSidebarActionsExpanded(!_sidebarActions.IsVisible));
+        _sidebarControllerToggle.Padding = new Thickness(5, 6, 9, 6);
+        SetSidebarActionsExpanded(false);
+        controllerHeader.Place(_sidebarControllerHeader, 0);
+        controllerHeader.Place(_sidebarControllerToggle, 1);
+        sidebar.Place(controllerHeader, 0);
+        sidebar.Place(_sidebarActions, 0, 1);
+        sidebar.Place(_navigation, 0, 2);
         var splitter = new GridSplitter
         {
             Width = 5, ResizeDirection = GridResizeDirection.Columns, ResizeBehavior = GridResizeBehavior.CurrentAndNext,
@@ -753,6 +771,11 @@ public sealed partial class MainWindow : Window
             Status("Finish any rung draft and disconnect to edit project settings or saved values.");
             return;
         }
+        ApplyProjectEdit(change, message, tree);
+    }
+
+    private void ApplyProjectEdit(Action change, string message, bool tree = false)
+    {
         var before = ProjectFile.Serialize(Project);
         change();
         if (ProjectRules.ShapeError(Project) is { } error)
@@ -834,7 +857,8 @@ public sealed partial class MainWindow : Window
             if (downloadPaths.TryGetValue(item.Id, out var path)) item.DownloadPath = path;
         }
         if (Project.ActiveBuildTargetId == target) BuildCenter.SetControllerPath(Project, controllerPath);
-        else RestoreControllerPath();
+        // Undo can switch USB and Wi-Fi without changing the selected target.
+        RestoreControllerPath();
         Refresh(true);
         if (openedActiveTarget && _activePage is { Kind: PageKind.BuildTarget } && !IsBuildingTarget &&
             Project.ActiveBuildTargetId is Guid restored && restored != target)

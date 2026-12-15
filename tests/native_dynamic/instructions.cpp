@@ -8,32 +8,15 @@ uint32_t clockUs = 0;
 uint32_t scanWorkUs = 17;
 SerialStub Serial;
 
-#include "sketch.inc"
-
-static void scan() {
-    loop();
-    clockMs += 20;
-}
-
-static int32_t read(uint16_t slot) {
-    uint8_t kind;
-    uint64_t raw;
-    assert(plcMonitorValue(slot, kind, raw));
-    return static_cast<int32_t>(raw);
-}
+#include "rbp_sketch.h"
 
 static float readReal(uint16_t slot) {
     uint8_t kind;
-    uint64_t raw;
-    assert(plcMonitorValue(slot, kind, raw) && kind == 3);
-    const uint32_t bits = static_cast<uint32_t>(raw);
+    uint32_t bits;
+    assert(sample(slot, kind, bits) && kind == 2);
     float value;
     std::memcpy(&value, &bits, sizeof(value));
     return value;
-}
-
-static void write(uint16_t slot, int32_t value) {
-    assert(plcMonitorWriteValue(slot, 0, static_cast<uint32_t>(value), 0xff) == 0);
 }
 
 static void checkFallingEdge() {
@@ -158,7 +141,7 @@ static void checkMath() {
 
 int main(int argc, char** argv) {
     assert(argc == 2);
-    setup();
+    startSketch();
     scan();
     // OSF starts with stale true bits. Math starts disabled with a zero divisor and zero span.
     assert(!plcFaulted && !read(PriorStateSlot) && !read(ReleasedSlot));

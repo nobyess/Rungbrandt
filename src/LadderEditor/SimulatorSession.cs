@@ -6,7 +6,6 @@ namespace LadderEditor;
 
 internal sealed class SimulatorSession : IDisposable
 {
-    private static readonly TimeSpan ScanPeriod = TimeSpan.FromMilliseconds(20);
     private const long CheckpointMilliseconds = 1000;
     private readonly CancellationTokenSource _stop = new();
     private readonly SimulatorStorage _storage;
@@ -40,7 +39,7 @@ internal sealed class SimulatorSession : IDisposable
 
     private async Task ScanAsync()
     {
-        using var timer = new PeriodicTimer(ScanPeriod);
+        using var timer = new PeriodicTimer(SimulatorRuntime.ScanPeriod);
         var clock = Stopwatch.StartNew();
         var previous = clock.ElapsedMilliseconds;
         var nextCheckpoint = previous + CheckpointMilliseconds;

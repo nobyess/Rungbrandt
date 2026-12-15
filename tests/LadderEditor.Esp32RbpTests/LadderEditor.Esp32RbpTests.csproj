@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/LadderEditor.Core/LadderEditor.Core.csproj" />
+    <ProjectReference Include="../../src/Rbp.Client/Rbp.Client.csproj" />
+    <Compile Include="../../src/LadderEditor/RbpPairing.cs" Link="RbpPairing.cs" />
+    <Compile Include="../../src/LadderEditor/LocalSecretProtection.cs" Link="LocalSecretProtection.cs" />
+    <Compile Include="../../src/LadderEditor/NativeNetworkProvisioning.cs" Link="NativeNetworkProvisioning.cs" />
+    <Compile Include="../../src/LadderEditor/ControllerSetupSerial.cs" Link="ControllerSetupSerial.cs" />
+    <Compile Include="../../src/LadderEditor/UsbSetupCodec.cs" Link="UsbSetupCodec.cs" />
+    <None Include="../../samples/Traffic Light Sequencer.ladder.json" Link="traffic.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

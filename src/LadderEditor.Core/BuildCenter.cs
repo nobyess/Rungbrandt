@@ -20,9 +20,12 @@ public sealed class ProjectBuildTarget
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool ArduinoOldBootloader { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public bool DisableNativeWifi { get; set; }
+    public bool StoreRbpProject { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public bool StoreNativeProject { get; set; }
+    public bool RbpSecureTcp { get; set; }
+    // Zero keeps the unauthenticated reader off in a Secure TCP build.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int RbpReaderPort { get; set; }
     public TargetBuildSummary? LastBuild { get; set; }
 }
 
@@ -130,11 +133,36 @@ public static class BuildCenter
     public static bool SupportsNativeWifi(ProjectBuildTarget? target) =>
         target is { System: BuildSystem.NativeCode } && NativeLadderCompiler.SupportsWifi(target.Board);
 
-    public static bool UsesNativeWifi(ProjectBuildTarget? target) =>
-        target is { DisableNativeWifi: false } && SupportsNativeWifi(target);
+    public const int DefaultReaderPort = 49443;
+    public const int DefaultSecurePort = 49444;
+
+    public static void ConfigureRbp(ProjectBuildTarget target, bool wifi, bool reader)
+    {
+        if (!UsesRbpSerial(target) || wifi && !SupportsNativeWifi(target) || reader && !wifi)
+            throw new InvalidOperationException("Choose a supported USB board or enable secure Wi-Fi on an ESP32.");
+        target.RbpSecureTcp = wifi;
+        if (!reader) target.RbpReaderPort = 0;
+        else if (target.RbpReaderPort == 0 || target.RbpReaderPort == target.Network?.TcpPort)
+            target.RbpReaderPort = target.Network?.TcpPort == DefaultReaderPort ? DefaultSecurePort : DefaultReaderPort;
+        if (!SupportsRbpProjectUpload(target)) target.StoreRbpProject = false;
+    }
+
+    // USB is intrinsic to every supported hardware profile. The only
+    // network settings are the paired listener and its optional reader.
+    public static bool UsesRbpSerial(ProjectBuildTarget? target) =>
+        target is { System: BuildSystem.NativeCode } && NativeLadderCompiler.SupportsRbpSerial(target.Board);
+
+    public static bool UsesRbpSecureTcp(ProjectBuildTarget? target) =>
+        target is { RbpSecureTcp: true, RbpReaderPort: >= 0 and <= ushort.MaxValue } && SupportsNativeWifi(target);
+
+    public static bool UsesRbpStandardTcp(ProjectBuildTarget? target) =>
+        UsesRbpSecureTcp(target) && target!.RbpReaderPort > 0;
+
+    public static bool SupportsRbpProjectUpload(ProjectBuildTarget? target) =>
+        UsesRbpSerial(target) && NativeLadderCompiler.SupportsRbpProjectArchive(target?.Board);
 
     public static bool UsesNativeProject(ProjectBuildTarget? target) =>
-        target is { System: BuildSystem.NativeCode, StoreNativeProject: true } && NativeLadderCompiler.SupportsTarget(target.Board);
+        target is { StoreRbpProject: true } && SupportsRbpProjectUpload(target);
 
     public static ProjectBuildTarget? ActiveTarget(LadderProject project) =>
         project.BuildTargets.FirstOrDefault(target => target.Id == project.ActiveBuildTargetId);
@@ -166,6 +194,7 @@ public static class BuildCenter
         if (!IsCompatible(system, target.Board)) throw new InvalidOperationException(BuildRestriction(system, target.Board));
         if (target.System == system) return;
         target.System = system;
+        if (UsesRbpSerial(target)) ConfigureRbp(target, wifi: false, reader: false);
         target.LastBuild = null;
     }
 
@@ -206,14 +235,7 @@ public static class BuildCenter
         {
             EnsureTargets(current);
             SynchronizeActiveTarget(current);
-            targets.AddRange(current.BuildTargets.Select(target => new ProjectBuildTarget
-            {
-                Id = target.Id, Name = target.Name, Description = target.Description, System = target.System, Board = target.Board,
-                IoBindings = [.. target.IoBindings], Network = target.Network, ControllerPath = target.ControllerPath,
-                DownloadPath = target.DownloadPath,
-                ArduinoOldBootloader = target.ArduinoOldBootloader, DisableNativeWifi = target.DisableNativeWifi,
-                StoreNativeProject = target.StoreNativeProject, LastBuild = target.LastBuild
-            }));
+            targets = CopyTargets(current);
         }
         var active = targets.FirstOrDefault(target => target.Id == current.ActiveBuildTargetId && MatchesBoard(target))
             ?? targets.FirstOrDefault(MatchesBoard);
@@ -229,6 +251,38 @@ public static class BuildCenter
 
         bool MatchesBoard(ProjectBuildTarget target) => target.Board == uploaded.Target &&
             target.System == (system ?? DefaultSystem(uploaded.Target));
+    }
+
+    private static List<ProjectBuildTarget> CopyTargets(LadderProject project) =>
+        project.BuildTargets.Select(target => new ProjectBuildTarget
+        {
+            Id = target.Id, Name = target.Name, Description = target.Description, System = target.System, Board = target.Board,
+            IoBindings = [.. (target.Id == project.ActiveBuildTargetId ? project.IoBindings : target.IoBindings)],
+            Network = target.Id == project.ActiveBuildTargetId ? project.Network : target.Network,
+            ControllerPath = target.Id == project.ActiveBuildTargetId ? project.ControllerPath : target.ControllerPath,
+            DownloadPath = target.DownloadPath,
+            ArduinoOldBootloader = target.ArduinoOldBootloader, StoreRbpProject = target.StoreRbpProject,
+            LastBuild = target.LastBuild,
+            RbpSecureTcp = target.RbpSecureTcp, RbpReaderPort = target.RbpReaderPort
+        }).ToList();
+
+    // Multiple targets can use the same board. Only the exact archived target
+    // may inherit local settings or refer to an existing editor pairing.
+    internal static ProjectBuildTarget RestoreRbpTarget(LadderProject uploaded, Guid id, LadderProject? current)
+    {
+        var targets = current is not null && current.Id == uploaded.Id ? CopyTargets(current) : [];
+        var target = targets.Find(t => t.Id == id);
+        if (target is null || target.Board != uploaded.Target || target.System != BuildSystem.NativeCode)
+        {
+            if (target is not null) targets.Remove(target);
+            target = CreateProjectionTarget(uploaded, targets, id);
+            targets.Add(target);
+        }
+        uploaded.SavedBuildTargets = targets;
+        uploaded.ActiveBuildTargetId = target.Id;
+        uploaded.ControllerPath = target.ControllerPath;
+        target.LastBuild = null;
+        return target;
     }
 
     public static IReadOnlyList<string> HardwareWarnings(LadderProject project) => IoConfiguration.HardwareWarnings(project);
@@ -248,11 +302,16 @@ public static class BuildCenter
         var input = ProjectForTarget(project, target);
         var fingerprint = target.System == BuildSystem.NativeCode && !UsesNativeProject(target)
             ? ProjectFile.NativeBuildInputFingerprint(input) : ProjectFile.BuildInputFingerprint(input);
-        if (UsesNativeProject(target))
-            fingerprint = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"LadderEditor.NativeArduino/archived/{target.ArduinoOldBootloader}/{fingerprint}")));
-        return SupportsNativeWifi(target) && target.DisableNativeWifi
-            ? Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"LadderEditor.NativeArduino/usb-only/{fingerprint}")))
-            : fingerprint;
+        if (UsesRbpSerial(target))
+        {
+            var identity = (UsesRbpSecureTcp(target)
+                ? target.RbpReaderPort > 0 ? NativeLadderCompiler.SecureAndStandard : NativeLadderCompiler.SecureTcp
+                : NativeLadderCompiler.SerialProfile(target.Board)!).FirmwareIdentity;
+            if (UsesNativeProject(target))
+                identity += RbpProjectArchive.Settings(target, input.Network, UsesRbpSecureTcp(target), target.RbpReaderPort > 0).Identity;
+            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"LadderEditor.NativeArduino/{identity}{fingerprint}")));
+        }
+        return fingerprint;
     }
 
     public static BuildResult Build(LadderProject project, ProjectBuildTarget target, int? maximumSimulatorPayloadBytes = null) =>
@@ -262,8 +321,14 @@ public static class BuildCenter
     {
         if (target.System != BuildSystem.NativeCode || BuildRestriction(target.System, target.Board) is { })
             throw new InvalidDataException("Select a supported Native Code target.");
-        return NativeLadderCompiler.Compile(ProjectForTarget(project, target), enableWifi: UsesNativeWifi(target),
-            storeProject: UsesNativeProject(target), oldBootloader: target.ArduinoOldBootloader);
+        if (target.RbpSecureTcp || target.RbpReaderPort != 0)
+        {
+            if (!UsesRbpSecureTcp(target))
+                throw new InvalidDataException("Secure TCP requires an ESP32 Wi-Fi target and a valid reader port.");
+            return NativeLadderCompiler.CompileRbpSecureTcp(ProjectForTarget(project, target), target.RbpReaderPort > 0,
+                storeProject: UsesNativeProject(target));
+        }
+        return NativeLadderCompiler.Compile(ProjectForTarget(project, target), storeProject: UsesNativeProject(target));
     }
 
     private static LadderProject ProjectForTarget(LadderProject project, ProjectBuildTarget target) =>
@@ -272,7 +337,8 @@ public static class BuildCenter
             FormatVersion = project.FormatVersion, Id = project.Id, Revision = project.Revision, Name = project.Name,
             Description = project.Description, Arithmetic = project.Arithmetic,
             CustomTypes = project.CustomTypes, GlobalTags = project.GlobalTags, Routines = project.Routines,
-            Target = target.Board, IoBindings = [.. target.IoBindings.Where(binding => HasLogicalTag(project, binding))]
+            Target = target.Board, IoBindings = [.. target.IoBindings.Where(binding => HasLogicalTag(project, binding))],
+            ActiveBuildTargetId = target.Id, SavedBuildTargets = [target], Network = target.Network
         };
 
     public static BuildResult Build(LadderProject project, BuildSystem system, int? maximumSimulatorPayloadBytes = null)
@@ -321,13 +387,15 @@ public static class BuildCenter
         foreach (var target in project.BuildTargets)
             if (target is null || target.Id == Guid.Empty || !ids.Add(target.Id) || string.IsNullOrWhiteSpace(target.Name) ||
                 !names.Add(target.Name) || !Enum.IsDefined(target.System) || target.IoBindings.Any(binding => binding is null) ||
+                (target.RbpSecureTcp || target.RbpReaderPort != 0) && !UsesRbpSecureTcp(target) ||
                 target.Board is { } board && (string.IsNullOrWhiteSpace(board.ProfileId) || board.Revision <= 0))
                 return "The project contains an invalid or duplicate build target.";
         return project.ActiveBuildTargetId is Guid active && !ids.Contains(active)
             ? "The project's active build target is missing." : null;
     }
 
-    private static ProjectBuildTarget CreateProjectionTarget(LadderProject project, IReadOnlyList<ProjectBuildTarget> targets)
+    private static ProjectBuildTarget CreateProjectionTarget(LadderProject project, IReadOnlyList<ProjectBuildTarget> targets,
+        Guid? id = null)
     {
         var baseName = BoardName(project.Target);
         var name = baseName;
@@ -335,7 +403,7 @@ public static class BuildCenter
             name = $"{baseName} ({suffix})";
         var target = new ProjectBuildTarget
         {
-            Name = name, Board = project.Target, System = DefaultSystem(project.Target)
+            Id = id ?? Guid.NewGuid(), Name = name, Board = project.Target, System = DefaultSystem(project.Target)
         };
         CaptureProjection(project, target);
         return target;
@@ -345,7 +413,14 @@ public static class BuildCenter
     {
         if (target.Board != project.Target && !IsCompatible(target.System, project.Target))
             target.System = DefaultSystem(project.Target);
+        var changedBoard = target.Board != project.Target;
         target.Board = project.Target;
+        if (changedBoard || !UsesRbpSecureTcp(target))
+        {
+            target.RbpSecureTcp = false;
+            target.RbpReaderPort = 0;
+        }
+        if (!SupportsRbpProjectUpload(target)) target.StoreRbpProject = false;
         target.Network = project.Network;
         target.ControllerPath = project.ControllerPath;
         target.IoBindings.Clear();

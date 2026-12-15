@@ -7,10 +7,10 @@ internal static class Program
     private static async Task<int> Main(string[] args)
     {
         if (Path.GetFileName(Environment.ProcessPath) == FakeCli.Name) return FakeCli.Run(args);
-        if (args.Any(arg => arg is not ("--nano" or "--avr" or "--esp32" or "--c3" or "--s3") &&
+        if (args.Any(arg => arg is not ("--rbp" or "--nano" or "--avr" or "--esp32" or "--c3" or "--s3") &&
             !Core.BoardProfiles.All.Any(p => arg == $"--board={p.Id}" && ArduinoTargets.Fqbn(p.Target) is not null)))
         {
-            Console.Error.WriteLine("Usage: dotnet run --project tests/LadderEditor.ToolchainTests [-- --nano --avr --esp32 --c3 --s3 --board=<profile-id>]");
+            Console.Error.WriteLine("Usage: dotnet run --project tests/LadderEditor.ToolchainTests [-- --rbp --nano --avr --esp32 --c3 --s3 --board=<profile-id>]");
             return 2;
         }
         var root = Directory.CreateTempSubdirectory("Rungbrandt tool tests ");

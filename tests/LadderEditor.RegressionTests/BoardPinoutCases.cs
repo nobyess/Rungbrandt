@@ -128,13 +128,14 @@ internal static class BoardPinoutCases
             Fixtures.Assign(project, output, 12, IoPinFunction.DigitalOutput);
             Reject(() => BuildCenter.PrepareNativeBuild(project, target), "SRO");
             Fixtures.Assign(project, output, 18, IoPinFunction.DigitalOutput);
+            BuildCenter.ConfigureRbp(target, wifi: true, reader: false);
             var wifi = BuildCenter.PrepareNativeBuild(project, target);
-            Check(BuildCenter.UsesNativeWifi(target) && wifi.MappedPins == 2 &&
+            Check(wifi.RbpSecureTcp && wifi.RbpSerial && !wifi.RbpStandardTcp && wifi.MappedPins == 2 &&
                 wifi.SketchSource.Contains("digitalRead(36)") && wifi.SketchSource.Contains("pinMode(18, OUTPUT)") &&
                 wifi.SketchSource.Contains("plcNetworkSetup"), $"{profile.Name} must generate ESP32 GPIO and Wi-Fi support.");
-            target.DisableNativeWifi = true;
+            BuildCenter.ConfigureRbp(target, wifi: false, reader: false);
             var usb = BuildCenter.PrepareNativeBuild(project, target);
-            Check(!BuildCenter.UsesNativeWifi(target) && usb.SketchSource.Contains("plcMonitorPoll") &&
+            Check(usb.RbpSerial && !usb.RbpSecureTcp && !usb.RbpStandardTcp && usb.SketchSource.Contains("plcMonitorPoll") &&
                 !usb.SketchSource.Contains("plcNetworkSetup") && usb.ProgramSignature == wifi.ProgramSignature,
                 $"{profile.Name} must support USB-only monitoring without changing the ladder.");
             Check(ids.Add(wifi.BuildId) && ids.Add(usb.BuildId), $"{profile.Name} reused a firmware identity.");
@@ -185,10 +186,11 @@ internal static class BoardPinoutCases
             }
             Fixtures.Assign(project, input, read, IoPinFunction.DigitalInput);
             Fixtures.Assign(project, output, write, IoPinFunction.DigitalOutput);
-            var wifi = BuildCenter.PrepareNativeBuild(project, target);
-            target.DisableNativeWifi = true;
             var usb = BuildCenter.PrepareNativeBuild(project, target);
-            Check(wifi.SketchSource.Contains("plcNetworkSetup") && !usb.SketchSource.Contains("plcNetworkSetup") &&
+            BuildCenter.ConfigureRbp(target, wifi: true, reader: false);
+            var wifi = BuildCenter.PrepareNativeBuild(project, target);
+            Check(wifi.RbpSecureTcp && wifi.RbpSerial && !wifi.RbpStandardTcp && usb.RbpSerial && !usb.RbpSecureTcp &&
+                wifi.SketchSource.Contains("plcNetworkSetup") && !usb.SketchSource.Contains("plcNetworkSetup") &&
                 usb.SketchSource.Contains($"digitalRead({read})") && usb.SketchSource.Contains($"pinMode({write}, OUTPUT)") &&
                 ids.Add(wifi.BuildId) && ids.Add(usb.BuildId), $"{profile.Name} native I/O or firmware identity is incorrect.");
         }

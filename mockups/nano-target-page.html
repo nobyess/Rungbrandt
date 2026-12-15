@@ -1,15 +1,36 @@
 <div id="nano-target-preview" aria-label="Rungbrandt hardware target page">
   <header class="nano-window-bar">
-    <span><i data-lucide="circuit-board" aria-hidden="true"></i>Rungbrandt — Supply Fan</span>
+    <span><i data-lucide="circuit-board" aria-hidden="true"></i>Rungbrandt — <span data-project-name>Supply Fan</span></span>
     <span class="nano-window-actions" aria-hidden="true">&#x2212;　&#x25a1;　&#x00d7;</span>
   </header>
   <div class="nano-menu">
-    <details class="nano-file-menu"><summary>File</summary><button type="button" class="cursor-interaction" data-save>Save</button></details>
+    <details class="nano-file-menu"><summary>File</summary><div>
+      <button type="button" class="cursor-interaction" data-new>New Project</button>
+      <button type="button" class="cursor-interaction" data-save>Save</button>
+    </div></details>
     <span>Edit</span><span>Help</span>
   </div>
   <div class="nano-shell">
     <aside class="nano-sidebar" aria-label="Project tree">
-      <div class="nano-controller"><i data-lucide="cpu" aria-hidden="true"></i><span data-controller>Offline</span></div>
+      <div class="nano-controller">
+        <div class="nano-controller-head">
+          <button type="button" class="cursor-interaction" data-open-controller>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4 H14 V12 H2 Z M5 7 H5.2 M8 7 H8.2 M11 7 H11.2 M5 9 H11"/></svg>
+            <span data-controller>Offline</span>
+          </button>
+          <button type="button" class="cursor-interaction" data-controller-toggle hidden aria-controls="nano-controller-actions" aria-expanded="false">
+            <span data-mode-label></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5 L8 11 L14 5"/></svg>
+          </button>
+        </div>
+        <div id="nano-controller-actions" role="group" aria-label="Controller actions" hidden>
+          <button class="nano-command cursor-interaction" type="button" data-sidebar-mode>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path/></svg><span></span>
+          </button>
+          <button class="nano-command cursor-interaction" type="button" data-sidebar-disconnect>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4 L12 13 M9 4 L10 3 Q12 1 14 3 Q16 5 14 7 L12 9 M7 12 L6 13 Q4 15 2 13 Q0 11 2 9 L4 7"/></svg>Disconnect
+          </button>
+        </div>
+      </div>
       <ul>
         <li><i data-lucide="list-tree" aria-hidden="true"></i>Cross Reference</li>
         <li class="nano-tree-divider" aria-hidden="true"></li>
@@ -23,8 +44,7 @@
         <li class="nano-tree-divider" aria-hidden="true"></li>
         <li><i data-lucide="microchip" aria-hidden="true"></i>Build and Connect</li>
         <li class="nano-tree-child" data-simulator><i data-lucide="monitor" aria-hidden="true"></i>Simulator</li>
-        <li class="nano-tree-target"><button class="cursor-interaction" type="button" data-target="nano" aria-current="page"><i data-lucide="cpu" aria-hidden="true"></i><span>Arduino Nano (ATmega328P)</span></button></li>
-        <li class="nano-tree-target"><button class="cursor-interaction" type="button" data-target="esp32"><i data-lucide="cpu" aria-hidden="true"></i><span>ESP32-DevKitC-32</span></button></li>
+        <template data-target-row><li class="nano-tree-target"><button class="cursor-interaction" type="button" data-target><i data-lucide="cpu" aria-hidden="true"></i><span></span></button></li></template>
       </ul>
     </aside>
 
@@ -34,7 +54,7 @@
       </header>
       <div class="nano-content" data-target-content>
         <div class="nano-target-details">
-          <select class="nano-target-picker" aria-label="Target" data-target-picker><option value="nano">Arduino Nano (ATmega328P)</option><option value="esp32">ESP32-DevKitC-32</option></select>
+          <select class="nano-target-picker" aria-label="Target" data-target-picker></select>
           <span data-target-platform>Arduino Nano (ATmega328P) · Native Code</span>
           <button class="nano-quiet cursor-interaction" type="button" data-details aria-haspopup="dialog">Target Details…</button>
         </div>
@@ -43,7 +63,7 @@
           <header class="nano-heading">
             <h2 id="nano-connect-heading">Connect &amp; Monitor</h2>
           </header>
-          <div class="nano-settings">
+          <div class="nano-settings" data-editor-monitor>
             <div class="nano-settings-group">
               <div class="nano-row nano-port-row">
                 <div class="nano-field nano-setting-field nano-path-field" data-connection-picker>
@@ -75,6 +95,14 @@
             </div>
             <p class="nano-inline-note nano-settings-note" id="nano-connect-note" data-connect-note role="status" hidden></p>
           </div>
+          <div class="nano-settings" data-rbp-monitor>
+            <div class="nano-settings-group">
+              <div class="nano-row nano-explorer" role="status">
+                <strong data-rbp-heading>USB</strong>
+                <p class="nano-inline-note" data-rbp-note></p>
+              </div>
+            </div>
+          </div>
         </section>
 
         <section class="nano-panel nano-program" aria-labelledby="nano-program-heading">
@@ -92,23 +120,23 @@
               <div class="nano-row nano-setting-field">
                 <label for="nano-bootloader" data-bootloader-label>Bootloader</label>
                 <select id="nano-bootloader"><option>Standard</option><option selected>Old Bootloader</option></select>
-                <input id="nano-fixed-bootloader" type="text" value="ESP32 default" readonly hidden>
+                <input id="nano-fixed-bootloader" type="text" value="ESP32 default" tabindex="-1" readonly hidden>
               </div>
               <div class="nano-row nano-setting-field nano-path-field" data-deployment-picker>
-                <label for="nano-deployment-port">Port/Address</label>
+                <label for="nano-deployment-port">USB port</label>
                 <div class="nano-field-controls">
                   <input id="nano-deployment-port" type="text" placeholder="USB COM port (e.g. COM3)" autocomplete="off" spellcheck="false" aria-describedby="nano-flash-note">
                   <button class="nano-picker cursor-interaction" type="button" aria-label="Detected deployment ports" aria-controls="nano-deployment-port-picker" aria-expanded="false" data-deploy-picker><span class="nano-chevron" aria-hidden="true"></span></button>
                 </div>
                 <div class="nano-port-menu" id="nano-deployment-port-picker" hidden></div>
               </div>
-              <label class="nano-row nano-checkbox" data-wifi-row hidden><input type="checkbox" aria-controls="nano-wifi-fields" data-enable-wifi><span>Enable Wi-Fi</span></label>
+              <label class="nano-row nano-checkbox" data-wifi-row hidden><input type="checkbox" aria-controls="nano-wifi-fields" data-enable-wifi><span>Enable Wi-Fi (Secure TCP)</span></label>
               <div class="nano-wifi-fields" id="nano-wifi-fields" hidden>
                 <div class="nano-wifi-grid">
                   <label class="nano-field">Wi-Fi access point<input type="text" placeholder="Network name (SSID)" autocomplete="off" data-network="ssid"></label>
                   <label class="nano-field">Wi-Fi password<input type="password" placeholder="Enter Wi-Fi password" autocomplete="new-password" maxlength="64" data-network="password"></label>
                   <label class="nano-field">IP assignment<select data-network="mode"><option value="dhcp">DHCP (automatic)</option><option value="manual">Manual IPv4</option></select></label>
-                  <label class="nano-field">TCP port<input type="text" inputmode="numeric" data-network="tcpPort"></label>
+                  <label class="nano-field">Secure TCP port<input type="text" inputmode="numeric" data-network="tcpPort"></label>
                 </div>
                 <div class="nano-wifi-grid" data-manual-wifi hidden>
                   <label class="nano-field">IP address<input type="text" inputmode="decimal" data-network="ipAddress"></label>
@@ -117,6 +145,17 @@
                   <label class="nano-field">DNS server (optional)<input type="text" inputmode="decimal" data-network="dns"></label>
                 </div>
                 <p class="nano-inline-note" data-network-note role="status" hidden></p>
+              </div>
+              <div class="nano-row" data-reader-row hidden>
+                <label class="nano-checkbox nano-reader-toggle"><input type="checkbox" data-reader aria-controls="nano-reader-port"><span>Standard TCP (read only)</span></label>
+                <label class="nano-reader-port" id="nano-reader-port" hidden>Port<input type="text" aria-label="Standard TCP port" inputmode="numeric" maxlength="5" data-reader-port></label>
+              </div>
+              <div class="nano-row nano-setting-field" data-pairing-row hidden>
+                <span>Pairing</span>
+                <div class="nano-tools">
+                  <span class="nano-inline-note" data-pairing-state></span>
+                  <button type="button" class="nano-command cursor-interaction" data-manage-pairing>Manage…</button>
+                </div>
               </div>
               <div class="nano-row">
                 <div class="nano-actions">
@@ -151,13 +190,7 @@
       <div id="nano-project-diagnostics" class="nano-content" hidden>
         <table class="nano-diagnostics-table">
           <thead><tr><th>Level</th><th>Location</th><th>Message</th></tr></thead>
-          <tbody>
-            <tr><td>Warning</td><td>Arduino Nano (ATmega328P)</td><td>Input.Fan_Proven has no assigned pin.</td></tr>
-            <tr><td>Warning</td><td>Arduino Nano (ATmega328P)</td><td>Input.Fan_Request has no assigned pin.</td></tr>
-            <tr><td>Warning</td><td>ESP32-DevKitC-32</td><td>Input.Fan_Proven has no assigned pin.</td></tr>
-            <tr><td>Warning</td><td>ESP32-DevKitC-32</td><td>Input.Fan_Request has no assigned pin.</td></tr>
-            <tr><td>Warning</td><td>ESP32-DevKitC-32</td><td>Output.LED has no assigned pin.</td></tr>
-          </tbody>
+          <tbody data-warnings></tbody>
         </table>
       </div>
     </main>
@@ -165,12 +198,27 @@
   <footer class="nano-status-bar">
     <span data-status role="status">Ready</span>
     <span data-controller-summary hidden></span>
-    <button class="nano-diagnostics cursor-interaction" type="button" data-diagnostics aria-label="Project Diagnostics, 5 warnings, 0 errors" title="5 warnings, 0 errors">
-      <span aria-hidden="true"><svg class="nano-diagnostic-warning" viewBox="0 0 16 16"><path d="M8 1.5 L14.5 13.5 H1.5 Z M8 5.5 V9 M8 11 V11.25"/></svg>5</span>
+    <button class="nano-diagnostics cursor-interaction" type="button" data-diagnostics aria-label="Project Diagnostics">
+      <span aria-hidden="true"><svg class="nano-diagnostic-warning" viewBox="0 0 16 16"><path d="M8 1.5 L14.5 13.5 H1.5 Z M8 5.5 V9 M8 11 V11.25"/></svg><span data-warning-count></span></span>
       <span aria-hidden="true"><svg class="nano-diagnostic-error" viewBox="0 0 16 16"><path d="M14.5 8 A6.5 6.5 0 1 1 1.5 8 A6.5 6.5 0 1 1 14.5 8 Z M6 6 L10 10 M10 6 L6 10"/></svg>0</span>
     </button>
   </footer>
 
+  <dialog class="nano-dialog" data-pairing-dialog aria-labelledby="nano-pairing-title">
+    <header><h2 id="nano-pairing-title">Secure TCP pairing</h2></header>
+    <form method="dialog" class="nano-dialog-body">
+      <p data-local-credential></p>
+      <p data-pairing-port></p>
+      <p>Pairing replaces the previous engineering PC. The paired PC can read private tags, change live values, operate buttons and switch Run/Stop.</p>
+      <p data-pairing-reader hidden>Pairing also enables read-only access on port <span data-pairing-reader-port></span>. Anyone on this subnet can read all global tags without authentication or encryption.</p>
+      <p>Revoke disconnects both network services and removes this PC’s saved pairing. USB remains available. Neither action downloads a program.</p>
+      <div class="nano-actions">
+        <button class="nano-command cursor-interaction" autofocus>Cancel</button>
+        <button type="button" class="nano-command cursor-interaction" data-revoke><i data-lucide="trash-2" aria-hidden="true"></i>Revoke</button>
+        <button type="button" class="nano-command cursor-interaction" data-pair>Pair this PC</button>
+      </div>
+    </form>
+  </dialog>
   <dialog class="nano-dialog" data-tools-dialog aria-labelledby="nano-tools-title">
     <header><h2 id="nano-tools-title">Arduino Setup</h2></header>
     <form method="dialog" class="nano-dialog-body">
@@ -208,10 +256,22 @@
     <div class="nano-dialog-body nano-download-prompt">
       <p data-mismatch-message></p>
       <div class="nano-actions">
-        <button class="nano-command cursor-interaction" type="button" data-mismatch-download>Download</button>
+        <button class="nano-command cursor-interaction" type="button" data-mismatch-upload hidden><i data-lucide="upload" aria-hidden="true"></i>Upload</button>
+        <button class="nano-command cursor-interaction" type="button" data-mismatch-download><i data-lucide="download" aria-hidden="true"></i>Download</button>
         <button class="nano-command cursor-interaction" type="button" data-mismatch-cancel autofocus>Cancel</button>
       </div>
     </div>
+  </dialog>
+  <dialog class="nano-dialog" data-replace-dialog aria-labelledby="nano-replace-title">
+    <header><h2 id="nano-replace-title">Save changes?</h2></header>
+    <form method="dialog" class="nano-dialog-body nano-download-prompt">
+      <p data-replace-message></p>
+      <div class="nano-actions">
+        <button class="nano-command cursor-interaction" value="save" autofocus>Save</button>
+        <button class="nano-command cursor-interaction" value="discard">Discard</button>
+        <button class="nano-command cursor-interaction" value="cancel">Cancel</button>
+      </div>
+    </form>
   </dialog>
   <dialog class="nano-dialog" data-flash-dialog aria-labelledby="nano-flash-title">
     <header><h2 id="nano-flash-title">Download to controller?</h2></header>
@@ -298,12 +358,24 @@
   #nano-target-preview .nano-file-menu { position: relative; }
   #nano-target-preview .nano-file-menu summary { list-style: none; cursor: pointer; }
   #nano-target-preview .nano-file-menu summary::-webkit-details-marker { display: none; }
-  #nano-target-preview .nano-file-menu button { position: absolute; z-index: 3; inset-inline-start: 0; top: calc(100% + 4px); min-width: 100px; padding: 5px 10px; text-align: start; background: var(--nano-section); border: 1px solid var(--nano-outline); border-radius: 4px; }
+  #nano-target-preview .nano-file-menu div { position: absolute; z-index: 3; inset-inline-start: 0; top: calc(100% + 4px); min-width: 140px; padding: 4px; background: var(--nano-section); border: 1px solid var(--nano-outline); border-radius: 4px; }
+  #nano-target-preview .nano-file-menu button { display: block; width: 100%; padding: 5px 8px; text-align: start; background: transparent; border: 0; border-radius: 4px; }
+  #nano-target-preview .nano-file-menu button:not(:disabled):hover { background: var(--nano-hover); }
   #nano-target-preview .nano-shell { display: grid; grid-template-columns: 226px minmax(0, 1fr); }
   #nano-target-preview .nano-sidebar { background: var(--nano-sidebar); border-inline-end: 1px solid var(--nano-outline); }
-  #nano-target-preview .nano-controller { min-height: 40px; display: flex; align-items: center; gap: 7px; padding: 5px 10px; font-weight: 600; background: var(--nano-band); }
+  #nano-target-preview .nano-controller { background: var(--nano-band); border-bottom: 1px solid var(--nano-outline); }
   #nano-target-preview[data-controller-mode="Run"] .nano-controller { background: var(--nano-run-fill); }
   #nano-target-preview[data-controller-mode="Stop"] .nano-controller { color: #21252b; background: var(--nano-stop-fill); }
+  #nano-target-preview .nano-controller-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 44px; }
+  #nano-target-preview .nano-controller-head button { display: flex; gap: 6px; align-items: center; text-align: start; padding: 6px 9px 6px 5px; border: 0; background: transparent; font-weight: 600; outline-offset: -2px; }
+  #nano-target-preview .nano-controller-head button:hover { color: inherit; background: transparent; box-shadow: inset 0 -1px var(--nano-focus); }
+  #nano-target-preview .nano-controller-head [data-open-controller] { padding-inline: 12px 7px; min-width: 0; }
+  #nano-target-preview .nano-controller svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  #nano-target-preview [data-controller-toggle] svg { width: 12px; }
+  #nano-target-preview [data-controller-toggle][aria-expanded="true"] svg { transform: rotate(180deg); }
+  #nano-target-preview #nano-controller-actions { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 7px; border-top: 1px solid var(--nano-outline); color: var(--nano-ink); }
+  #nano-target-preview #nano-controller-actions button { min-height: 29px; }
+  #nano-target-preview [data-sidebar-disconnect] { min-width: 108px; }
   #nano-target-preview .nano-sidebar ul { list-style: none; padding: 4px; }
   #nano-target-preview .nano-sidebar li { min-height: 25px; display: flex; align-items: center; gap: 7px; padding: 3px 6px; }
   #nano-target-preview .nano-sidebar .nano-tree-child { padding-inline-start: 20px; }
@@ -314,7 +386,7 @@
   #nano-target-preview .nano-tree-target button:disabled { pointer-events: none; }
   #nano-target-preview [data-simulator][aria-disabled="true"] { opacity: .5; }
   #nano-target-preview .nano-tree-target span, #nano-target-preview [data-controller] { overflow-wrap: anywhere; }
-  #nano-target-preview .nano-page-title { min-height: 40px; display: grid; place-items: center; padding: 5px 11px; text-align: center; background: var(--nano-band); }
+  #nano-target-preview .nano-page-title { min-height: 45px; display: grid; place-items: center; padding: 5px 11px; text-align: center; background: var(--nano-band); }
   #nano-target-preview h1 { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
   #nano-target-preview h2 { font-size: 13px; font-weight: 600; }
   #nano-target-preview .nano-content { width: min(100%, 982px); margin-inline: auto; padding: 6px 11px 10px; display: grid; gap: 9px; }
@@ -360,12 +432,16 @@
   #nano-target-preview[data-controller-mode="Run"] #nano-controller-status { color: var(--nano-run); }
   #nano-target-preview[data-controller-mode="Stop"] #nano-controller-status { color: var(--nano-stop); }
   #nano-target-preview .nano-inline-note { color: var(--nano-muted); }
+  #nano-target-preview .nano-explorer { display: grid; gap: 4px; }
+  #nano-target-preview .nano-explorer strong { font-weight: 600; }
   #nano-target-preview .nano-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; justify-content: space-between; }
   #nano-target-preview [data-package] { display: inline-flex; align-items: center; gap: 6px; color: var(--nano-run); }
   #nano-target-preview .nano-settings .nano-settings-note { margin-top: 6px; text-align: center; }
   #nano-target-preview .nano-checkbox { min-height: 36px; }
   #nano-target-preview .nano-checkbox input { width: 15px; height: 15px; margin: 0 6px; accent-color: var(--nano-primary); }
   #nano-target-preview [data-wifi-row] { justify-content: flex-start; font-weight: 600; }
+  #nano-target-preview .nano-reader-toggle { display: flex; align-items: center; gap: 4px; min-height: 28px; }
+  #nano-target-preview .nano-reader-port { display: grid; grid-template-columns: auto 80px; gap: 8px; align-items: center; }
   #nano-target-preview .nano-wifi-fields { display: grid; gap: 6px; padding-bottom: 6px; border-top: 0; }
   #nano-target-preview .nano-wifi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; }
   #nano-target-preview .nano-mapping { padding-bottom: 10px; container-type: inline-size; }
@@ -408,6 +484,8 @@
   #nano-target-preview .nano-dialog::backdrop { background: rgb(0 0 0 / .34); }
   #nano-target-preview .nano-dialog header { padding: 8px 10px; background: var(--nano-band); border-bottom: 1px solid var(--nano-outline); }
   #nano-target-preview .nano-dialog-body { display: grid; gap: 10px; padding: 10px; }
+  #nano-target-preview [data-pairing-dialog] { width: min(462px, calc(100% - 24px)); }
+  #nano-target-preview [data-pairing-dialog] .nano-dialog-body { padding: 16px; overflow-wrap: anywhere; }
   #nano-target-preview .nano-dialog textarea { resize: vertical; }
   #nano-target-preview [data-flash-dialog] { width: min(450px, calc(100% - 24px)); }
   #nano-target-preview [data-mismatch-dialog] { width: min(520px, calc(100% - 24px)); }
@@ -451,41 +529,71 @@
     const get = (selector) => preview.querySelector(selector);
     const action = (name, handler) => get(`[data-${name}]`).addEventListener('click', handler);
 
+    const esp32Profile = { bootloader: 'ESP32 default', esp32: true };
     const targets = {
       nano: {
-        boardName: 'Arduino Nano (ATmega328P)', shortName: 'Arduino Nano', bootloader: 'Old Bootloader', wifiEnabled: false,
+        boardName: 'Arduino Nano (ATmega328P)', shortName: 'Arduino Nano', bootloader: 'Old Bootloader', lite: true,
         pins: [
           ['D13', '3V3*', 'AREF*', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6*', 'A7*', '5V*', 'RST*', 'GND*', 'VIN*'],
           ['D12', 'D11', 'D10', 'D9', 'D8', 'D7', 'D6', 'D5', 'D4', 'D3', 'D2', 'GND*', 'RST*', 'D0/RX*', 'D1/TX*'],
         ],
       },
+      uno: { boardName: 'Arduino Uno R3 (ATmega328P)', bootloader: 'Standard', lite: true },
+      proMini: { boardName: 'Arduino Pro Mini (5 V, 16 MHz)', bootloader: 'Standard', lite: true },
+      mega: { boardName: 'Arduino Mega 2560 R3', bootloader: 'Standard' },
+      megaPro: { boardName: 'Mega 2560 Pro Embed', bootloader: 'Standard' },
+      robotdyn: { boardName: 'RobotDyn Mega 2560 Pro Embed', bootloader: 'Standard' },
       esp32: {
-        boardName: 'ESP32-DevKitC-32', shortName: 'ESP32-DevKitC-32', bootloader: 'ESP32 default', wifiEnabled: true,
+        ...esp32Profile, boardName: 'ESP32-DevKitC-32', shortName: 'ESP32-DevKitC-32',
         pins: [
           ['3V3*', 'EN*', 'VP', 'VN', 'IO34', 'IO35', 'IO32', 'IO33', 'IO25', 'IO26', 'IO27', 'IO14', 'IO12', 'GND*', 'IO13', 'D2*', 'D3*', 'CMD*', '5V*'],
           ['GND*', 'IO23', 'IO22', 'TX*', 'RX*', 'IO21', 'GND*', 'IO19', 'IO18', 'IO5*', 'IO17*', 'IO16*', 'IO4', 'IO0', 'IO2', 'IO15', 'D1*', 'D0*', 'CLK*'],
         ],
       },
+      doit: { ...esp32Profile, boardName: 'ESP32 DevKit V1 (30 Pin)' },
+      c3: { ...esp32Profile, boardName: 'ESP32-C3 SuperMini' },
+      s3: { ...esp32Profile, boardName: 'Waveshare ESP32-S3-Zero' },
     };
-    for (const item of Object.values(targets)) {
-      Object.assign(item, { name: item.boardName, endpoint: '', deploymentPort: '', mode: 'Run', build: null, store: false,
-        flashedWithProject: false, description: '', network: null });
+    function resetProjectSettings(item) {
+      item.mode ??= 'Run';
+      item.wifiEnabled = false;
+      Object.assign(item, { name: item.boardName, endpoint: '', deploymentPort: '', build: null, store: false,
+        description: '', network: null, networkDraft: null,
+        paired: false, reader: false, readerPort: '49443' });
     }
-    const defaultNetwork = { ssid: '', mode: 'dhcp', tcpPort: '47632', ipAddress: '', subnetMask: '', gateway: '', dns: '' };
+    Object.values(targets).forEach(resetProjectSettings);
+    const defaultNetwork = { ssid: '', mode: 'dhcp', tcpPort: '49444', ipAddress: '', subnetMask: '', gateway: '', dns: '' };
 
     const path = get('#nano-path');
     const port = get('#nano-deployment-port');
     const bootloader = get('#nano-bootloader');
     const store = get('[data-store]');
+    const reader = get('[data-reader]');
+    const readerPort = get('[data-reader-port]');
+    const pairingDialog = get('[data-pairing-dialog]');
     const enableWifi = get('[data-enable-wifi]');
     const networkFields = Object.fromEntries(Array.from(preview.querySelectorAll('[data-network]'), (field) => [field.dataset.network, field]));
     const monitorStatus = get('#nano-controller-status');
+    const controllerToggle = get('[data-controller-toggle]');
+    const controllerActions = get('#nano-controller-actions');
     const targetPicker = get('[data-target-picker]');
+    const rowTemplate = get('[data-target-row]');
+    for (const [id, item] of Object.entries(targets)) {
+      const row = rowTemplate.content.cloneNode(true);
+      row.querySelector('button').dataset.target = id;
+      row.querySelector('span').textContent = item.name;
+      rowTemplate.before(row);
+      targetPicker.add(new Option(item.name, id));
+    }
     const targetButtons = preview.querySelectorAll('[data-target]');
     const detailsDialog = get('[data-details-dialog]');
     const targetNameInput = get('#nano-target-name');
     const descriptionText = get('#nano-description-text');
     const mismatchDialog = get('[data-mismatch-dialog]');
+    const replaceDialog = get('[data-replace-dialog]');
+    const projectName = get('[data-project-name]');
+    let projectId = Symbol();
+    let unsaved = false;
     const flashDialog = get('[data-flash-dialog]');
     const progressDialog = get('[data-progress-dialog]');
     const progressState = get('[data-progress-state]');
@@ -528,7 +636,8 @@
         const isIpv4 = ipv4.length === 4 && ipv4.every((part) => /^\d{1,3}$/.test(part) && Number(part) <= 255);
         if (!isIpv4 && !endpoint.hostname.startsWith('[')) return '';
         if (endpoint.username || endpoint.password || endpoint.pathname || endpoint.search || endpoint.hash || endpoint.port === '0') return '';
-        return `${endpoint.hostname}:${endpoint.port || '47632'}`;
+        const configured = target.network?.tcpPort || target.installedBuild?.tcpPort;
+        return `${endpoint.hostname}:${endpoint.port || configured || defaultNetwork.tcpPort}`;
       } catch {
         return '';
       }
@@ -538,11 +647,14 @@
 
     function renderMapping() {
       const map = get('.nano-map');
+      get('[data-mapping-summary]').textContent = board === 'nano' ? '1 of 3 assigned' : '0 of 3 assigned';
+      // The two-column illustration applies to the Nano and DevKitC only.
+      map.hidden = get('.nano-legend').hidden = !target.pins;
+      if (!target.pins) return;
       map.dataset.board = board;
       map.setAttribute('aria-label', board === 'nano'
         ? 'Arduino Nano pin map, USB at top. Output.LED is assigned to D13.'
         : 'ESP32-DevKitC-32 pin map, USB at bottom. No pins are assigned.');
-      get('[data-mapping-summary]').textContent = board === 'nano' ? '1 of 3 assigned' : '0 of 3 assigned';
       get('.nano-pin-assignment').hidden = board !== 'nano';
       const pins = get('.nano-pins');
       pins.querySelectorAll('.nano-pin').forEach((pin) => pin.remove());
@@ -561,10 +673,67 @@
       }));
     }
 
+    function secureConnection() {
+      return target.wifiEnabled && !serialPort(target.endpoint);
+    }
+
+    function canUpload() {
+      const installed = target.installedBuild;
+      if (!installed?.archive) return false;
+      return !!serialPort(controllerEndpoint()) ||
+        (secureConnection() && installed.wifiEnabled && target.paired &&
+          installed.archive.projectId === projectId && controllerEndpoint() === installed.networkAddress);
+    }
+
+    function verifiedAddresses() {
+      const build = target.installedBuild;
+      if (!build?.networkAddress || !build.wifiEnabled || !target.paired) return '';
+      const host = build.networkAddress.split(':')[0];
+      return ` Secure TCP is ready at ${build.networkAddress}.` +
+        (build.readerPort ? ` Explorer can read ${host}:${build.readerPort}.` : '');
+    }
+
+    function renderMonitor() {
+      get('[data-reader-row]').hidden = get('[data-pairing-row]').hidden = !target.wifiEnabled;
+      reader.checked = target.reader;
+      readerPort.value = target.readerPort;
+      get('#nano-reader-port').hidden = !target.reader;
+      get('[data-pairing-state]').textContent = target.paired ? 'Credentials on this PC' : 'Pair on download';
+      const heading = get('[data-rbp-heading]');
+      const note = get('[data-rbp-note]');
+      const last = target.installedBuild?.networkAddress;
+      if (target.wifiEnabled) {
+        heading.textContent = 'USB + Secure TCP';
+        note.textContent = 'Use USB or paired Wi-Fi for live control.' +
+          (last && target.paired && target.installedBuild.reader === target.reader ? ` Last verified Secure TCP address: ${last}.` : '') +
+          (target.reader ? ` Anyone on this subnet can read all global tags on port ${target.readerPort} without a password or encryption.` : '');
+      } else {
+        heading.textContent = 'USB';
+        note.textContent = 'Use USB for live value changes, buttons and Run/Stop. ' +
+          (target.lite ? 'RBP Lite reserves the last 128 EEPROM bytes. ' : '') +
+          'Disconnect before using RBP Explorer on this port.';
+      }
+    }
+
+    function expandControls(expanded) {
+      controllerActions.hidden = !expanded;
+      controllerToggle.setAttribute('aria-expanded', String(expanded));
+      controllerToggle.title = expanded ? 'Hide controller actions' : 'Show controller actions';
+      controllerToggle.setAttribute('aria-label', target.mode + ' · ' + controllerToggle.title);
+    }
+    action('controller-toggle', () => expandControls(controllerActions.hidden));
+    action('open-controller', () => {
+      if (get('[data-target-content]').hidden) showTarget(board);
+      get('[data-target-name]').focus();
+    });
+    action('sidebar-mode', () => get('[data-run]').click());
+    action('sidebar-disconnect', () => { if (connected) get('[data-connect]').click(); });
+
     function renderConnection() {
       const running = connected && target.mode === 'Run';
+      const canSwitchMode = connected;
       const download = get('[data-flash]');
-      get('[data-package]').textContent = board === 'nano' ? 'Arduino AVR Boards 1.8.8' : 'esp32 by Espressif Systems 3.3.11';
+      get('[data-package]').textContent = target.esp32 ? 'esp32 by Espressif Systems 3.3.11' : 'Arduino AVR Boards 1.8.8';
       get('[data-build]').disabled = connected || downloading;
       get('[data-tools]').disabled = downloading;
       preview.dataset.controllerMode = connected ? target.mode : '';
@@ -573,24 +742,40 @@
       summary.textContent = connected ? `${target.name} · ${target.mode}` : '';
       summary.title = summary.textContent;
       const controller = get('[data-controller]');
-      controller.textContent = summary.textContent || 'Offline';
-      controller.title = controller.textContent;
+      controller.textContent = connected ? target.name : 'Offline';
+      get('[data-open-controller]').title = 'Open ' + target.name;
+      get('[data-mode-label]').textContent = connected ? target.mode : '';
+      controllerToggle.hidden = !connected;
+      expandControls(connected && !controllerActions.hidden);
       monitorStatus.textContent = connected ? (running ? 'Running' : 'Stopped') : 'Disconnected';
       const details = get('[data-controller-details]');
-      details.textContent = connected ? `Connected on ${controllerEndpoint()}` : '';
+      const detail = secureConnection() ? ' · RBP Secure TCP · TLS 1.2' : ' · RBP USB';
+      details.textContent = connected ? controllerEndpoint() + detail : '';
       get('[data-connect] span').textContent = connected ? 'Disconnect' : 'Connect';
-      get('[data-run]').hidden = !connected;
+      get('[data-run]').hidden = !canSwitchMode;
       get('[data-run] span').textContent = running ? 'Stop' : 'Run';
       get('.nano-run-icon').toggleAttribute('hidden', running);
       get('.nano-stop-icon').toggleAttribute('hidden', !running);
       path.readOnly = connected || downloading;
+      path.placeholder = target.wifiEnabled ? 'COM3 or 192.168.1.50:49444' : 'COM port (e.g. COM3)';
       get('[data-port-picker]').disabled = connected || downloading;
-      get('[data-run]').disabled = !connected || downloading;
+      get('[data-run]').disabled = !canSwitchMode || downloading;
       get('[data-connect]').disabled = downloading;
-      for (const control of [port, bootloader, store, enableWifi, get('[data-deploy-picker]'), download,
+      get('[data-sidebar-mode]').disabled = get('[data-run]').disabled;
+      get('[data-sidebar-mode] span').textContent = get('[data-run] span').textContent;
+      get('[data-sidebar-mode] path').setAttribute('d', running ? 'M3 3 H13 V13 H3 Z' : 'M5 2 L13 8 L5 14 Z');
+      get('[data-sidebar-disconnect]').disabled = !connected || downloading;
+      for (const control of [port, bootloader, store, enableWifi, reader, readerPort, get('[data-manage-pairing]'), get('[data-deploy-picker]'), download,
         targetPicker, ...Object.values(networkFields)]) {
         control.disabled = connected || downloading;
       }
+      renderMonitor();
+      store.checked = target.store;
+      store.parentElement.title = connected ? 'Disconnect to change project storage. Choose Build & Download to apply the change.'
+        : target.wifiEnabled
+        ? 'Include an editable copy in flash. Anyone with USB access or the paired PC can upload it.'
+        : 'Include an editable copy in flash. Anyone with USB access can upload it.';
+      get('[data-new]').disabled = connected || downloading;
       const accessTip = connected ? `Disconnect from ${target.name} to open another target.` : '';
       const simulator = get('[data-simulator]');
       simulator.setAttribute('aria-disabled', String(connected));
@@ -600,7 +785,7 @@
         button.disabled = downloading || (connected && inactive);
         button.parentElement.title = inactive ? accessTip : '';
       }
-      get('[data-upload]').hidden = !connected || !target.flashedWithProject;
+      get('[data-upload]').hidden = !connected || !canUpload();
       download.disabled = connected || downloading || !flashPort();
       if (connected) download.dataset.tooltip = 'Disconnect before downloading.';
       else download.removeAttribute('data-tooltip');
@@ -608,11 +793,22 @@
     }
 
     function buildIsCurrent() {
-      return target.build?.bootloader === target.bootloader && target.build.store === target.store && target.build.wifiEnabled === target.wifiEnabled;
+      return target.build?.bootloader === target.bootloader && target.build.store === store.checked &&
+        target.build.wifiEnabled === target.wifiEnabled &&
+        target.build.reader === target.reader && matchesArchiveSettings(target.build);
+    }
+
+    function matchesArchiveSettings(build) {
+      return !build.archive || (build.archive.projectId === projectId &&
+        (!target.wifiEnabled || build.archive.port === networkFields.tcpPort.value) &&
+        (!target.reader || build.archive.readerPort === target.readerPort));
     }
 
     function finishBuild() {
-      target.build = { bootloader: target.bootloader, store: target.store, wifiEnabled: target.wifiEnabled };
+      const archive = store.checked ? { name: projectName.textContent, projectId,
+        port: target.wifiEnabled ? networkFields.tcpPort.value : null, readerPort: target.reader ? target.readerPort : null } : null;
+      target.build = { bootloader: target.bootloader, store: store.checked, wifiEnabled: target.wifiEnabled,
+        reader: target.reader, archive };
     }
 
     function updateControllerPath(value) {
@@ -628,17 +824,16 @@
     }
 
     function renderWifi() {
-      get('[data-wifi-row]').hidden = board !== 'esp32';
+      get('[data-wifi-row]').hidden = !target.esp32;
       enableWifi.checked = target.wifiEnabled;
       get('#nano-wifi-fields').hidden = !target.wifiEnabled;
       get('[data-manual-wifi]').hidden = networkFields.mode.value !== 'manual';
-      path.placeholder = target.wifiEnabled ? '192.168.1.50 or COM3' : 'COM port (e.g. COM3)';
     }
 
     function loadNetworkSettings() {
       const settings = target.networkDraft ?? target.network ?? defaultNetwork;
       for (const [key, field] of Object.entries(networkFields)) field.value = settings[key] ?? '';
-      networkFields.password.placeholder = target.network ? 'Saved password' : 'Enter Wi-Fi password';
+      networkFields.password.placeholder = target.network?.ssid ? 'Saved password' : 'Enter Wi-Fi password';
       renderWifi();
     }
 
@@ -646,20 +841,23 @@
       return Object.fromEntries(Object.entries(networkFields).map(([key, field]) => [key, field.value]));
     }
 
-    function prepareNetwork(item) {
+    function prepareNetwork(item, required = false) {
       if (!item.wifiEnabled) return null;
-      const draft = item.networkDraft ?? item.network ?? defaultNetwork;
-      if (!item.network && !draft.ssid.trim() && !draft.password && draft.mode === 'dhcp' &&
-          draft.tcpPort.trim() === defaultNetwork.tcpPort) return null;
+      const defaults = defaultNetwork;
+      const draft = item.networkDraft ?? item.network ?? defaults;
+      if (!required && !item.network?.ssid && !draft.ssid.trim() && !draft.password && draft.mode === 'dhcp' &&
+          draft.tcpPort.trim() === (item.network?.tcpPort ?? defaults.tcpPort)) return item.network;
       const { password, ...settings } = draft;
       const report = (key, message) => {
-        if (item !== target) showTarget('esp32');
+        if (item !== target) showTarget(Object.keys(targets).find(id => targets[id] === item));
         if (item === target) {
           showNote('[data-network-note]', message);
           networkFields[key].focus();
         } else notify(message);
         return false;
       };
+      if (required && !settings.ssid.trim())
+        return report('ssid', 'Enter a Wi-Fi network name before downloading RBP network firmware.');
       if (!settings.ssid.trim() || new TextEncoder().encode(settings.ssid).length > 32) {
         return report('ssid', 'Enter a Wi-Fi network name of 1 to 32 UTF-8 bytes.');
       }
@@ -669,6 +867,11 @@
       }
       if (!/^\d+$/.test(settings.tcpPort) || Number(settings.tcpPort) < 1 || Number(settings.tcpPort) > 65535) {
         return report('tcpPort', 'Enter a TCP port from 1 to 65535.');
+      }
+      if (item.reader && invalidReaderPort(item, settings.tcpPort)) {
+        report('tcpPort', 'Choose distinct Secure TCP and Standard TCP ports from 1 to 65535.');
+        readerPort.focus();
+        return false;
       }
       if (settings.mode === 'manual') {
         for (const key of ['ipAddress', 'subnetMask', 'gateway', 'dns']) {
@@ -699,7 +902,7 @@
         }
 
         // Rebuild the menu on each open, using the preview's simulated USB scan.
-        const detectedPorts = board === 'esp32' ? ['COM5', 'COM7'] : ['COM3', 'COM7'];
+        const detectedPorts = ['COM3', 'COM7', 'COM8'];
         list.replaceChildren(...detectedPorts.map((name) => {
           const button = document.createElement('button');
           button.type = 'button';
@@ -733,18 +936,34 @@
     action('connect', () => {
       const endpoint = controllerEndpoint();
       if (!connected && !endpoint) {
-        showNote('[data-connect-note]', target.wifiEnabled ? 'Enter a COM port or an IP address.' : 'Enter or select a COM port.');
+        showNote('[data-connect-note]', target.wifiEnabled
+          ? 'Select a USB COM port or enter the ESP32 address for Secure TCP.'
+          : 'Enter or select a COM port.');
         path.focus();
         return;
       }
       if (!connected && (!buildIsCurrent() || target.installedBuild !== target.build)) {
         const selected = serialPort(endpoint) || flashPort();
         const download = get('[data-mismatch-download]');
-        get('[data-mismatch-message]').textContent = `${target.name} is running a different project.`;
+        get('[data-mismatch-message]').textContent = `${target.name} is running a different project.` +
+          (canUpload() ? ' Upload opens the controller’s stored project. Download replaces the program on the controller.' : '');
+        get('[data-mismatch-upload]').hidden = !canUpload();
         download.disabled = !selected;
         download.title = selected ? '' : 'Set the download COM port in Program & Deploy.';
         mismatchDialog.showModal();
         return;
+      }
+      if (!connected && secureConnection()) {
+        const requested = endpoint.split(':').pop();
+        if (!target.paired || requested !== target.installedBuild?.tcpPort) {
+          showNote('[data-connect-note]', !target.paired
+            ? 'This PC is not paired. Pair over USB or choose Build & Download.'
+            : requested === target.installedBuild.readerPort
+            ? 'That port is reserved for read-only Explorer access. Enter the Secure TCP port or just the IP address.'
+            : 'Secure TCP verification failed. Check the controller address and port.');
+          path.focus();
+          return;
+        }
       }
       connected = !connected;
       renderConnection();
@@ -761,31 +980,137 @@
     bootloader.addEventListener('change', () => {
       target.bootloader = bootloader.value;
     });
+    get('.nano-program').addEventListener('change', () => { unsaved = true; });
     store.addEventListener('change', () => {
       target.store = store.checked;
+      notify(`Project storage ${store.checked ? 'enabled' : 'disabled'} for ${target.name}. Choose Build & Download to apply.`);
     });
     enableWifi.addEventListener('change', () => {
-      target.wifiEnabled = enableWifi.checked;
+      const enabled = enableWifi.checked;
+      target.wifiEnabled = enabled;
+      target.reader = false;
+      if (!enabled && !serialPort(target.endpoint)) updateControllerPath('');
+      renderConnection();
       renderWifi();
-      showNote('[data-connect-note]', '');
+      unsaved = true;
+      notify(enabled ? 'Wi-Fi enabled. Build & Download will pair this PC over USB.'
+        : 'USB only. Choose Build & Download to disable Wi-Fi on the controller.');
     });
+    function invalidReaderPort(item, securePort) {
+      return item.reader && (!/^\d+$/.test(item.readerPort) || Number(item.readerPort) < 1 ||
+        Number(item.readerPort) > 65535 || Number(item.readerPort) === Number(securePort));
+    }
+    reader.addEventListener('change', () => {
+      target.reader = reader.checked;
+      if (target.reader) target.readerPort = networkFields.tcpPort.value === '49443' ? '49444' : '49443';
+      showNote('[data-network-note]', '');
+      renderMonitor();
+      notify('Choose Build & Download to apply the reader setting.');
+    });
+    readerPort.addEventListener('input', () => {
+      target.readerPort = readerPort.value.trim();
+      renderMonitor();
+      showNote('[data-network-note]', '');
+    });
+    action('manage-pairing', () => {
+      const port = flashPort();
+      get('[data-local-credential]').textContent = target.name + ' · ' + get('[data-pairing-state]').textContent;
+      get('[data-pairing-port]').textContent = port
+        ? `Use ${port} with the matching firmware. Opening USB can restart the controller in Run.`
+        : 'Select a USB port in Program & Deploy first.';
+      get('[data-pairing-reader]').hidden = !target.reader;
+      get('[data-pairing-reader-port]').textContent = target.readerPort;
+      get('[data-pair]').disabled = get('[data-revoke]').disabled = !port;
+      pairingDialog.showModal();
+    });
+    function confirmPairing(pair) {
+      pairingDialog.close();
+      const build = target.installedBuild;
+      if (!flashPort() || !build?.wifiEnabled || target.reader !== build.reader || !matchesArchiveSettings(build))
+        return notify('Choose Build & Download first to install the matching firmware.');
+      if (pair && invalidReaderPort(target, build.tcpPort)) return notify('Check the Standard TCP port.');
+      target.paired = pair;
+      if (pair) build.readerPort = target.reader ? target.readerPort : null;
+      showNote('[data-connect-note]', '');
+      renderMonitor();
+      notify(pair ? `Paired this PC over ${flashPort()}. Enter the controller's IP address to connect securely.` :
+        'Network pairing revoked. The controller remains accessible over USB.');
+    }
+    action('pair', () => confirmPairing(true));
+    action('revoke', () => confirmPairing(false));
     networkFields.mode.addEventListener('change', renderWifi);
     get('#nano-wifi-fields').addEventListener('input', () => {
       target.networkDraft = readNetworkDraft();
       showNote('[data-network-note]', '');
     });
-    action('save', () => {
+    function saveProject() {
       get('.nano-file-menu').open = false;
-      const esp = targets.esp32;
-      if (esp.wifiEnabled && esp.networkDraft) {
-        const settings = prepareNetwork(esp);
-        if (settings === false) return;
-        esp.network = settings;
-        esp.networkDraft = null;
-        if (target === esp) loadNetworkSettings();
+      const pending = new Map();
+      for (const item of Object.values(targets)) {
+        if (!item.wifiEnabled || !item.networkDraft) continue;
+        const settings = prepareNetwork(item);
+        if (settings === false) return false;
+        pending.set(item, settings);
       }
-      notify('Saved Supply Fan.ladder.json');
+      for (const [item, settings] of pending) {
+        item.network = settings;
+        item.networkDraft = null;
+        if (target === item) loadNetworkSettings();
+      }
+      unsaved = false;
+      notify(`Saved ${projectName.textContent}.ladder.json`);
+      return true;
+    }
+    action('save', saveProject);
+    function replaceProject(apply) {
+      if (!unsaved) return apply();
+      get('[data-replace-message]').textContent = `Save changes to ${projectName.textContent}?`;
+      replaceDialog.onsubmit = event => {
+        event.preventDefault();
+        const choice = event.submitter?.value;
+        replaceDialog.close();
+        if (choice === 'discard' || (choice === 'save' && saveProject())) apply();
+      };
+      replaceDialog.showModal();
+    }
+    action('new', () => {
+      get('.nano-file-menu').open = false;
+      replaceProject(() => {
+        // Keep the simulated boards and their installed firmware across projects.
+        projectName.textContent = 'Untitled Project';
+        projectId = Symbol();
+        Object.values(targets).forEach(resetProjectSettings);
+        unsaved = false;
+        showTarget(board);
+        notify('Select the matching board and connect over USB to upload a stored project.');
+      });
     });
+    function uploadProject() {
+      if (!canUpload()) return;
+      const installed = target.installedBuild;
+      replaceProject(() => {
+        if (!canUpload() || installed !== target.installedBuild) return;
+        mismatchDialog.close();
+        const archive = installed.archive;
+        if (projectId !== archive.projectId) target.network = null;
+        projectId = archive.projectId;
+        projectName.textContent = archive.name;
+        target.wifiEnabled = installed.wifiEnabled;
+        target.reader = installed.reader;
+        target.readerPort = archive.readerPort || '49443';
+        target.bootloader = installed.bootloader;
+        target.store = true;
+        target.build = installed;
+        target.networkDraft = null;
+        if (archive.port) target.network = { ...(target.network || defaultNetwork), tcpPort: archive.port };
+        if (serialPort(target.endpoint)) target.deploymentPort = serialPort(target.endpoint);
+        unsaved = true;
+        connected = true;
+        showTarget(board);
+        notify(`Uploaded ${archive.name} and went online. Use Save or Save As to keep a project file.`);
+      });
+    }
+    action('mismatch-upload', uploadProject);
     action('mismatch-cancel', () => mismatchDialog.close());
     action('mismatch-download', () => {
       const monitoredPort = serialPort(controllerEndpoint());
@@ -810,8 +1135,10 @@
     });
 
     function beginBuildForDownload(selected, rememberPort = false) {
-      const network = prepareNetwork(target);
+      const network = prepareNetwork(target, target.wifiEnabled);
       if (network === false) return;
+      if (network && network.tcpPort !== (target.network?.tcpPort ?? defaultNetwork.tcpPort))
+        target.network = { ...(target.network || defaultNetwork), tcpPort: network.tcpPort };
       pendingDownload = { selected, network, rememberPort };
       startBuild();
     }
@@ -853,6 +1180,20 @@
       if (following) progressLog.scrollTop = progressLog.scrollHeight;
     }
 
+    // Sample ATmega328P compilation from the Nano USB bench, with and without recovery.
+    function reportLiteMemory() {
+      const capacity = board === 'uno' ? 32256 : 30720;
+      const used = target.build.store ? 22584 : 15168;
+      const bytes = value => value.toLocaleString('en-US');
+      appendProgress(`Program storage: ${bytes(used)} of ${bytes(capacity)} bytes.`);
+      if (target.build.store) {
+        appendProgress('Program and runtime (including recovery): 15,395 bytes.');
+        appendProgress('Editable project: 7,189 bytes.');
+      }
+      appendProgress(`Flash available: ${bytes(capacity - used)} bytes.`);
+      appendProgress('Static RAM: 761 of 2,048 bytes.');
+    }
+
     async function runProgress(stage, steps, completed) {
       try {
         for (const step of steps) {
@@ -886,9 +1227,11 @@
       }
       let summary = `${stage.kind} failed.`;
       if (state === 'complete') {
-        let nextStep = 'Click OK, then Connect to monitor the controller.';
-        if (readyToDownload) nextStep = 'Click Download to review and confirm the transfer.';
-        else if (stage.kind === 'Build') nextStep = 'Click OK to return to Program & Deploy.';
+        if (stage.kind === 'Build' && target.lite) reportLiteMemory();
+        const nextStep = readyToDownload ? 'Click Download to review and confirm the transfer.'
+          : stage.kind === 'Build' ? 'Click OK to return to Program & Deploy.'
+          : target.wifiEnabled ? `Click OK to connect over USB on ${stage.editorAddress}.` + verifiedAddresses()
+          : `Click OK to connect over RBP USB on ${stage.editorAddress}.`;
         summary = `${stage.kind} successful. ${nextStep}`;
       }
       appendProgress(`\n${summary}`);
@@ -945,7 +1288,15 @@
     });
     action('progress-keep', () => decideProgressCancel(false));
     action('progress-confirm-cancel', () => decideProgressCancel(true));
-    action('progress-close', () => leaveProgress());
+    action('progress-close', () => {
+      const address = progress.kind === 'Download' && progress.state === 'complete' && progress.editorAddress;
+      leaveProgress();
+      if (address) {
+        updateControllerPath(address);
+        get('[data-connect]').click();
+        get('[data-connect]').focus();
+      }
+    });
     progressDialog.addEventListener('cancel', (event) => {
       event.preventDefault();
       if (progress.state === 'running') askProgressCancel();
@@ -958,8 +1309,16 @@
     action('progress-next', () => {
       const { selected, network } = pendingDownload;
       leaveProgress(true);
-      const wifiMessage = network ? ' The editor will also apply the Wi-Fi settings over USB.' : '';
-      get('[data-flash-message]').textContent = `Download ${target.name} to ${selected}? This takes the controller offline and replaces its firmware and running program.${wifiMessage}`;
+      const notice = 'The program starts on reset. Anyone with USB access can read values, write eligible tags, operate buttons and switch between Run and Stop.';
+      const storage = target.build.store
+        ? network ? 'Anyone with USB access or the paired PC can upload the editable project.'
+        : 'Anyone with USB access can upload the editable project.'
+        : 'Project upload is unavailable.';
+      const restart = target.esp32 ? 'RBP stores a restart counter in its own NVS namespace.'
+        : 'RBP reserves the last 128 EEPROM bytes for a restart counter. If other data is already there, USB stays read-only.';
+      const wifi = network ? ' The editor will apply the Wi-Fi settings over USB and pair this PC for live control, replacing any earlier pairing.' +
+        (target.reader ? ` Anyone on this subnet can also read all global tags without authentication or encryption on port ${target.readerPort}.` : '') : '';
+      get('[data-flash-message]').textContent = `Download ${target.name} to ${selected}? This takes the controller offline and replaces its firmware and running program. ${notice} ${storage} ${restart}${wifi}`;
       flashDialog.showModal();
     });
     flashDialog.addEventListener('cancel', () => { pendingDownload = null; });
@@ -980,20 +1339,45 @@
           start: `Writing firmware to ${selected}…`, result: 'Firmware written.',
           apply: () => {
             target.installedBuild = target.build;
-            target.flashedWithProject = target.store;
+            target.installedBuild.networkAddress = null;
+            target.installedBuild.tcpPort = null;
             target.mode = 'Run';
           },
         },
         { start: 'Verifying firmware…', result: 'Firmware verified.' },
       ];
+      if (network) steps.push({
+        start: 'Pairing this PC with the controller over USB…', result: 'The ESP32 saved the Secure TCP pairing.',
+        apply: () => {
+          target.paired = true;
+          target.installedBuild.readerPort = target.reader ? target.readerPort : null;
+        },
+      });
       if (network) steps.push({ start: 'Applying Wi-Fi settings over USB…', result: 'Wi-Fi settings applied.' });
+      stage.editorAddress = selected;
+      if (network) {
+        // Simulate the board reporting its endpoint after USB provisioning.
+        const address = (network.mode === 'manual' ? network.ipAddress : '192.168.1.50') + ':' + network.tcpPort;
+        steps.push({
+          start: `Verifying paired Secure TCP and the RBP build at ${address}…`,
+          result: `RBP verified at ${address}.`,
+          apply: () => {
+            target.installedBuild.networkAddress = address;
+            target.installedBuild.tcpPort = network.tcpPort;
+          },
+        });
+        if (target.reader) steps.push({
+          start: `Checking the read-only Standard TCP listener at ${address.split(':')[0]}:${target.readerPort}…`,
+          result: 'Read-only listener verified on the same controller.',
+        });
+      }
       runProgress(stage, steps, () => {
         if (rememberPort) updateDeploymentPort(selected);
         const wifiMessage = network ? ' Wi-Fi settings applied.' : '';
         stage.resultNote = `Downloaded on ${selected}.${wifiMessage}`;
       });
     });
-    action('upload', () => notify('Stored project uploaded in preview.'));
+    action('upload', uploadProject);
     action('diagnostics', openDiagnostics);
     get('[data-warning-link]').addEventListener('click', (event) => {
       event.preventDefault();
@@ -1015,6 +1399,19 @@
       get('[data-target-name]').textContent = target.name;
       get(`[data-target="${board}"] span`).textContent = target.name;
       targetPicker.querySelector(`option[value="${board}"]`).textContent = target.name;
+      const warnings = get('[data-warnings]');
+      warnings.replaceChildren();
+      for (const [id, item] of Object.entries(targets)) {
+        for (const tag of ['Input.Fan_Proven', 'Input.Fan_Request', 'Output.LED']) {
+          if (id === 'nano' && tag === 'Output.LED') continue;
+          const row = warnings.insertRow();
+          for (const value of ['Warning', item.name, `${tag} has no assigned pin.`]) row.insertCell().textContent = value;
+        }
+      }
+      const count = warnings.rows.length;
+      get('[data-warning-count]').textContent = count;
+      get('[data-diagnostics]').title = `${count} warnings, 0 errors`;
+      get('[data-diagnostics]').setAttribute('aria-label', `Project Diagnostics, ${count} warnings, 0 errors`);
     }
 
     function showTarget(requested) {
@@ -1036,7 +1433,6 @@
       get('[data-bootloader-label]').htmlFor = nano ? bootloader.id : fixedBootloader.id;
       if (nano) bootloader.value = target.bootloader;
       else fixedBootloader.value = target.bootloader;
-      store.checked = target.store;
       get('[data-target-platform]').textContent = `${target.boardName} · Native Code`;
       path.value = target.endpoint;
       port.value = target.deploymentPort;
@@ -1089,6 +1485,7 @@
       if (connected || downloading || applyDetails.disabled) return;
       target.name = targetNameInput.value.trim();
       target.description = descriptionText.value;
+      unsaved = true;
       renderTargetName();
       detailsDialog.close();
       notify('Target details updated.');

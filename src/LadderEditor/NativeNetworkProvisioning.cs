@@ -12,7 +12,7 @@ namespace LadderEditor;
 
 internal static class NativeNetworkProvisioning
 {
-    // Serial-only LN frame, separate from the LP live-monitor requests.
+    // LN transfers settings after the LP identity handshake on USB.
     private const byte SetupMarker = 0x4e;
     private const byte SetupVersion = 1;
     private static readonly TimeSpan IdentifyTimeout = TimeSpan.FromSeconds(8);
@@ -22,35 +22,66 @@ internal static class NativeNetworkProvisioning
 
     public static Task<IPEndPoint?> ConfigureAsync(string port, string expectedBuildId, ControllerNetworkSettings settings,
         string? password, IProgress<string>? progress = null, CancellationToken cancellationToken = default,
-        Func<Task>? checkpoint = null)
+        Func<Task>? checkpoint = null, RbpPairing? pairing = null, int plainPort = 0)
+    {
+        port = CheckTarget(port, expectedBuildId);
+        if (plainPort != 0 && (pairing is null || plainPort == settings.TcpPort || plainPort is < 1 or > ushort.MaxValue))
+            throw new ArgumentException("Choose separate ports for Secure TCP and Standard TCP.", nameof(plainPort));
+        if (settings.AddressMode is not (ControllerAddressMode.Dhcp or ControllerAddressMode.Manual))
+            throw new ArgumentException("Choose DHCP or Manual IPv4 address assignment.", nameof(settings));
+        if (settings.ValidationError(password) is { } error) throw new ArgumentException(error, nameof(settings));
+        return Task.Run(() =>
+        {
+            if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("USB Wi-Fi provisioning requires Windows.");
+            return ConfigureOnUsbAsync(port, expectedBuildId, settings, password!, progress, cancellationToken, checkpoint,
+                pairing, plainPort);
+        }, cancellationToken);
+    }
+
+    private static string CheckTarget(string port, string expectedBuildId)
     {
         port = port.Trim();
         if (!port.StartsWith("COM", StringComparison.OrdinalIgnoreCase) ||
             !ushort.TryParse(port.AsSpan(3), NumberStyles.None, CultureInfo.InvariantCulture, out var number) || number == 0)
             throw new ArgumentException("Choose the ESP32's USB COM port first.", nameof(port));
         if (expectedBuildId.Length != 64 || !expectedBuildId.All(Uri.IsHexDigit))
-            throw new ArgumentException("Build and flash the selected ESP32 program before configuring Wi-Fi.", nameof(expectedBuildId));
-        if (settings.AddressMode is not (ControllerAddressMode.Dhcp or ControllerAddressMode.Manual))
-            throw new ArgumentException("Choose DHCP or Manual IPv4 address assignment.", nameof(settings));
-        if (settings.ValidationError(password) is { } error) throw new ArgumentException(error, nameof(settings));
-        port = $"COM{number}";
-        return Task.Run(() =>
+            throw new ArgumentException("Build and flash the selected ESP32 program before USB setup.", nameof(expectedBuildId));
+        return $"COM{number}";
+    }
+
+    internal static Task PairAsync(string port, string expectedBuildId, RbpPairing? pairing, int plainPort,
+        CancellationToken token)
+    {
+        port = CheckTarget(port, expectedBuildId);
+        return Task.Run(async () =>
         {
-            if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("USB Wi-Fi provisioning requires Windows.");
-            return ConfigureOnUsbAsync(port, expectedBuildId, settings, password!, progress, cancellationToken, checkpoint);
-        }, cancellationToken);
+            if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Pairing over USB requires Windows.");
+            using var handle = await ControllerSetupSerial.OpenAfterFlashAsync(port, token).ConfigureAwait(false);
+            var serial = new UsbSetupPort(port, handle);
+            VerifyBuild(serial, expectedBuildId, token);
+            SendPairing(serial, pairing, plainPort, token);
+        }, token);
     }
 
     [SupportedOSPlatform("windows")]
     private static async Task<IPEndPoint?> ConfigureOnUsbAsync(string port, string expectedBuildId, ControllerNetworkSettings settings,
-        string password, IProgress<string>? progress, CancellationToken token, Func<Task>? checkpoint)
+        string password, IProgress<string>? progress, CancellationToken token, Func<Task>? checkpoint,
+        RbpPairing? pairing, int plainPort)
     {
         if (checkpoint is not null) await checkpoint().ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
         using var handle = await ControllerSetupSerial.OpenAfterFlashAsync(port, token).ConfigureAwait(false);
-        var serial = new SetupPort(port, handle);
+        var serial = new UsbSetupPort(port, handle);
         progress?.Report($"Verifying the flashed ESP32 on {port}…");
         VerifyBuild(serial, expectedBuildId, token);
+
+        if (pairing is not null)
+        {
+            if (checkpoint is not null) await checkpoint().ConfigureAwait(false);
+            progress?.Report("Pairing this PC with the controller over USB…");
+            SendPairing(serial, pairing, plainPort, token);
+            progress?.Report("The ESP32 saved the Secure TCP pairing.");
+        }
 
         if (checkpoint is not null) await checkpoint().ConfigureAwait(false);
         progress?.Report("Sending Wi-Fi settings over USB…");
@@ -73,13 +104,72 @@ internal static class NativeNetworkProvisioning
         throw new TimeoutException("The ESP32 did not confirm that it saved the Wi-Fi settings. Retry setup over USB.");
     }
 
+    // LN v2 chunks fit the same fixed USB receive buffer as the Wi-Fi setup frame.
+    // The last acknowledgement confirms persistence. Never retry a partial transfer.
+    private const int PairChunkSize = 110;
+
+    [SupportedOSPlatform("windows")]
+    private static void SendPairing(UsbSetupPort serial, RbpPairing? pairing, int plainPort, CancellationToken token)
+    {
+        byte[] packet;
+        try { packet = RbpPairing.Packet(pairing, plainPort); }
+        catch (CryptographicException error)
+        {
+            throw new InvalidDataException("The local pairing key is unavailable. Pair again over USB.", error);
+        }
+        try
+        {
+            for (int offset = 0; offset < packet.Length; offset += PairChunkSize)
+            {
+                var frame = PairingFrame(packet, offset);
+                try { serial.Send(frame, token); }
+                finally { CryptographicOperations.ZeroMemory(frame); }
+                var clock = Stopwatch.StartNew();
+                while (true)
+                {
+                    var reply = serial.ReadLine(clock, SaveTimeout, token);
+                    if (reply == "PLC_PROVISION READY") break;
+                    if (reply == "PLC_PROVISION ERROR")
+                        throw new IOException("The ESP32 rejected the pairing transfer. Check the firmware and USB port.");
+                    if (reply is null)
+                        throw new TimeoutException("USB pairing was not confirmed. Check the controller before trying again.");
+                }
+            }
+        }
+        finally { CryptographicOperations.ZeroMemory(packet); }
+        pairing?.ConfirmTransfer();
+    }
+
+    internal static byte[] PairingFrame(ReadOnlySpan<byte> packet, int offset)
+    {
+        if (offset < 0 || offset >= packet.Length) throw new ArgumentOutOfRangeException(nameof(offset));
+        var length = Math.Min(PairChunkSize, packet.Length - offset);
+        var frame = new byte[length + 10];
+        frame[0] = UsbSetupProtocol.SyncFirst;
+        frame[1] = SetupMarker;
+        frame[2] = (byte)(length + 7);
+        frame[3] = 2;
+        BinaryPrimitives.WriteUInt16LittleEndian(frame.AsSpan(4), checked((ushort)packet.Length));
+        BinaryPrimitives.WriteUInt16LittleEndian(frame.AsSpan(6), (ushort)offset);
+        packet.Slice(offset, length).CopyTo(frame.AsSpan(8));
+        ushort crc = 0xffff;
+        foreach (var value in frame.AsSpan(3, length + 5))
+        {
+            crc ^= (ushort)(value << 8);
+            for (int i = 0; i < 8; i++)
+                crc = (ushort)((crc << 1) ^ ((crc & 0x8000) == 0 ? 0 : 0x1021));
+        }
+        BinaryPrimitives.WriteUInt16LittleEndian(frame.AsSpan(length + 8), crc);
+        return frame;
+    }
+
     private static byte[] CreateSetupFrame(ControllerNetworkSettings settings, string password)
     {
         var manual = settings.AddressMode == ControllerAddressMode.Manual;
         var ssidLength = Encoding.UTF8.GetByteCount(settings.WifiSsid);
         var length = 6 + (manual ? 16 : 0) + ssidLength + password.Length;
         var frame = new byte[length + 3];
-        frame[0] = NativeMonitorAdapter.SyncFirst;
+        frame[0] = UsbSetupProtocol.SyncFirst;
         frame[1] = SetupMarker;
         frame[2] = checked((byte)length);
         frame[3] = SetupVersion;
@@ -110,40 +200,33 @@ internal static class NativeNetworkProvisioning
     }
 
     [SupportedOSPlatform("windows")]
-    private static void VerifyBuild(SetupPort serial, string expectedBuildId, CancellationToken token)
+    private static void VerifyBuild(UsbSetupPort serial, string expectedBuildId, CancellationToken token)
     {
         var sequence = (ushort)RandomNumberGenerator.GetInt32(1, ushort.MaxValue + 1);
-        var frame = NativeMonitorConnection.EncodeRequest(sequence, NativeMonitorAdapter.Identify, 0);
+        var frame = UsbSetupCodec.Identify(sequence);
 
         var clock = Stopwatch.StartNew();
         while (clock.Elapsed < IdentifyTimeout)
         {
             serial.Send(frame, token);
             var deadline = clock.Elapsed + IdentifyAttempt;
-            while (serial.ReadMonitorFrame(clock, deadline, token) is { } reply)
-            {
-                if (ReadIdentity(reply, sequence) is not { } identity) continue;
-                if (identity.Version is not (NativeMonitorAdapter.SystemTagsVersion or NativeMonitorAdapter.ProjectArchiveVersion or
-                    NativeMonitorAdapter.DiagnosticsVersion))
-                    throw new InvalidDataException($"The USB controller uses unsupported native monitor version {identity.Version}. Flash the selected ESP32 program before provisioning.");
-                if (!identity.BuildId.Equals(expectedBuildId, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException("The USB controller is running a different build. Flash the selected ESP32 program before provisioning.");
-                return;
-            }
+            while (serial.ReadFrame(clock, deadline, token) is { } payload)
+                if (VerifyIdentity(payload, sequence, expectedBuildId)) return;
         }
         token.ThrowIfCancellationRequested();
         throw new TimeoutException("The flashed ESP32 did not identify itself on USB. Check the COM port and the selected build.");
     }
 
-    private static (uint Version, string BuildId)? ReadIdentity(byte[] reply, ushort sequence)
+    internal static bool VerifyIdentity(ReadOnlyMemory<byte> payload, ushort sequence, string expectedBuildId)
     {
-        // A reset can leave an incomplete reply in the serial stream. Ignore it and retry.
-        try { return NativeMonitorConnection.ReadIdentityReply(reply, sequence); }
-        catch (InvalidDataException) { return null; }
+        if (UsbSetupCodec.ReadBuildId(payload, sequence) is not { } buildId) return false;
+        if (!buildId.Equals(expectedBuildId, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("The USB controller is running a different build. Flash the selected ESP32 program before provisioning.");
+        return true;
     }
 
     [SupportedOSPlatform("windows")]
-    private static IPEndPoint? WaitForNetwork(SetupPort serial, ControllerNetworkSettings settings,
+    private static IPEndPoint? WaitForNetwork(UsbSetupPort serial, ControllerNetworkSettings settings,
         IProgress<string>? progress, CancellationToken token)
     {
         var clock = Stopwatch.StartNew();
@@ -169,9 +252,10 @@ internal static class NativeNetworkProvisioning
     }
 
     [SupportedOSPlatform("windows")]
-    private sealed class SetupPort(string port, SafeFileHandle handle)
+    private sealed class UsbSetupPort(string port, SafeFileHandle handle)
     {
         private readonly byte[] _buffer = new byte[256];
+        private readonly UsbSetupCodec.FrameReader _frames = new();
         private int _offset;
         private uint _count;
         private readonly StringBuilder _line = new();
@@ -185,30 +269,11 @@ internal static class NativeNetworkProvisioning
             if (written != frame.Length) throw new IOException($"The USB write to {port} timed out.");
         }
 
-        public byte[]? ReadMonitorFrame(Stopwatch clock, TimeSpan deadline, CancellationToken token)
+        public ReadOnlyMemory<byte>? ReadFrame(Stopwatch clock, TimeSpan deadline, CancellationToken token)
         {
-            var sync = false;
+            _frames.Reset();
             while (ReadByte(clock, deadline, token) is var value && value >= 0)
-            {
-                if (sync && value == NativeMonitorAdapter.SyncSecond)
-                {
-                    var size = ReadByte(clock, deadline, token);
-                    if (size < 0) return null;
-                    if (size is > 0 and <= NativeMonitorAdapter.MaximumFrame)
-                    {
-                        var frame = new byte[size];
-                        for (var index = 0; index < size; index++)
-                        {
-                            var next = ReadByte(clock, deadline, token);
-                            if (next < 0) return null;
-                            frame[index] = (byte)next;
-                        }
-                        return frame;
-                    }
-                    value = size;
-                }
-                sync = value == NativeMonitorAdapter.SyncFirst;
-            }
+                if (_frames.Push((byte)value) is { } payload) return payload;
             return null;
         }
 

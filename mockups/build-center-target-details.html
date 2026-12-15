@@ -434,7 +434,7 @@
       ["Deployment",profile.online ? (profile.wifi ? "Stop & download · USB setup" : "Stop & download") : "USB flash"],
       ["Online tag values",profile.online ? "Read / write" : "Unavailable"],
       ["Online rung edits",target.profile === "sim" ? "Available" : "Unavailable"],
-      ["Project upload",profile.online ? "Available" : "Unavailable"]
+      ["Project upload",target.profile === "uno" ? "Available when stored over USB" : "Available"]
     ]);
     at("[data-instructions]").value = profile.online ? supported : "Pending platform support";
   }

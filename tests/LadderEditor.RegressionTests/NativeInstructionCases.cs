@@ -83,9 +83,8 @@ internal static class NativeInstructionCases
                 var project = CreateProject(board, arithmetic);
                 var build = BuildCenter.PrepareNativeBuild(project, BuildCenter.ActiveTarget(project)!);
                 File.WriteAllText(sketch, build.SketchSource);
-                File.WriteAllLines(watches, build.Watches.Where(watch => watch.Binding.TagId != Catalog.SystemTag.Id &&
-                    watch.Binding.Steps is [] or [MemberStep]).Select(watch =>
-                    $"constexpr uint16_t {watch.Name.Replace('.', '_')}Slot = {watch.Id};")
+                File.WriteAllLines(watches, build.Watches.Where(watch => watch.Binding.Steps is [] or [MemberStep]).Select(watch =>
+                    $"constexpr uint16_t {watch.Name.Replace("Global.", "").Replace('.', '_')}Slot = {watch.Id};")
                     .Append($"constexpr bool nearestEven = {(arithmetic == ArithmeticVersion.NearestEven ? "true" : "false")};"));
                 FirmwareCases.Run(compiler, "-std=c++11", "-Wall", "-Wextra", "-Werror", "-I", temp.FullName, "-I", harness,
                     Path.Combine(harness, "instructions.cpp"), "-o", executable);

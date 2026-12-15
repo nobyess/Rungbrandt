@@ -88,7 +88,9 @@ internal static class BuildCases
     {
         var provider = new ArduinoCliProvider(buildRoot: root.FullName);
         var settings = new ToolchainSettingsStore(ToolchainSettingsStore.DefaultPath).Load();
+        bool rbp = options.Contains("--rbp");
         foreach (var profile in BoardProfiles.All.Where(p =>
+            options.All(option => option == "--rbp") ||
             options.Contains("--avr") && p.Avr is not null ||
             options.Contains("--nano") && p.Target == BuildCenter.ArduinoNano ||
             options.Contains("--esp32") && p.IsClassicEsp32 ||
@@ -100,7 +102,7 @@ internal static class BuildCases
             var tools = await provider.CheckAsync(fqbn, settings);
             if (!tools.Ready) throw new InvalidOperationException(tools.Error);
             Console.WriteLine($"Compiling {fqbn} with Arduino CLI {tools.Installation!.Version}, core {tools.Board!.Version}");
-            var artifact = await provider.BuildAsync(tools, SampleSketch(profile.Target), fqbn);
+            var artifact = await provider.BuildAsync(tools, SampleSketch(profile.Target, rbp), fqbn);
             Check(artifact.IsAvailable && artifact.FlashBytes > 0 && artifact.StaticRamBytes > 0 &&
                 artifact.Files.Count == (profile.Avr is null ? 4 : 1) &&
                 (profile.Avr is not { } avr || artifact.MaximumFlashBytes == avr.FlashBytes && artifact.MaximumStaticRamBytes == avr.SramBytes),
@@ -108,11 +110,34 @@ internal static class BuildCases
         }
     }
 
+    private sealed class BuildLog : List<string>, IProgress<string>
+    {
+        public void Report(string line) => Add(line);
+    }
+
     public static async Task CheckFakeBuild(ArduinoCliProvider provider, ToolchainCheck tools, ToolchainSettings settings)
     {
         var artifact = await provider.BuildAsync(tools, SampleSketch(BuildCenter.ArduinoNano), Fqbn);
         Check(artifact.IsAvailable && artifact is { FlashBytes: 2700, StaticRamBytes: 105 },
             "Fake build produces an image and reports measured memory use");
+        var progress = new BuildLog();
+        artifact.ReportMemory(progress, 900);
+        Check(progress.Contains($"Program and runtime (including recovery): {1800:N0} bytes.") &&
+            progress.Contains($"Editable project: {900:N0} bytes.") && progress.Contains($"Flash available: {28020:N0} bytes."),
+            "The memory breakdown counts the archive once and reports free flash");
+        foreach (var storage in new[] { 900, 0 })
+        {
+            try
+            {
+                await provider.BuildAsync(tools, "// exceeds board limit", Fqbn, projectArchiveBytes: storage);
+                throw new InvalidOperationException("An oversized sketch produced a downloadable artifact.");
+            }
+            catch (InvalidDataException error)
+            {
+                Check(error.Message.Contains("138 bytes") && error.Message.Contains("Store Project In Download") == (storage > 0),
+                    "A failed Arduino size check reports the excess and only suggests disabling storage when enabled");
+            }
+        }
         var log = Path.Combine(Path.GetDirectoryName(settings.Executable!)!, "uploads");
         await provider.UploadAsync(artifact, "fake-port");
         Check(File.ReadAllLines(log).Length == 1, "The selected fake CLI receives the verified upload");
@@ -139,7 +164,7 @@ internal static class BuildCases
         }
     }
 
-    private static string SampleSketch(ControllerTarget board)
+    private static string SampleSketch(ControllerTarget board, bool rbp = false)
     {
         var path = Path.Combine(AppContext.BaseDirectory, "Nano Supply Fan.ladder.json");
         var project = ProjectFile.Deserialize(File.ReadAllText(path));
@@ -165,6 +190,24 @@ internal static class BuildCases
                 IoConfiguration.Assign(project, pin, binding.Function!.Value, tag, binding.Settings ?? new());
             }
         }
-        return BuildCenter.PrepareNativeBuild(project, target).SketchSource;
+        // Compile the largest supported RBP combination using the same board
+        // settings, mapped I/O and Arduino provider as a normal editor build.
+        if (rbp)
+        {
+            var wifi = BuildCenter.SupportsNativeWifi(target);
+            BuildCenter.ConfigureRbp(target, wifi, reader: wifi);
+            if (wifi)
+                project.Network = new() { TcpPort = BuildCenter.DefaultSecurePort };
+            target.StoreRbpProject = BuildCenter.SupportsRbpProjectUpload(target);
+        }
+        var build = BuildCenter.PrepareNativeBuild(project, target);
+        if (!rbp)
+            Check(build.RbpSerial && !build.RbpSecureTcp && !build.RbpStandardTcp && build.ProjectArchiveBytes == 0,
+                $"{board.ProfileId} defaults to USB editor access without network or project storage");
+        else
+            Check(build.RbpSerial && build.RbpSecureTcp == BuildCenter.SupportsNativeWifi(target) &&
+                build.RbpStandardTcp == build.RbpSecureTcp && (build.ProjectArchiveBytes > 0) == target.StoreRbpProject,
+                $"{board.ProfileId} generated the selected RBP editor firmware");
+        return build.SketchSource;
     }
 }

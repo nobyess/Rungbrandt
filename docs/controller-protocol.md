@@ -1,5 +1,13 @@
 # Controller protocol v2
 
+> Controller v2 runs the simulator and legacy ESP32 VM. Current source builds use [RBP](rbp-preview.md) with `RB` frames for all Native Code monitoring. The `LP` identity exchange remains part of [ESP32 USB setup](#native-code-monitor). RBP editor controls include private and System reads, live writes, Run/Stop and momentary button holds. They require [direct USB](rbp-preview.md#usb-controls-in-the-editor) on a supported AVR or ESP32 board, or [paired Secure TCP](rbp-preview.md#secure-tcp-on-esp32) on a supported ESP32.
+>
+> The ATmega328P boards use RBP Lite. Current Lite firmware supports the same USB editor commands with 76-byte request and 128-byte reply payload limits. It reads up to eight values per request and omits `WATCH` and `CHANGES`. [Optional project recovery](rbp-v1.md#stage-5-project-recovery) uses 96-byte chunks on Lite. Older firmware may offer fewer services. Check the advertised service mask on each connection.
+>
+> All supported ESP32, ESP32-C3 and ESP32-S3 boards start with USB only. Enabling Wi-Fi adds one paired Secure TCP editor and an optional Standard TCP reader alongside USB. Standard TCP has no authentication or encryption. Use it only on an isolated subnet. Simulator sharing and the separate 38-pin DevKitC TLS bench also expose read-only global values.
+>
+> Select the protocol before connecting. [RBP services](rbp-v1.md#4-service-directory) 10 and 11 identify the build and read engineering values. Editor services 12, 13 and 14 write a live value, set the controller mode and manage a button hold. On the Mega 2560 and supported ESP32 boards, service 15 retrieves an [optional editable project](rbp-v1.md#stage-5-project-recovery) over direct USB or paired Secure TCP where available. Controller v2 assigns these numbers differently. After a timeout, never switch protocols or automatically repeat an RBP control command. Check the actual value or mode after reconnecting.
+
 The desktop editor and Simulator use request and reply messages over TCP. Legacy ESP32 VM Limited firmware implements the same framing and has a configurable hardware port that defaults to `47632`. A frame is a 4-byte unsigned big-endian payload length followed by one CBOR array. The current desktop framing limit is 1 MiB. Use definite-length arrays. UUID fields are 16-byte CBOR byte strings in standard UUID byte order. Each request starts with its ID and command number. Each reply repeats the request ID, then a CBOR Boolean indicating success. See [Native Code monitor](#native-code-monitor) for current hardware targets.
 
 ## Commands
@@ -68,8 +76,10 @@ Firmware advertising bytecode version 5 adds ONS and numeric instructions. ONS u
 
 Bytecode version 7 uses bit 15 of the numeric descriptor count for nearest-even arithmetic. The lower bits still hold the count. With the flag set, source kind 4 carries an exact fraction. The low 32 bits hold a signed numerator and the high 32 bits hold a positive denominator no greater than `INT32_MAX`. The fraction kind preserves the decimal intent of literals such as `2.0` even when the denominator is 1. Integer-only division still truncates. Images with the flag clear retain legacy conversion behavior.
 
-## Native Code monitor
+<a id="native-code-monitor"></a>
 
-The Native Code monitor uses the same wire format over USB serial and, for ESP32-DevKitC-32, Wi-Fi TCP. A frame starts with `4C 50` and a one-byte payload length, then a definite-length CBOR array. A request is `[sequence, command, ...arguments]` and a version 4 or 5 response is `[sequence, command, mode, scanCount, payload]`. Mode is 0 for Stop, 1 for Run, and 2 for Fault. Version 3 replies report a Boolean fault flag in the mode field. The monitor identifies the compiled build before the editor reads or writes values. The editor requests numeric slots for visible values in batches of up to eight. Version 5 adds four read-only System slots after the user watches. Both transports share the same commands for Identify, Read Values, Write Value, and momentary button leases. Wi-Fi provisioning is a separate USB-only operation.
+## Native Code USB setup
 
-Version 4 supports Set Mode (`[sequence, 4, requestedMode]`). Request 0 to stop or 1 to run. The controller processes the transition between scans and acknowledges its resulting mode. For this command, the reply payload is 0 for accepted, 2 for an invalid mode, or 3 for a faulted controller.
+The editor uses RBP for monitoring and stored project transfers on all supported boards. During ESP32 Wi-Fi setup, a separate USB Identify exchange checks the flashed build before `LN` network provisioning. Setup never opens a second live monitor or negotiates a fallback after a failed RBP connection.
+
+A setup identity frame starts with `4C 50` (`LP`) and a one-byte payload length, then a definite-length CBOR array. The maximum reply payload is 128 bytes. The request is `[sequence, 0]` and the reply is `[sequence, 0, mode, scanCount, identity]`. The identity is `[7, buildId, 0]`. The final field stays zero even when RBP stores a project. The setup client verifies the sequence, command, framing and expected 64-digit hexadecimal build ID. See [hardware migration](rbp-v1.md#stage-7-hardware-migration) for the connections used after setup.

@@ -48,7 +48,7 @@ internal sealed partial class TagsView : UserControl, IProjectView, ILiveValuesV
     }
 
     private sealed record Row(Tag Tag, string Key, string Label, TypeUse? Type, IReadOnlyList<ReferenceStep> Steps,
-        string Description, int Depth, bool Expandable, string? Value, ScalarType? BitStorage = null)
+        string Description, int Depth, bool Expandable, string? InitialValue, ScalarType? BitStorage = null)
     {
         public ScalarType? Scalar => Type is { IsArray: false } ? Catalog.Scalar(Type.TypeId) : null;
         public OperandBinding Reference => new(Tag.Id, [.. Steps]);
@@ -76,7 +76,7 @@ internal sealed partial class TagsView : UserControl, IProjectView, ILiveValuesV
     private readonly Border _actions;
     private readonly Button _up;
     private readonly Button _down;
-    private readonly TextBlock _valueHeader = Ui.Text("Value");
+    private readonly Border _header = new();
     private readonly HashSet<string> _expanded = new(StringComparer.Ordinal);
     private bool _refreshing;
     private string? _selected;
@@ -123,10 +123,7 @@ internal sealed partial class TagsView : UserControl, IProjectView, ILiveValuesV
             ItemSpacing = 6, LineSpacing = 5, Children = { edit, Ui.Row(_up, _down) }
         }, delete);
         var panel = Ui.Grid("*", "Auto,*,Auto");
-        var nameHeader = Ui.Text("Name");
-        nameHeader.Margin = new Thickness(NameGutter, 0, 0, 0);
-        var header = Columns(nameHeader, Ui.Text("Type"), _valueHeader, Ui.Text("Description"));
-        panel.Place(ShellStyle.TableHeader(header), 0);
+        panel.Place(_header, 0);
         panel.Place(_list, 0, 1);
         panel.Place(_actions, 0, 2);
         Content = panel;
@@ -213,31 +210,55 @@ internal sealed partial class TagsView : UserControl, IProjectView, ILiveValuesV
         return key;
     }
 
-    private static Grid Columns(Control name, Control type, Control value, Control description)
+    private static Grid Columns(Control name, Control type, Control? initial, Control? live, Control description)
     {
-        var grid = Ui.Grid("2.4*,1.2*,1.15*,2.4*");
+        var grid = Ui.Grid(initial is not null && live is not null
+            ? "2.4*,1.2*,1.35*,1.35*,2.4*" : "2.4*,1.2*,1.35*,2.4*");
         grid.ColumnSpacing = 11;
         grid.Place(name, 0);
         grid.Place(type, 1);
-        grid.Place(value, 2);
-        grid.Place(description, 3);
+        var index = 2;
+        if (initial is not null)
+        {
+            grid.ColumnDefinitions[index].MinWidth = 76;
+            grid.Place(initial, index++);
+        }
+        if (live is not null)
+        {
+            grid.ColumnDefinitions[index].MinWidth = 66;
+            grid.Place(live, index++);
+        }
+        grid.Place(description, index);
         return grid;
+    }
+
+    private void RefreshHeader()
+    {
+        var name = Ui.Text("Name");
+        name.Margin = new Thickness(NameGutter, 0, 0, 0);
+        var initial = SystemTags ? null : Ui.Text("Initial Value");
+        if (initial is not null) ToolTip.SetTip(initial, InitialValueHelp);
+        var live = SystemTags || LiveMode ? Ui.Text("Live Value") : null;
+        if (live is not null) ToolTip.SetTip(live, "Current controller value. Live writes leave the initial value unchanged.");
+        _header.Child = ShellStyle.TableHeader(Columns(name, Ui.Text("Type"), initial, live, Ui.Text("Description")));
     }
 
     public void Refresh()
     {
         _liveContext = (_host.LiveConnection, LiveReady);
-        _valueHeader.Text = LiveMode ? "Live Value" : "Value";
+        RefreshHeader();
         UpdateAddTag();
         _refreshing = true;
         var scroll = (_list.Scroll as ScrollViewer)?.Offset;
         var rows = new List<Row>();
+        var owned = SystemTags ? null : TagReferences.InstructionOwnedTags(_host.Project);
         // Stable grouping preserves the project's manual order within each namespace.
         var tags = PageTags.OrderBy(tag => tag.IoScope switch { IoDirection.Input => 0, IoDirection.Output => 1, _ => 2 });
         foreach (var tag in tags)
         {
             var key = tag.Id.ToString("N");
-            AddValueRows(rows, tag, key, TagReferences.DisplayName(tag), tag.Type, [], tag.Description, 0, tag.Value);
+            AddValueRows(rows, tag, key, TagReferences.DisplayName(tag), tag.Type, [], tag.Description, 0, tag.Value,
+                managed: owned?.Contains(tag.Id) == true);
         }
 
         var liveCells = new Dictionary<Row, LiveCell>();
@@ -273,15 +294,16 @@ internal sealed partial class TagsView : UserControl, IProjectView, ILiveValuesV
             if (Global && row.Tag.IoScope is { } direction) ShellStyle.ColorIoTagName(label, direction);
             name.Place(label, 2);
             var type = row.Type is not null ? Catalog.TypeName(_host.Project, row.Type) : "";
-            var value = Ui.Text(LiveMode ? row.Scalar is null ? "" : "—" : row.Value ?? "");
-            if (LiveReady && row.WatchReference is { } binding && _host.SupportsLiveReference(binding))
+            var initial = SystemTags ? null : InitialCell(row);
+            var live = SystemTags || LiveMode ? Ui.Text(row.Scalar is null ? "" : "—") : null;
+            if (live is not null && LiveReady && row.WatchReference is { } binding && _host.SupportsLiveReference(binding))
             {
                 var reference = new LiveReference(_page.RoutineId, binding);
                 var current = row.FormatLiveValue(_host.WatchedValue(reference));
-                value.Text = current ?? "—";
-                liveCells.Add(row, new(row, value, reference) { Value = current });
+                live.Text = current ?? "—";
+                liveCells.Add(row, new(row, live, reference) { Value = current });
             }
-            var item = new ListBoxItem { Content = Columns(name, Ui.Text(type), value, Ui.Text(row.Description)),
+            var item = new ListBoxItem { Content = Columns(name, Ui.Text(type), initial, live, Ui.Text(row.Description)),
                 Tag = row, Padding = new Thickness(10, 0), MinHeight = 25, HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 VerticalContentAlignment = VerticalAlignment.Stretch };
             if (row.Description.Length > 0) ToolTip.SetTip(item, row.Description);
@@ -342,7 +364,7 @@ internal sealed partial class TagsView : UserControl, IProjectView, ILiveValuesV
             }
             menu.Opening += (_, _) =>
             {
-                edit.Header = LiveMode ? "Edit Live Value…" : row.Depth == 0 ? "Edit Tag…" : "Edit Value…";
+                edit.Header = LiveMode ? "Edit Live Value…" : row.Depth == 0 ? "Edit Tag…" : "Edit Initial Value…";
                 var canEditValue = CanEditValue(row);
                 edit.IsEnabled = CanEditTag(row) || canEditValue;
                 if (toggle is not null) toggle.IsEnabled = canEditValue;
@@ -352,6 +374,26 @@ internal sealed partial class TagsView : UserControl, IProjectView, ILiveValuesV
                 menu.Close();
                 await EditRowAsync(row);
             };
+            if (LiveMode && row.InitialValue is not null)
+            {
+                var connection = _host.LiveConnection;
+                var revision = project.Revision;
+                var copy = new MenuItem { Header = "Copy Live Value to Initial Value" };
+                ToolTip.SetTip(copy, "Update the open project only. Download to change the controller’s startup value.");
+                actions.Add(copy);
+                menu.Opening += (_, _) => copy.IsEnabled = CanCopyInitialValue(row);
+                copy.Click += (_, _) =>
+                {
+                    menu.Close();
+                    if (!_list.Items.Contains(item) || !ReferenceEquals(project, _host.Project) || project.Revision != revision ||
+                        connection != _host.LiveConnection || !CanCopyInitialValue(row))
+                    {
+                        _host.Status("The live value is unavailable. Wait for monitoring to resume.");
+                        return;
+                    }
+                    _host.CopyLiveValueToInitialValue(_page.RoutineId, row.Reference, _liveCells[row].Value!);
+                };
+            }
         }
 
         var crossReference = new MenuItem { Header = "Cross Reference" };
@@ -372,6 +414,8 @@ internal sealed partial class TagsView : UserControl, IProjectView, ILiveValuesV
 
     public void ShowSimulation()
     {
+        if (_editingCell is not null && _liveContext != (_host.LiveConnection, LiveReady))
+            _valueDialog?.Close();
         if (_liveContext != (_host.LiveConnection, LiveReady)) Refresh();
         else
         {
@@ -455,12 +499,15 @@ internal sealed partial class TagsView : UserControl, IProjectView, ILiveValuesV
     private static string FormatBit(ulong word, int bit) => (word & (1UL << bit)) == 0 ? "0" : "1";
 
     private void AddValueRows(List<Row> rows, Tag tag, string key, string label, TypeUse type,
-        IReadOnlyList<ReferenceStep> steps, string description, int depth, TagValue? savedValue, string? bitPrefix = null)
+        IReadOnlyList<ReferenceStep> steps, string description, int depth, TagValue? savedValue, string? bitPrefix = null,
+        bool managed = false)
     {
         var scalar = Catalog.Scalar(type.TypeId);
         var structure = !type.IsArray && scalar is null ? Catalog.Structure(_host.Project, type.TypeId) : null;
         var expandable = type.IsArray || Catalog.IsInteger(scalar) || structure is { Members.Count: > 0 };
-        var value = type.IsArray || scalar is null || SystemTags ? null : FormatTagValue(scalar, Catalog.ScalarValue(scalar, savedValue));
+        var value = type.IsArray || scalar is null || SystemTags || managed || HardwareInput(_host.Project, tag.IoScope) ||
+            steps.Any(step => step is MemberStep member && Sequencer.IsStatusMember(member.MemberId))
+            ? null : FormatTagValue(scalar, Catalog.ScalarValue(scalar, savedValue));
         rows.Add(new(tag, key, label, type, steps, description, depth, expandable, value));
         if (!expandable || !_expanded.Contains(key)) return;
 

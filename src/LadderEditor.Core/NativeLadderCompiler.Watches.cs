@@ -51,20 +51,5 @@ public static partial class NativeLadderCompiler
             _dynamicWatches.Add((new((ushort)id, scope, binding, name, location.Type), location));
         }
 
-        private void WriteDynamicWatchCases(StringBuilder code)
-        {
-            foreach (var (watch, location) in _dynamicWatches)
-            {
-                var value = location.ValueAt("index");
-                var (kind, raw) = MonitorScalar(location.Type, value);
-                Emit(code, 2, $"case {watch.Id}: {{");
-                Emit(code, 3, $"const int32_t index = {location.Index.Variable};");
-                Emit(code, 3, $"if (index < 0 || index >= {location.Count}) return false;");
-                Emit(code, 3, $"kind = {kind};");
-                Emit(code, 3, $"raw = {raw};");
-                Emit(code, 3, "return true;");
-                Emit(code, 2, "}");
-            }
-        }
     }
 }

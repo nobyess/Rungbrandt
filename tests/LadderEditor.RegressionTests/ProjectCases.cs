@@ -71,7 +71,8 @@ internal static class ProjectCases
         Reject(() => BuildCenter.Build(reopened, saved), "only on the simulator");
 
         BuildCenter.ChangeSystem(reopened, saved.Id, BuildSystem.NativeCode);
-        Check(saved.System == BuildSystem.NativeCode && saved.LastBuild is null && reopened.ActiveBuildTargetId == saved.Id &&
+        Check(saved.System == BuildSystem.NativeCode && BuildCenter.UsesRbpSerial(saved) && !BuildCenter.UsesRbpSecureTcp(saved) &&
+            saved.LastBuild is null && reopened.ActiveBuildTargetId == saved.Id &&
             saved.Board == inferred.Board && saved.Description == inferred.Description && saved.Network == project.Network &&
             saved.ControllerPath == project.ControllerPath && saved.IoBindings.SequenceEqual(inferred.IoBindings) &&
             Fixtures.Pin(reopened, input) == 36 && reopened.BuildTargets.Any(target => target.Id == simulator.Id),

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RBP Explorer · Simulator, USB and Standard TCP</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--band:#1b1d22;--bg:#23262b;--section:#25272b;--border:#3a3e47;--button:#2c3037;--side:#292b30;--header:#303238;--text:white;--muted:#a1abba;--output:#ffd075;--green:#83d6aa;--trace:#84c9fa;--selected:#145988}
+.light{color-scheme:light;--band:#f1f2f5;--bg:#fafbfd;--section:#eceef2;--border:#cbd0d8;--button:white;--side:#e8ecf1;--header:#e2e6ed;--text:#121821;--muted:#536275;--output:#693e00;--green:#186645;--trace:#2370a2;--selected:#91bfe3}
+*{box-sizing:border-box}
+body{font:14px/19px 'Segoe UI',sans-serif;color:var(--text);background:var(--bg);margin:0}
+header,footer,h2,.line{display:flex;align-items:center;gap:8px}
+header,footer,h2{background:var(--band);border-bottom:1px solid var(--border);padding:7px 12px;margin:0}
+header{height:48px}footer{height:36px;border-top:1px solid var(--border);color:var(--muted)}
+h2{font-size:14px;font-weight:600;min-height:42px}
+input,select,button{background:var(--band);color:inherit;padding:4px 8px;border:1px solid var(--border);border-radius:4px;font:inherit;height:29px}
+button{background:var(--button);cursor:pointer}
+input,dd,.key,td:nth-child(4){font:14px Consolas,monospace}
+input::placeholder{font:14px 'Segoe UI',sans-serif}
+select{width:134px}button:disabled{opacity:.55}
+#tcp-fields{gap:4px}#tcp-fields input{width:148px;padding:2px 4px 0}#tcp-fields input:last-child{width:58px}
+#toolbar .connect{background:#145988;color:white;min-width:112px}
+#toolbar .theme{width:32px}
+.online,.good{color:var(--green)}.output{color:var(--output)}.muted,dt{color:var(--muted)}
+.end{margin-left:auto}.count{font-weight:400;color:var(--muted)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 246px;height:calc(100vh - 84px)}
+aside{overflow:auto;background:var(--side);border-left:1px solid var(--border)}
+dl{display:grid;grid-template-columns:1fr auto;gap:2px;margin:8px 12px}
+dd{margin:0;text-align:right}
+svg{display:block;width:calc(100% - 24px);height:52px;margin:9px 12px 0;background:var(--band);color:var(--trace);border:1px solid var(--border);border-radius:4px}
+article{display:flex;flex-direction:column;overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:left}
+th{background:var(--header);font-size:12px;font-weight:600}
+td,th{height:29px;padding:0 10px;white-space:nowrap}
+td:first-child{color:var(--muted)}td:nth-child(4){font-weight:bold}
+td:last-child{color:var(--green)}tr.current{background:var(--selected)}
+.key{border-top:1px solid var(--border);background:var(--band);padding:6px 10px;font-size:12px;margin-top:auto}
+.key button{font:14px 'Segoe UI',sans-serif}
+#empty-help{margin:auto;padding:22px;text-align:center;max-width:414px;color:var(--muted)}
+#empty-help strong{display:block;color:var(--text);font-size:16px;margin:9px 0}
+#empty-help svg{width:34px;height:34px;margin:auto;border:0;background:none;color:inherit}
+[hidden]{display:none!important}
+#mega{grid-template-columns:226px minmax(0,1fr)}
+#mega aside{border-right:1px solid var(--border);padding:12px;line-height:27px}
+#mega section{margin:8px 11px;padding:0 10px 10px;background:var(--band);border:1px solid var(--border);border-radius:4px}
+h1{text-align:center;font-size:16px;margin:0;padding:12px;background:var(--band)}
+#mega h2,.center{justify-content:center}
+#mega .panel{max-width:520px;background:var(--section);border-radius:4px;padding:6px 10px;margin:7px auto 0}
+#mega .status{padding:5px 8px;border:1px solid var(--border);border-radius:4px;background:var(--band)}
+#mega .details{margin-top:4px;height:6lh;overflow:auto;overflow-wrap:anywhere}
+#mega .status-row{align-items:start;border-bottom:0}
+#mega .panel:has(.status){padding-block:0}
+#mega .panel:has(.status) button:last-child{min-width:108px}
+.field{display:grid;grid-template-columns:112px minmax(0,1fr);padding:6px 0;gap:8px;align-items:center;border-bottom:1px solid var(--border)}
+.field input,.field select{width:100%;min-width:0}
+</style>
+</head>
+<body>
+<header id="toolbar"><strong style="margin-right:12px">⚲ &nbsp;RBP Explorer</strong><select id="transport" aria-label="Connection type" disabled><option>Simulator</option><option>USB serial</option><option>Standard TCP</option></select><input id="local" readonly value="127.0.0.1:47633" style="width:142px"><div class="line" id="tcp-fields" hidden><input id="host" placeholder="IP or host name" aria-label="Controller IP address or host name">:<input id="port" value="49443" placeholder="Port" aria-label="Standard TCP port"></div><button id="connect">⚯ Disconnect</button><strong class="end online">● Connected</strong><button class="theme" aria-label="Switch theme">◐</button></header>
+<main id="explorer">
+<article>
+<h2>Published tags <span class="count">8</span><input class="end" id="search" placeholder="Filter by tag or type" style="width:205px"></h2>
+<table>
+<thead><tr><th style="width:53px">Slot</th><th>Tag</th><th style="width:71px">Type</th><th style="width:131px">Value</th><th style="width:96px">Quality</th></tr></thead>
+<tbody id="tags"></tbody>
+</table>
+<div class="line key">Key &nbsp;a51ef804057a9e1cba7d0790a3c52444 <button class="end">Copy path</button><button>Copy key</button></div>
+<div id="empty-help" hidden>
+<svg viewBox="0 0 34 34" aria-hidden="true"><path d="M1 1h16l16 16-16 16L1 17Z M9 9h1" fill="none" stroke="currentColor"/></svg>
+<strong>Read tags over USB</strong>
+<span>In Program &amp; Deploy, select RBP over USB. After download, disconnect the editor and choose its port here.</span>
+</div>
+</article>
+<aside>
+<h2>▣ &nbsp;Controller <span class="end online">● Run</span></h2>
+<dl id="controller"></dl>
+<h2 style="border-top:1px solid var(--border)">⚯ &nbsp;Communication<button class="end" aria-label="Copy diagnostics">⧉</button></h2>
+<svg viewBox="0 0 220 52" role="img" aria-label="Response times"><path d="M5 15h210 M5 26h210 M5 37h210" stroke="currentColor" opacity=".2"/><path d="M6 38l8 -2 6 -18 5 17 8 -1 6 4 6 -6 7 5 12 1 6 -8 8 5 9 -2 10 3 13 0 12 -2 10 -15 6 15 9 3 10 -6 10 8 6 -6 10 3 8 -2 10 3 12 -2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+<dl id="comm"></dl>
+</aside>
+</main>
+<header id="menu" hidden>File &nbsp; Edit &nbsp; Help <button class="end theme">Switch theme</button></header>
+<main id="mega" hidden>
+<aside>▣ &nbsp;Offline<hr>Cross Reference<br>Project<br>Global Tags<br>Routines<br>　Main<br>Data Types<br>Modules<hr>Build and Connect<br>　Simulator<div style="background:var(--selected);padding-left:16px;border-radius:4px">▣ Mega 2560 Pro Embed</div></aside>
+<article>
+<h1>Mega 2560 Pro Embed</h1>
+<div class="line center muted" style="margin-top:10px">Mega 2560 Pro Embed · Native Code <button>✎ Target Details…</button></div>
+<section><h2>Connect &amp; Monitor</h2>
+<div class="panel">
+<div class="field"><label for="mega-port">Port/Address</label><div class="line"><input id="mega-port" placeholder="COM port (e.g. COM3)"><button aria-label="Detected ports">▾</button><button>⚯ Connect</button></div></div>
+<div class="field status-row">Controller Status<div class="status"><strong class="muted">● Disconnected</strong><div class="details"></div></div></div>
+</div>
+<div class="panel" id="mega-rbp"><strong>RBP · USB</strong>
+<div class="muted" style="margin-top:4px">The editor can change live values, operate buttons and switch between Run and Stop. Disconnect before using RBP Explorer on this USB port.</div></div></section>
+<section><h2>Program &amp; Deploy</h2><div class="panel">
+<div class="field">Arduino <div class="line"><div class="online">● Arduino AVR Boards 1.8.8<br><span class="muted">Arduino IDE 2 · Arduino CLI 1.5.1</span></div><button class="end">Setup…</button></div></div>
+<label class="field">USB monitor<select id="mega-monitor"><option>Rungbrandt</option><option>RBP · USB</option></select></label>
+<label class="line" style="height:37px;border-bottom:1px solid var(--border)">Store Project In Download <input type="checkbox" class="end" id="mega-store" disabled></label>
+<div class="field">Bootloader<input value="Standard" readonly></div>
+<div class="field">Port/Address<div class="line"><input placeholder="USB COM port (e.g. COM3)"><button>▾</button></div></div>
+<div class="line" style="padding-top:6px"><button class="end">Build</button><button disabled>Build &amp; Download</button></div>
+</div></section>
+<section><h2 class="center">I/O Mapping</h2></section>
+</article>
+</main>
+<footer><span id="summary">127.0.0.1:47633 &nbsp;·&nbsp; 8 published tags &nbsp;·&nbsp; Up to 128 per read</span><span id="role" class="end">RBP 1.0 &nbsp;·&nbsp; Read-only</span></footer>
+<script>
+const params = new URLSearchParams(location.search);
+document.documentElement.classList.toggle('light',params.get('theme')==='light');
+for(const button of document.querySelectorAll('.theme')) button.onclick=()=>document.documentElement.classList.toggle('light');
+const el=id=>document.getElementById(id);
+if(params.get('view')==='mega'||params.get('view')==='mega-usb'){
+  for(const id of ['mega','menu','toolbar','explorer','role']) el(id).hidden=!el(id).hidden;
+  const monitor=el('mega-monitor');
+  monitor.selectedIndex=params.get('view')==='mega-usb'?1:0;
+  monitor.onchange=()=>{
+    const rbp=monitor.selectedIndex===1;
+    el('mega-rbp').hidden=!rbp;
+    el('mega-store').disabled=rbp;
+    if(rbp)el('mega-store').checked=false;
+    el('summary').textContent='USB monitor set to '+monitor.selectedOptions[0].textContent+'. Choose Build & Download to apply.';
+  };
+  monitor.onchange();
+}
+function fields(id,data){el(id).innerHTML=Object.entries(data).map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')}
+fields('controller',{'Project ID':'4dd27794…7c88','Catalog ID':'31edd3c9…653b',Scan:138,Uptime:'00:00:02','Peak scan':'97 µs',Overruns:0,'Max monitor gap':'—','Partial timeouts':0,'Bad frames':0});
+fields('comm',{'Last round trip':'0.37 ms','Average round trip':'0.64 ms','Poll interval':'100 ms',Requests:28,Errors:0,Retries:0,Timeouts:0,'CRC errors':0,Reconnects:0});
+const data=['Output.Green','Output.Amber','Output.Red','Global.Cycle.PRE','Global.Cycle.ACC','Global.Cycle.EN','Global.Cycle.TT','Global.Cycle.DN'];
+const values=[true,false,false,10000,2737,true,true,false];
+el('tags').innerHTML=data.map((name,i)=>'<tr class="'+(i===0?'current':'')+'"><td>'+i+'</td><td class="'+(i<3?'output':'')+'">'+name+'</td><td>'+(typeof values[i]==='boolean'?'BOOL':'DINT')+'</td><td>'+values[i]+'</td><td>Good</td></tr>').join('');
+el('search').oninput=event=>{for(const row of el('tags').children)row.hidden=!row.textContent.toLowerCase().includes(event.target.value.toLowerCase())};
+const view=params.get('view');
+const showView=(name,hash='')=>{
+  const theme=document.documentElement.classList.contains('light')?'light':'dark';
+  location.href='?view='+name+'&theme='+theme+hash;
+};
+el('transport').onchange=()=>showView(['simulator-idle','usb','tcp'][el('transport').selectedIndex]);
+el('connect').onclick=()=>showView('simulator-idle');
+if(view==='simulator-idle'){
+  el('summary').textContent='The simulator shares tags only with applications on this PC.';
+  el('empty-help').querySelector('strong').textContent='Explore simulator tags';
+  el('empty-help').querySelector('span').textContent='In Rungbrandt, download an example to Simulator. Choose Start sharing under Connect & Monitor, then connect here.';
+  el('connect').onclick=()=>showView('simulator');
+}
+if(view==='tcp'||view==='tcp-live'){
+  const live=view==='tcp-live';
+  const host=el('host'),port=el('port');
+  const endpoint=new URLSearchParams(location.hash.slice(1));
+  host.value=endpoint.get('host') || (live?'192.168.1.42':'');
+  port.value=endpoint.get('port') || '49443';
+  el('transport').selectedIndex=2;
+  el('local').hidden=true;
+  el('tcp-fields').hidden=false;
+  port.disabled=host.disabled=live;
+  el('role').textContent='RBP 1.0  ·  Read-only  ·  Unencrypted';
+  el('role').className='end output';
+  el('summary').textContent='No encryption or authentication. Use only on an isolated network.';
+  el('connect').onclick=()=>showView(live?'tcp':'tcp-live','#'+new URLSearchParams({host:host.value.trim(),port:port.value}));
+  if(live){
+    el('summary').textContent=host.value+':'+port.value+'  ·  8 published tags  ·  Up to 16 per read';
+    fields('comm',{'Last round trip':'8.40 ms','Average round trip':'11.20 ms','Poll interval':'125 ms',Requests:28,Errors:0,Retries:0,Timeouts:0,'CRC errors':0,Reconnects:0});
+  } else {
+    el('empty-help').querySelector('strong').textContent='Read tags over Standard TCP';
+    el('empty-help').querySelector('span').textContent='Enter the controller IP address or host name and its RBP port, then click Connect.';
+    host.oninput=port.oninput=()=>{
+      el('connect').disabled=!host.value.trim()||!/^\d+$/.test(port.value)||+port.value<1||+port.value>65535;
+    };
+    el('tcp-fields').onkeydown=e=>{if(e.key==='Enter')el('connect').click()};
+    host.oninput();
+  }
+}
+if(view==='usb'){
+  el('transport').selectedIndex=1;
+  el('connect').disabled=true;
+  el('local').outerHTML='<select class="muted" style="width:142px"><option>Choose port</option></select><button aria-label="Refresh USB ports">↻</button>';
+  el('summary').textContent='Choose the USB port for your RBP controller. Connecting can restart the board.';
+}
+if(view==='usb'||view==='tcp'||view==='simulator-idle'){
+  const toolbar=el('toolbar');
+  el('transport').disabled=false;
+  el('connect').textContent='⚯ Connect';
+  el('connect').className='connect';
+  toolbar.querySelector('.online').textContent='● Disconnected';
+  document.querySelector('#explorer .online').textContent='● Offline';
+  for(const status of document.querySelectorAll('#toolbar .online,#explorer .online')) status.classList.replace('online','muted');
+  for(const value of document.querySelectorAll('#explorer dd')) value.textContent='—';
+  document.querySelector('#explorer aside path:last-child').remove();
+  document.querySelector('#explorer .count').textContent='0';
+  document.querySelector('#explorer .key').hidden=true;
+  el('tags').replaceChildren();
+  el('search').disabled=true;
+  el('empty-help').hidden=false;
+}
+</script>
+</body>
+</html>

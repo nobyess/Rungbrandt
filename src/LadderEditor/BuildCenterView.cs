@@ -21,8 +21,14 @@ internal sealed partial class BuildCenterView : UserControl, IProjectView
     private readonly TextBlock _platformName = BodyText();
     private readonly Button _switchToNative;
     private readonly Control _connectionControls;
+    private readonly Control _explorerMonitor;
+    private readonly TextBlock _explorerTitle = Ui.Text("", bold: true);
+    private readonly TextBlock _explorerHint = BodyText();
     private readonly Control _inspectedConnection;
     private readonly Button _modeController;
+    private readonly Button _shareTags;
+    private readonly TextBlock _sharingDetail = BodyText();
+    private readonly Border _sharingRow;
     private readonly TextBlock _controllerState = Ui.Text("", bold: true);
     private readonly TextBox _controllerStatus = new()
     {
@@ -89,6 +95,18 @@ internal sealed partial class BuildCenterView : UserControl, IProjectView
         _inspectedConnect.HorizontalAlignment = HorizontalAlignment.Center;
         var inspectedAddress = SettingsLayout.Columns(_inspectedPath, _inspectedConnect, "*,Auto", stackBelow: 270);
         _inspectedConnection = SettingsLayout.Row(SettingsLayout.Field("Port/Address", inspectedAddress));
+        _shareTags = Ui.Button("Start sharing", _host.ToggleSimulatorSharing);
+        _shareTags.MinWidth = 108;
+        _shareTags.HorizontalContentAlignment = HorizontalAlignment.Center;
+        _sharingDetail.VerticalAlignment = VerticalAlignment.Center;
+        ShellStyle.Muted(_sharingDetail);
+        var share = SettingsLayout.Columns(_sharingDetail, _shareTags, "*,Auto", stackBelow: 270);
+        _sharingRow = SettingsLayout.Row(SettingsLayout.Field("RBP sharing", share), divider: true);
+        ShellStyle.Muted(_explorerHint);
+        _explorerMonitor = SettingsLayout.Group(SettingsLayout.Row(new StackPanel
+        {
+            Spacing = 4, Children = { _explorerTitle, _explorerHint }
+        }));
         _faultLocation = Ui.Button("Show Fault Location", _host.ShowSimulatorFault);
         var clearFault = Ui.Button("Clear Fault", async () =>
         {
@@ -116,7 +134,9 @@ internal sealed partial class BuildCenterView : UserControl, IProjectView
             Spacing = 9,
             Children =
             {
-                metadata, ConnectionPanel(), ProgramPanel(), _mappingPanel
+                metadata, SettingsLayout.Card("Connect & Monitor",
+                    new StackPanel { Spacing = 6, Children = { EditorMonitorPanel(), _explorerMonitor } }),
+                ProgramPanel(), _mappingPanel
             }
         };
         ShellStyle.BuildPageColumn(content);
@@ -195,6 +215,38 @@ internal sealed partial class BuildCenterView : UserControl, IProjectView
         _switchToNative.IsVisible = OffersNativeSwitch;
         _switchToNative.IsEnabled = CanEditTarget;
         _connectionControls.IsVisible = IsActive && available;
+        _explorerMonitor.IsVisible = native;
+        if (native)
+        {
+            var secure = BuildCenter.UsesRbpSecureTcp(_target);
+            var address = _verifiedTcp is { } last && last.Project == _host.Project.Id &&
+                last.Target == _target?.Id && last.Fingerprint == _inputFingerprint ? last.Address : null;
+            _explorerTitle.Text = secure ? "USB + Secure TCP" : "USB";
+            _explorerHint.Text = _host.RbpControlsRestricted
+                ? "Live values are read-only. Check the controller's restart counter storage."
+                : secure
+                ? "Use USB or paired Wi-Fi for live control." +
+                    (address is null ? "" : $" Last verified Secure TCP address: {address}.")
+                : BoardProfiles.Find(_target?.Board)?.Chip == "ATmega328P"
+                ? "Use USB for live value changes, buttons and Run/Stop. RBP Lite reserves the last 128 EEPROM bytes. Disconnect before using RBP Explorer on this port."
+                : "Use USB for live value changes, buttons and Run/Stop. Disconnect before using RBP Explorer on this port.";
+            if (secure && _target is { RbpReaderPort: > 0 } target)
+                _explorerHint.Text += $" Anyone on this subnet can read all global tags on port {target.RbpReaderPort} without a password or encryption.";
+        }
+        _sharingRow.IsVisible = MainWindow.UsesBuiltInSimulator(_target);
+        if (_sharingRow.IsVisible)
+        {
+            var endpoint = _host.SharedSimulatorEndpoint;
+            _shareTags.Content = endpoint is null ? "Start sharing" : "Stop sharing";
+            _shareTags.IsEnabled = endpoint is not null || (IsActive && _host.CanShareSimulator);
+            _sharingDetail.Text = endpoint is not null ? $"{endpoint} · Read-only" :
+                _shareTags.IsEnabled ? "Global tags · Read-only on this PC" : "Go online to share global tags.";
+            var help = endpoint is null
+                ? "Allow applications on this PC to read all global tags until you disconnect."
+                : "Close the local RBP listener and disconnect tag readers. The simulator keeps its current mode.";
+            ToolTip.SetTip(_shareTags, help);
+            AutomationProperties.SetHelpText(_shareTags, help);
+        }
         _inspectedConnection.IsVisible = !_connectionControls.IsVisible;
         _inspectedPath.Text = _target?.ControllerPath ?? (_target?.System == BuildSystem.VmAdvanced ? "localhost" : "");
         _inspectedConnect.IsEnabled = available && (connected || CanActivateTarget);
@@ -232,11 +284,7 @@ internal sealed partial class BuildCenterView : UserControl, IProjectView
         };
         ShellStyle.ShowControllerMode(_controllerState, mode);
 
-        var running = mode == SimulatorMode.Run;
-        _modeController.IsVisible = mode is SimulatorMode.Run or SimulatorMode.Stop;
-        _modeController.IsEnabled = _modeController.IsVisible && _host.CanToggleControllerMode;
-        ShellStyle.Command(_modeController, running ? "Stop" : "Run", running ? ShellIcon.Stop : ShellIcon.Run);
-        ToolTip.SetTip(_modeController, _modeController.IsVisible ? _host.ControllerModeHelp : null);
+        _host.ShowControllerModeCommand(_modeController, mode);
 
         _faultPanel.IsVisible = mode == SimulatorMode.Fault && _host.Controller?.Identity is not null;
         _faultLocation.IsEnabled = _host.IsProjectOnline && _host.Simulation?.Fault is { RoutineId: var routine } && routine != Guid.Empty;
@@ -254,11 +302,11 @@ internal sealed partial class BuildCenterView : UserControl, IProjectView
         var fault = mode == SimulatorMode.Fault ? _host.Simulation?.Fault?.Message ?? "The controller reported a fault." : null;
         var hint = !active && _host.IsControllerConnected ? $"Connected to {BuildCenter.ActiveTarget(_host.Project)?.Name}."
             : _restriction is not null ? _restriction
-            : active && _host.IsNativeRecovering ? "Live values are unavailable while reconnecting."
-            : active && _host.NativeModeUpgradeRequired ? MainWindow.NativeModeUpgradeMessage : null;
-        var diagnostics = active && _host.NativeDiagnostics is { } timing
-            ? $"Peak scan {timing.PeakScanUs:N0} µs · Longest monitor gap {timing.MaxMonitorGapMs:N0} ms · " +
-                $"Scan overruns {timing.ScanOverruns:N0} · Partial frame timeouts {timing.PartialFrameTimeouts:N0} · " +
+            : active && _host.IsNativeRecovering ? "Live values are unavailable while reconnecting." : null;
+        var diagnostics = active && _host.NativeDiagnostics is
+            { PeakScanUs: { } peak, MaxGapMs: { } gap, Overruns: { } overruns, PartialTimeouts: { } timeouts } timing
+            ? $"Peak scan {peak:N0} µs · Longest monitor gap {gap:N0} ms · " +
+                $"Scan overruns {overruns:N0} · Partial frame timeouts {timeouts:N0} · " +
                 $"Uptime {timing.UptimeMs / 1000:N0} s"
             : null;
         var simulatorError = MainWindow.UsesBuiltInSimulator(_target) ? _host.SimulatorStartError ?? _host.SimulatorStorageError : null;
@@ -390,6 +438,15 @@ internal sealed partial class BuildCenterView : UserControl, IProjectView
         try
         {
             _host.Status($"Building {target.Name}…");
+            progress.Report("RBP USB supports live writes, buttons and Run/Stop.");
+            if (BuildCenter.UsesRbpSecureTcp(target))
+                progress.Report("Secure TCP requires paired certificates on both sides. TLS 1.2 only. No fallback.");
+            if (BuildCenter.UsesRbpStandardTcp(target))
+                progress.Report("Standard TCP publishes all global tags read-only on the local subnet without authentication or encryption. Project upload is unavailable on this port.");
+            progress.Report(BuildCenter.UsesNativeProject(target)
+                ? BuildCenter.UsesRbpSecureTcp(target) ? "Including the editable project for upload over USB or paired Secure TCP."
+                    : "Including the editable project for upload over USB."
+                : "Project storage is off.");
             progress.Report("Checking Arduino CLI and board options…");
             var fqbn = NativeFqbn(target);
             var session = _host.Toolchains.Current;
@@ -401,9 +458,10 @@ internal sealed partial class BuildCenterView : UserControl, IProjectView
             if (_target != target || _host.Project != project || _inputFingerprint != fingerprint || NativeFqbn(target) != fqbn)
                 return "The selected target changed before building.";
             progress.Report($"Arduino CLI {tools.Installation!.Version} · {tools.Board!.Name} {tools.Board.Version}");
-            if (allowReuse && CurrentBuild is not null && FindArtifact(target.Id, fingerprint, fqbn) is not null)
+            if (allowReuse && CurrentBuild is { } cached && FindArtifact(target.Id, fingerprint, fqbn) is { } image)
             {
                 progress.Report("Using the current build.");
+                image.File.ReportMemory(progress, cached.ProjectArchiveBytes);
                 return null;
             }
             _nativeArtifact = null;
@@ -450,10 +508,10 @@ internal sealed partial class BuildCenterView : UserControl, IProjectView
         actions.Children.AddRange([_switchToNative, _upload, _buildOnly, _flashNative, _download]);
 
         _programActionsRow = SettingsLayout.Row(actions);
-        return SettingsLayout.Card("Program & Deploy", SettingsLayout.Group(_nativeDeployment, setup, _programActionsRow));
+        return SettingsLayout.Card("Program & Deploy", SettingsLayout.Group(_nativeDeployment, setup, SecureOptions(), _programActionsRow));
     }
 
-    private Control ConnectionPanel()
+    private Control EditorMonitorPanel()
     {
         var header = Ui.Grid("Auto,*,Auto");
         header.ColumnSpacing = 6;
@@ -465,8 +523,9 @@ internal sealed partial class BuildCenterView : UserControl, IProjectView
         {
             Spacing = 4, Children = { header, _faultPanel, _controllerStatus }
         }, new Thickness(8, 5));
-        return SettingsLayout.Card("Connect & Monitor", SettingsLayout.Group(_connectionControls, _inspectedConnection,
-            SettingsLayout.Row(SettingsLayout.Field("Controller Status", status, VerticalAlignment.Top), divider: true)));
+        return SettingsLayout.Group(_connectionControls, _inspectedConnection,
+            SettingsLayout.Row(SettingsLayout.Field("Controller Status", status, VerticalAlignment.Top), divider: true),
+            _sharingRow);
     }
 
     private static string PlatformName(ProjectBuildTarget target)

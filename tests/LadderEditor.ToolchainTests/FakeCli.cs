@@ -56,8 +56,17 @@ internal static class FakeCli
         var missing = dir.Name == "Missing core";
         if (args.Contains("compile"))
         {
-            if (!args.Contains(Program.Fqbn) || !File.Exists(Path.Combine(args[^1], "LadderProgram.ino")))
+            var sketch = Path.Combine(args[^1], "LadderProgram.ino");
+            if (!args.Contains(Program.Fqbn) || !File.Exists(sketch))
                 return Fail("Expected the generated Nano sketch.");
+            if (File.ReadAllText(sketch) == "// exceeds board limit")
+            {
+                Console.WriteLine("""
+                    {"compiler_out":"Sketch uses 30858 bytes (100%) of program storage space. Maximum is 30720 bytes.",
+                     "error":"Error during build: text section exceeds available space in board","success":false}
+                    """);
+                return 1;
+            }
             var output = args[Array.IndexOf(args, "--output-dir") + 1];
             Directory.CreateDirectory(output);
             File.WriteAllText(Path.Combine(output, "LadderProgram.ino.hex"), "fake image");

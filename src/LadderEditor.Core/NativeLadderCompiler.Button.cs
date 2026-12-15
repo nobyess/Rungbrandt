@@ -28,10 +28,12 @@ public static partial class NativeLadderCompiler
         {
             if (!HasButtons) return;
 
-            // Keep the pointer table in flash and retain only the lease and phase in RAM.
+            // On dual-control targets the high word identifies the engineering
+            // link. Equal lease numbers from USB and TLS must never match.
+            var leaseType = Secure ? "uint64_t" : "uint32_t";
             code.AppendLine().AppendLine($$"""
                 struct PlcButtonHold {
-                    uint32_t lease;
+                    {{leaseType}} lease;
                     uint32_t renewedAt;
                     uint8_t phase;
                 };
@@ -48,6 +50,15 @@ public static partial class NativeLadderCompiler
                 static void plcCancelButtons() {
                     for (uint16_t index = 0; index < {{_buttons.Count}}; ++index) plcClearButton(index);
                 }
+
+                #ifdef RBP_SECURE_TCP
+                static void plcCancelLinkButtons(bool tls) {
+                    for (uint16_t index = 0; index < {{_buttons.Count}}; ++index) {
+                        const PlcButtonHold& hold = plcButtonHolds[index];
+                        if (hold.phase != PlcButtonIdle && (hold.lease >> 32) == tls) plcClearButton(index);
+                    }
+                }
+                #endif
 
                 static void plcExpireButton(uint16_t index, uint32_t now) {
                     const PlcButtonHold& hold = plcButtonHolds[index];
@@ -71,7 +82,7 @@ public static partial class NativeLadderCompiler
                     }
                 }
 
-                static uint8_t plcRefreshButton(uint16_t index, bool held, uint32_t lease) {
+                static uint8_t plcRefreshButton(uint16_t index, bool held, {{leaseType}} lease) {
                     const uint32_t now = millis();
                     plcExpireButton(index, now);
                     PlcButtonHold& hold = plcButtonHolds[index];
@@ -81,28 +92,36 @@ public static partial class NativeLadderCompiler
                             if (hold.phase == PlcButtonFresh) hold.phase = PlcButtonReleased;
                             else if (hold.phase == PlcButtonHeld) plcClearButton(index);
                         }
-                        return {{NativeMonitorAdapter.WriteAccepted}};
+                        return {{NativeControl.WriteAccepted}};
                     }
-                    if (plcFaulted) return {{NativeMonitorAdapter.WriteFaulted}};
-                    if (!plcRunning) return {{NativeMonitorAdapter.WriteInvalid}};
+                    if (plcFaulted) return {{NativeControl.WriteFaulted}};
+                    if (!plcRunning) return {{NativeControl.WriteInvalid}};
                     if (hold.lease == lease) {
                         if (hold.phase == PlcButtonIdle || hold.phase == PlcButtonReleased)
-                            return {{NativeMonitorAdapter.WriteInvalid}};
+                            return {{NativeControl.WriteInvalid}};
                         hold.renewedAt = now;
-                        return {{NativeMonitorAdapter.WriteAccepted}};
+                        return {{NativeControl.WriteAccepted}};
                     }
-                    if (hold.phase != PlcButtonIdle) return {{NativeMonitorAdapter.WriteInvalid}};
+                    if (hold.phase != PlcButtonIdle) return {{NativeControl.WriteInvalid}};
+                    #ifdef RBP_SECURE_TCP
+                    // Remember each link's last accepted token even if the
+                    // other link has since pressed and released this button.
+                    static uint32_t lastLease[{{_buttons.Count}}][2];
+                    uint32_t& previous = lastLease[index][(lease >> 32) != 0];
+                    if (previous == uint32_t(lease)) return {{NativeControl.WriteInvalid}};
+                    previous = uint32_t(lease);
+                    #endif
                     hold = PlcButtonHold{ lease, now, PlcButtonFresh };
                     *static_cast<bool*>(pgm_read_ptr(&plcButtonTargets[index])) = true;
-                    return {{NativeMonitorAdapter.WriteAccepted}};
+                    return {{NativeControl.WriteAccepted}};
                 }
 
-                static uint8_t plcSetButtonLease(uint16_t slot, bool held, uint32_t lease) {
+                static uint8_t plcSetButtonLease(uint16_t slot, bool held, {{leaseType}} lease) {
                     switch (slot) {
                 """);
             for (var index = 0; index < _buttons.Count; index++)
                 Emit(code, 2, $"case {_buttons[index].Watch.Id}: return plcRefreshButton({index}, held, lease);");
-            Emit(code, 2, $"default: return {NativeMonitorAdapter.WriteUnavailable};");
+            Emit(code, 2, $"default: return {NativeControl.WriteUnavailable};");
             Emit(code, 1, "}");
             code.AppendLine("}");
         }

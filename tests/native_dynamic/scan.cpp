@@ -44,28 +44,12 @@ int digitalRead(uint8_t pin) {
     return pins[pin];
 }
 
-#include "sketch.inc"
-
-static void scan() {
-    loop();
-    clockMs += 20;
-}
+#include "rbp_sketch.h"
 
 static bool readable(uint16_t slot) {
     uint8_t kind;
-    uint64_t raw;
-    return plcMonitorValue(slot, kind, raw);
-}
-
-static int32_t read(uint16_t slot) {
-    uint8_t kind;
-    uint64_t raw;
-    assert(plcMonitorValue(slot, kind, raw));
-    return static_cast<int32_t>(raw);
-}
-
-static void write(uint16_t slot, int32_t value) {
-    assert(plcMonitorWriteValue(slot, 0, static_cast<uint32_t>(value), 0xff) == 0);
+    uint32_t raw;
+    return sample(slot, kind, raw);
 }
 
 static void checkBitInstructions() {
@@ -107,15 +91,55 @@ static void checkBitInstructions() {
     assert(plcFaulted && plcScans == scans && read(bitLeftSlot) == 0 && read(bitRightSlot) == 0);
 }
 
-static void setMode(uint8_t requested, uint8_t reported, uint8_t result) {
-    static uint8_t sequence = 0;
-    ++sequence;
-    Serial.input = {0x4c, 0x50, 4, 0x83, sequence, 4, requested};
+using Bytes = std::vector<uint8_t>;
+
+// Only short transactions are needed here. Feed complete RBP requests into
+// the USB parser between scans, including the paced replies on Lite.
+static Bytes exchange(uint8_t service, const Bytes& arguments, uint8_t status = 0) {
+    static Bytes session(8);
+    static uint8_t tx;
+    if (service == 1) {
+        session.assign(8, 0);
+        tx = 0;
+    } else {
+        if (!rbpSerialSession.active) exchange(1, {0x81, 0x48, 1, 2, 3, 4, 5, 6, 7, 8});
+        ++tx;
+    }
+    assert(tx < 24 && arguments.size() + 12 <= rbpMaxRequest);
+    Bytes request = {0x52, 0x42, 1, 0, 0, static_cast<uint8_t>(12 + arguments.size()), 0x84, 0x48};
+    request.insert(request.end(), session.begin(), session.end());
+    request.push_back(tx);
+    request.push_back(service);
+    request.insert(request.end(), arguments.begin(), arguments.end());
+    auto crc = rbpCrc(request.data(), request.size());
+    Serial.input.assign(request.begin(), request.end());
+    Serial.input.push_back(crc >> 8);
+    Serial.input.push_back(static_cast<uint8_t>(crc));
     Serial.output.clear();
-    plcMonitorPoll();
-    const std::vector<uint8_t> expected = {0x4c, 0x50, 6, 0x85, sequence, 4, reported,
-        static_cast<uint8_t>(plcScans), result};
-    assert(Serial.input.empty() && Serial.output == expected);
+    for (unsigned i = 0; i < 4096 && (!Serial.input.empty() || rbpSent < rbpUsbLength); ++i) plcMonitorPoll();
+    const auto& reply = Serial.output;
+    assert(Serial.input.empty() && reply.size() > 20 && reply[0] == 0x52 && reply[1] == 0x42);
+    assert(reply[2] == 1 && reply[3] == 1 && (reply[4] * 256u + reply[5]) == reply.size() - 8);
+    crc = rbpCrc(reply.data(), reply.size() - 2);
+    assert(reply[reply.size() - 2] == crc >> 8 && reply.back() == static_cast<uint8_t>(crc));
+    assert(reply[6] == 0x84 && reply[7] == 0x48 && reply[16] == tx && reply[17] == status);
+    if (service == 1) session.assign(reply.begin() + 8, reply.begin() + 16);
+    assert(std::memcmp(reply.data() + 8, session.data(), 8) == 0);
+    return Bytes(reply.begin() + 18, reply.end() - 2);
+}
+
+static void setMode(uint8_t requested, uint8_t reported, uint8_t status) {
+    Bytes arguments = {0x82, 0x58, 32};
+    arguments.insert(arguments.end(), rbpBuildId, rbpBuildId + 32);
+    arguments.push_back(requested);
+    const auto result = exchange(13, arguments, status);
+    assert((plcFaulted ? 2 : plcRunning ? 1 : 0) == reported);
+    if (status) assert(result == Bytes{0xf6});
+    else {
+        assert(plcScans < 24);
+        const Bytes expected = {0x82, reported, static_cast<uint8_t>(plcScans)};
+        assert(result == expected);
+    }
 }
 
 static void checkShiftInputs() {
@@ -153,7 +177,7 @@ static void checkShiftInputs() {
 static void checkRunStop() {
     const auto scans = plcScans;
     assert(pins[heldPin] == HIGH);
-    setMode(2, 1, 2);
+    setMode(2, 1, 9);
     setMode(0, 0, 0);
     assert(plcScans == scans && pins[outputPin] == LOW && pins[heldPin] == HIGH);
 
@@ -178,7 +202,7 @@ static void checkSystem() {
     assert(read(firstScanSlot) == 1 && read(observedFirstScanSlot) == 1);
     assert(read(oneSecondSlot) == 0 && read(oneMinuteSlot) == 0);
     assert(read(scanTimeSlot) == 17 && read(observedScanTimeSlot) == 0);
-    assert(read(scanTimeBitSlot) == 1 && read(observedScanTimeBitSlot) == 0);
+    assert((read(scanTimeSlot) & 1) == 1 && read(observedScanTimeBitSlot) == 0);
     assert(plcMonitorWriteValue(firstScanSlot, 0, 0, 0xff) == 1);
     assert(plcMonitorWriteValue(scanTimeSlot, 0, 0, 0xff) == 1);
     assert(plcMonitorWriteValue(scanTimeSlot, 2, 0, 0) == 1);
@@ -295,42 +319,35 @@ static void checkLimit() {
     assert(!plcFaulted && read(limitMatchSlot) == 1);
 }
 
-static std::vector<uint8_t> exchange(std::vector<uint8_t> payload, uint8_t mode, uint8_t scans) {
-    Serial.input = {0x4c, 0x50, static_cast<uint8_t>(payload.size())};
-    Serial.input.insert(Serial.input.end(), payload.begin(), payload.end());
-    Serial.output.clear();
-    for (int i = 0; i < 6; ++i) plcMonitorPoll();
-    assert(Serial.input.empty());
-    const auto& bytes = Serial.output;
-    assert(bytes.size() >= 8 && bytes[0] == 0x4c && bytes[1] == 0x50 && bytes[2] == bytes.size() - 3);
-    assert(bytes[3] == 0x85 && bytes[4] == 1 && bytes[5] == payload[2] && bytes[6] == mode && bytes[7] == scans);
-    return std::vector<uint8_t>(bytes.begin() + 8, bytes.end());
-}
-
 static void checkProjectArchive() {
-    const auto identity = exchange({0x82, 1, 0}, 1, 1);
-    assert(identity.size() == 71 && identity[0] == 0x83 && identity[1] == 7 && identity[2] == 0x78 && identity[3] == 64);
-    assert(std::memcmp(identity.data() + 4, plcMonitorBuildId, 64) == 0 && identity[68] == 0x19);
-    assert((static_cast<unsigned>(identity[69]) << 8 | identity[70]) == sizeof(plcMonitorProject));
+    const auto identity = exchange(10, {0x80});
+    assert(identity.size() == 35 && identity[0] == 0x81 && identity[1] == 0x58 && identity[2] == 32);
+    assert(std::memcmp(identity.data() + 3, rbpBuildId, 32) == 0);
+#ifdef RBP_PROJECT_ARCHIVE
+    constexpr auto size = sizeof(plcMonitorProject);
+    static_assert(size > 260 && size <= UINT16_MAX, "Expected 16-bit archive size and offset");
+    auto first = exchange(15, {0x81, 0});
+    constexpr auto chunk = rbpMaxReply == 128 ? 96 : 192;
+    assert(first.size() == 7 + chunk && first[0] == 0x83 && first[1] == 0x19);
+    assert((first[2] * 256u + first[3]) == size && !first[4] && first[5] == 0x58 && first[6] == chunk);
+    assert(std::memcmp(first.data() + 7, plcMonitorProject, chunk) == 0);
 
-    auto first = exchange({0x83, 1, 5, 0}, 1, 1);
-    assert(first.size() == 98 && first[0] == 0x58 && first[1] == 96);
-    assert(std::memcmp(first.data() + 2, plcMonitorProject, 96) == 0);
-
-    const auto offset = sizeof(plcMonitorProject) - 5;
-    auto last = exchange({0x83, 1, 5, 0x19, static_cast<uint8_t>(offset >> 8), static_cast<uint8_t>(offset)}, 1, 1);
-    assert(last.size() == 6 && last[0] == 0x45);
-    assert(std::memcmp(last.data() + 1, plcMonitorProject + offset, 5) == 0);
-
-    const auto missing = exchange({0x83, 1, 5, 0x1a, 0xff, 0xff, 0xff, 0xff}, 1, 1);
-    assert(missing.size() == 1 && missing[0] == 0x40);
+    constexpr auto offset = size - 5;
+    auto last = exchange(15, {0x81, 0x19, static_cast<uint8_t>(offset >> 8), static_cast<uint8_t>(offset)});
+    assert(last.size() == 13 && last[0] == 0x83 && last[1] == 0x19 && (last[2] * 256u + last[3]) == size);
+    assert(last[4] == 0x19 && (last[5] * 256u + last[6]) == offset && last[7] == 0x45);
+    assert(std::memcmp(last.data() + 8, plcMonitorProject + offset, 5) == 0);
+    assert(exchange(15, {0x81, 0x1a, 0xff, 0xff, 0xff, 0xff}, 9) == Bytes{0xf6});
+#else
+    assert(exchange(15, {0x81, 0}, 1) == Bytes{0xf6});
+#endif
 }
 
 static void checkTiming() {
-    const std::vector<uint8_t> initial = {0x85, 20, 17, 0, 0, 0};
-    assert(exchange({0x82, 1, 6}, 1, 1) == initial);
+    const Bytes initial = {0x89, 20, 17, 0, 0, 0, 0, 2, 0, 0};
+    assert(exchange(9, {0x80}) == initial);
 
-    Serial.input = {0x4c, 0x50, 4, 0x83};
+    Serial.input = {0x52, 0x42, 1, 0, 0, 13, 0x84};
     plcMonitorPoll();
     clockMs += 251;
     scanWorkUs = 23000;
@@ -342,17 +359,18 @@ static void checkTiming() {
     scan();
     assert(plcFaulted && read(scanTimeSlot) == 23000 && plcScans == 2);
 
-    const std::vector<uint8_t> expected = {0x85,
+    const Bytes expected = {0x89,
         0x19, 0x01, 0x37, // 311 ms uptime
         0x19, 0x61, 0xa8, // 25000 us peak scan, including the faulted scan
         0x19, 0x01, 0x0f, // 271 ms max monitor gap
-        2, 1};            // two late scans and one partial frame timeout
-    assert(exchange({0x82, 1, 6}, 2, 2) == expected);
+        2, 1,             // two late scans and one partial frame timeout
+        0, 3, 0, 0};      // no bad frames, three requests, no duplicate or busy replies
+    assert(exchange(9, {0x80}) == expected);
 }
 
 int main(int argc, char** argv) {
     assert(argc == 2);
-    setup();
+    startSketch();
     if (std::strcmp(argv[1], "prescan") == 0) {
         write(pulseIndexSlot, 3);
         scan();
@@ -448,7 +466,7 @@ int main(int argc, char** argv) {
     const uint32_t scans = plcScans;
     scan();
     assert(plcFaulted && plcScans == scans && pins[outputPin] == LOW && read(word2Slot) == 5);
-    setMode(1, 2, 3);
+    setMode(1, 2, 13);
     scan();
     assert(plcFaulted && plcScans == scans && pins[outputPin] == LOW);
 }

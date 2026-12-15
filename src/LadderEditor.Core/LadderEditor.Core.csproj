@@ -4,4 +4,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="RbpSerial.h" LogicalName="RbpSerial.h" />
+    <EmbeddedResource Include="RbpUsbEpoch.h" LogicalName="RbpUsbEpoch.h" />
+    <EmbeddedResource Include="RbpSecureProvisioning.h" LogicalName="RbpSecureProvisioning.h" />
+    <EmbeddedResource Include="RbpEsp32Bench.h" LogicalName="RbpEsp32Bench.h" />
+  </ItemGroup>
 </Project>

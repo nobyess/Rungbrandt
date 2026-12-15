@@ -41,10 +41,12 @@
   main header { position: relative; justify-content: center; font-size: 16px; }
   header button { position: absolute; right: 8px; font-size: 14px; font-weight: 400; }
   header .back { left: 8px; right: auto; }
+  #connection { position: relative; }
+  .online #connection { background: light-dark(#d7eddd, #21573f); }
   .item { width: 100%; background: none; height: auto; min-height: 26px; justify-content: start; border: none; border-radius: 0; padding: 3px 10px; text-align: left; }
   [aria-current], .item[aria-pressed=true] { background: var(--selected); }
-  .edit { margin-top: auto; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 6px 10px; background: var(--edit); border-top: 2px solid var(--edge); padding: 7px 10px; }
-  .edit .row { flex-wrap: wrap; }
+  .edit { margin-top: auto; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 6px 10px; background: var(--edit); border-top: 2px solid var(--edge); padding: 7px 10px; }
+  .edit .row { flex-wrap: wrap; row-gap: 4px; overflow-wrap: anywhere; }
   .edit.top { margin-top: 0; border-top: none; border-bottom: 2px solid var(--edge); }
   .edit .name { width: 138px; max-width: 100%; }
   .edit.top .name { width: 155px; }
@@ -53,7 +55,14 @@
   .pair button { width: 32px; padding: 5px; }
   .edit[hidden], .tag[hidden] { display: none; }
   .tags { flex: 1; overflow: auto; }
-  .table.tag { grid-template-columns: 2.4fr 1.2fr 1.15fr 2.4fr; column-gap: 11px; min-height: 25px; }
+  .table.tag { grid-template-columns: 2.4fr 1.2fr minmax(76px,1.35fr) 2.4fr; column-gap: 11px; min-height: 25px; }
+  .online .table.tag { grid-template-columns: 2.4fr 1.2fr minmax(76px,1.35fr) minmax(66px,1.35fr) 2.4fr; }
+  .tag .initial, .tag .live { font-variant-numeric: tabular-nums; }
+  .tag.item .initial[title], .tag.item .live[title] { cursor: pointer; }
+  #tagMenu { position: fixed; inset: auto; margin: 0; padding: 4px; color: inherit; border: 1px solid var(--line); border-radius: 5px; background: light-dark(white, #2b2b2b); }
+  #tagMenu button { background: transparent; border: none; justify-content: start; }
+  #tagMenu button:hover, #tagMenu button:focus-visible { background: var(--hover); }
+  #tagDialog label[hidden], #connect[hidden] { display: none; }
   .tag > :first-child { padding-left: 23px; }
   .tag.member > :first-child { padding-left: 43px; font-weight: 400; }
   .tag-group { position: relative; }
@@ -87,7 +96,7 @@
   @media (max-width: 960px) { .fields { grid-template-columns: 1fr 1fr; } }
 </style>
 <div class="menu">File <span>Edit</span> Help</div>
-<aside><header><i data-icon="controller"></i> Offline</header>
+<aside><header id="connection"><i data-icon="controller"></i><span>Offline</span><button id="connect" hidden>Connect</button></header>
   <nav aria-label="Project">
     <span><i data-icon="cross"></i>Cross Reference</span><hr>
     <span><i data-icon="project"></i>Project</span><button data-page="global"><i data-icon="tag"></i>Global Tags</button>
@@ -123,8 +132,19 @@
     '</button><button title="Move Down" aria-label="Move Down">' + icon('down') + '</button></div>';
   const rename = '<input class="name" aria-label="Name"><button id="rename">' + icon('edit') + 'Rename</button>';
   const main = $('main'), routines = ['Main', 'Status'];
-  let current = 0;
+  let current = 0, online = new URLSearchParams(location.search).get('online') === '1';
   function show(page, pid = false) {
+    const browser = page === 'global' || page === 'private';
+    document.body.classList.toggle('online', online);
+    $('#connection span').textContent = online ? 'Nano · Run' : 'Offline';
+    $('[role=status]').textContent = online ? 'Monitoring Nano USB.' : 'Offline';
+    $('#connect').hidden = !browser;
+    $('#connect').textContent = online ? 'Disconnect' : 'Connect';
+    $('#connect').title = online ? 'Preview offline values' : 'Preview live values on the Nano';
+    $('#connect').onclick = () => {
+      online = !online;
+      show(page);
+    };
     document.querySelectorAll('nav .routine').forEach(el => el.remove());
     routines.forEach((name, i) => {
       const link = document.createElement('button');
@@ -177,98 +197,170 @@
       button.onclick = () => { routines.splice(to, 0, ...routines.splice(current, 1)); current = to; show('routines'); };
     });
   }
+  function sampleTags(global) {
+    const timer = name => ({ name, type: 'TIMER', description: name === 'ProofTimer' ? 'Time allowed for run feedback' : '',
+      members: [
+        { name: 'PRE', type: 'DINT', initial: 5000, live: 4500, description: 'Preset time in milliseconds' },
+        { name: 'ACC', type: 'DINT', initial: 0, live: 1250, description: 'Accumulated time in milliseconds' },
+        { name: 'EN', type: 'BOOL', initial: 0, live: 1, description: 'Enabled' },
+        { name: 'TT', type: 'BOOL', initial: 0, live: 1, description: 'Timing' },
+        { name: 'DN', type: 'BOOL', initial: 0, live: 0, description: 'Done' }
+      ] });
+    return global ? [
+      { name: 'Fan_Proven', scope: 'Input', type: 'BOOL', initial: null, live: 0, description: 'Run feedback from the supply fan' },
+      { name: 'Fan_Command', scope: 'Output', type: 'BOOL', initial: 0, live: 1, description: 'Command to run the supply fan' },
+      { name: 'LED', scope: 'Output', type: 'BOOL', initial: 0, live: null },
+      { name: 'Fan_Request', type: 'BOOL', initial: 0, live: 1, description: 'Request to run the supply fan', selected: true },
+      { name: 'Fan_Proof_Alarm', type: 'BOOL', initial: 0, live: 0, description: 'Run feedback missing for five seconds' },
+      { name: 'Fans', type: 'FAN_DATA[4]', description: 'Indexed fan status records',
+        members: [0,1,2,3].map(index => ({ name: '[' + index + ']', type: 'FAN_DATA' })) }
+    ] : [timer('ProofTimer'), { name: 'TestBtn', type: 'BOOL', initial: 0, live: 1, selected: true }, timer('TestToff')];
+  }
+  const tagLists = new Map();
   function tagList(global) {
+    $('#add').disabled = online;
+    const key = global ? null : routines[current];
+    if (!tagLists.has(key)) tagLists.set(key, sampleTags(global));
+    const tags = tagLists.get(key);
     if (!global) {
       $('main header').insertAdjacentHTML('afterbegin', '<button class="back">' + icon('back') + 'Ladder</button>');
       $('.back').onclick = () => show('ladder');
     }
     main.insertAdjacentHTML('beforeend', `
-      <div class="table tag heading"><span>Name</span><span>Type</span><span>Value</span><span>Description</span></div>
+      <div class="table tag heading"><span>Name</span><span>Type</span><span>Initial Value</span>${online ? '<span>Live Value</span>' : ''}<span>Description</span></div>
       <div class="tags"></div>
       <div class="edit" hidden><div class="row"><button id="editTag">${icon('edit')}Edit Tag…</button>${moveButtons}</div>${trash('Delete Tag')}</div>
-      <dialog><form method="dialog"><b>Edit Tag</b>
+      <div id="tagMenu" popover role="menu"><button role="menuitem">Copy Live Value to Initial Value</button></div>
+      <dialog id="tagDialog" aria-labelledby="editTitle"><form method="dialog"><b id="editTitle">Edit Tag</b>
         <label>Name<input id="tagName" required pattern="[A-Za-z_][A-Za-z0-9_]*"></label>
+        <label>Initial Value<input id="initialInput" required type="number" min="0"></label>
         <label>Description<input id="tagDescription"></label>
-        <div class="row"><button value="cancel" formnovalidate>Cancel</button><button value="save" class="apply">Save</button></div>
+        <div class="row"><button type="button" id="cancel">Cancel</button><button class="apply">Save</button></div>
       </form></dialog>`);
     const [up, down] = document.querySelectorAll('.pair button');
+    const dialog = $('#tagDialog'), menu = $('#tagMenu'), initial = $('#initialInput');
     let selected;
     function select(item) {
       $('.tags [aria-pressed=true]')?.setAttribute('aria-pressed', false);
       item?.setAttribute('aria-pressed', true);
       selected = item?.classList.contains('member') ? null : item?.parentElement;
-      $('.edit').hidden = !selected;
+      tags.forEach(tag => tag.selected = selected?.tag === tag);
+      $('.edit').hidden = online || !selected;
       if (!selected) return;
-      up.disabled = selected.previousElementSibling?.dataset.scope !== selected.dataset.scope;
-      down.disabled = selected.nextElementSibling?.dataset.scope !== selected.dataset.scope;
+      up.disabled = !selected.previousElementSibling || selected.previousElementSibling.tag.scope !== selected.tag.scope;
+      down.disabled = !selected.nextElementSibling || selected.nextElementSibling.tag.scope !== selected.tag.scope;
       item.scrollIntoView({block:'nearest'});
     }
-    up.onclick = () => { selected.previousElementSibling.before(selected); select(selected.firstChild); };
-    down.onclick = () => { selected.nextElementSibling.after(selected); select(selected.firstChild); };
-    $('.delete').onclick = () => { selected.remove(); select(null); };
-    $('#editTag').onclick = () => {
-      const row = selected.firstChild, prefix = selected.dataset.scope ? selected.dataset.scope + '.' : '';
-      $('#tagName').value = row.firstChild.textContent.slice(prefix.length);
-      $('#tagDescription').value = row.lastChild.textContent;
-      $('dialog').onclose = () => {
-        if ($('dialog').returnValue !== 'save') return;
-        row.firstChild.textContent = prefix + $('#tagName').value;
-        row.lastChild.textContent = $('#tagDescription').value;
+    function move(delta) {
+      const index = tags.indexOf(selected.tag);
+      tags.splice(index + delta, 0, tags.splice(index, 1)[0]);
+      if (delta < 0) selected.previousElementSibling.before(selected);
+      else selected.nextElementSibling.after(selected);
+      select(selected.firstChild);
+    }
+    up.onclick = () => move(-1);
+    down.onclick = () => move(1);
+    $('.delete').onclick = () => { tags.splice(tags.indexOf(selected.tag), 1); selected.remove(); select(null); };
+    $('#editTag').onclick = () => edit(selected.tag, selected.firstChild);
+    $('#cancel').onclick = () => dialog.close();
+    function label(tag) { return tag.scope ? tag.scope + '.' + tag.name : tag.name; }
+    function edit(tag, row, valueOnly = false) {
+      if (online || (valueOnly && tag.initial == null)) return;
+      $('#editTitle').textContent = valueOnly ? 'Edit Initial Value · ' + row.title : 'Edit Tag';
+      $('#tagName').parentElement.hidden = $('#tagDescription').parentElement.hidden = valueOnly;
+      $('#tagName').disabled = valueOnly;
+      $('#tagName').value = tag.name;
+      $('#tagDescription').value = tag.description || '';
+      initial.parentElement.hidden = tag.initial == null;
+      initial.disabled = tag.initial == null;
+      initial.max = tag.type === 'BOOL' ? 1 : 2147483647;
+      initial.value = tag.initial ?? '';
+      dialog.querySelector('.apply').textContent = valueOnly ? 'Apply' : 'Save';
+      dialog.querySelector('form').onsubmit = () => {
+        if (!valueOnly) {
+          tag.name = $('#tagName').value;
+          tag.description = $('#tagDescription').value;
+          row.title = row.firstChild.textContent = label(tag);
+          row.lastChild.title = row.lastChild.textContent = tag.description;
+        }
+        if (!initial.disabled) row.querySelector('.initial').textContent = tag.initial = initial.valueAsNumber;
+        $('[role=status]').textContent = 'Updated ' + row.title + '.';
       };
-      $('dialog').returnValue = '';
-      $('dialog').showModal();
-      $('#tagName').select();
-    };
-    function tag(name, type, description = '', members = []) {
-      const group = document.createElement('div');
-      group.className = 'tag-group';
-      group.dataset.scope = name.includes('.') ? name.split('.')[0] : '';
-      $('.tags').append(group);
-      function addRow(label, dataType, value, text, member = false) {
-        const item = document.createElement('button');
-        item.className = 'table tag item' + (member ? ' member' : '');
-        item.setAttribute('aria-pressed', false);
-        item.innerHTML = '<b class="' + group.dataset.scope + '">' + label + '</b><span>' + dataType +
-          '</span><span>' + value + '</span><span>' + text + '</span>';
-        item.onclick = () => select(item);
-        if (!member) item.ondblclick = () => $('#editTag').click();
-        group.append(item);
-        return item;
-      }
-      const root = addRow(name, type, members.length ? '' : '0', description);
-      if (members.length) {
-        const toggle = document.createElement('button');
-        toggle.className = 'disclosure';
-        toggle.setAttribute('aria-label', name + ' members');
-        toggle.setAttribute('aria-expanded', false);
-        toggle.innerHTML = icon('expand');
-        group.append(toggle);
-        const rows = members.map(fields => addRow(...fields, true));
-        rows.forEach(row => row.hidden = true);
-        toggle.onclick = () => {
-          const expand = rows[0].hidden;
-          rows.forEach(row => row.hidden = !expand);
-          toggle.setAttribute('aria-expanded', expand);
-          if (!expand && group.querySelector('.member[aria-pressed=true]')) select(null);
+      dialog.showModal();
+      (valueOnly ? initial : $('#tagName')).select();
+    }
+    function addRow(group, tag, member = false) {
+      const item = document.createElement('button');
+      item.className = 'table tag item' + (member ? ' member' : '');
+      item.setAttribute('aria-pressed', false);
+      item.title = member ? label(group.tag) + '.' + tag.name : label(tag);
+      item.innerHTML = '<b></b><span></span><span class="initial"></span>' +
+        (online ? '<span class="live"></span>' : '') + '<span></span>';
+      item.firstChild.className = tag.scope || '';
+      item.firstChild.textContent = label(tag);
+      item.children[1].textContent = tag.type;
+      item.lastChild.title = item.lastChild.textContent = tag.description || '';
+      const saved = item.querySelector('.initial');
+      saved.textContent = tag.initial === null ? '—' : tag.initial ?? '';
+      if (online) {
+        const live = item.querySelector('.live');
+        live.textContent = tag.live === null ? '—' : tag.live ?? '';
+        if (tag.initial != null && tag.live != null) {
+          live.title = 'Right-click to copy the live value to the next download.';
+          item.oncontextmenu = event => {
+            event.preventDefault();
+            const keyboard = event.target === item && !event.button;
+            select(item);
+            menu.showPopover();
+            const bounds = live.getBoundingClientRect();
+            menu.style.left = Math.min(keyboard ? bounds.left : event.clientX, innerWidth - menu.offsetWidth - 4) + 'px';
+            menu.style.top = (bounds.bottom + menu.offsetHeight + 4 <= innerHeight
+              ? bounds.bottom + 4 : bounds.top - menu.offsetHeight - 4) + 'px';
+            menu.firstChild.onclick = () => {
+              saved.textContent = tag.initial = tag.live;
+              $('[role=status]').textContent = 'Copied ' + tag.live + ' to ' + item.title + ' Initial Value for the next download.';
+              menu.hidePopover();
+              item.focus();
+            };
+            menu.firstChild.focus();
+          };
+        }
+      } else {
+        if (tag.initial != null) saved.title = 'Double-click to edit the initial value.';
+        item.ondblclick = event => {
+          if (event.target === saved) edit(tag, item, true);
+          else if (!member) edit(tag, item);
         };
       }
-      return root;
+      item.onclick = () => select(item);
+      group.append(item);
+      return item;
     }
-    if (global) {
-      tag('Input.Fan_Proven', 'BOOL', 'Run feedback from the supply fan');
-      tag('Output.Fan_Command', 'BOOL', 'Command to run the supply fan');
-      tag('Output.LED', 'BOOL');
-      tag('Fan_Request', 'BOOL', 'Request to run the supply fan');
-      const alarm = tag('Fan_Proof_Alarm', 'BOOL', 'Run feedback missing for five seconds');
-      tag('Fans', 'FAN_DATA[4]', 'Indexed fan status records', [0,1,2,3].map(index => ['[' + index + ']', 'FAN_DATA', '', '']));
-      select(alarm);
-    } else {
-      const timer = [['PRE', 'DINT', '5000', 'Preset time in milliseconds'], ['ACC', 'DINT', '0', 'Accumulated time in milliseconds'],
-        ['EN', 'BOOL', '0', 'Enabled'], ['TT', 'BOOL', '0', 'Timing'], ['DN', 'BOOL', '0', 'Done']];
-      tag('ProofTimer', 'TIMER', 'Time allowed for run feedback', timer);
-      tag('TestBtn', 'BOOL');
-      select(tag('TestToff', 'TIMER', '', timer));
+    let selectedItem;
+    for (const tag of tags) {
+      const group = document.createElement('div');
+      group.className = 'tag-group';
+      group.tag = tag;
+      $('.tags').append(group);
+      const root = addRow(group, tag);
+      if (tag.selected) selectedItem = root;
+      if (!tag.members) continue;
+      const toggle = document.createElement('button');
+      toggle.className = 'disclosure';
+      toggle.setAttribute('aria-label', tag.name + ' members');
+      toggle.innerHTML = icon('expand');
+      group.append(toggle);
+      const rows = tag.members.map(member => addRow(group, member, true));
+      function expand(open) {
+        tag.expanded = open;
+        rows.forEach(row => row.hidden = !open);
+        toggle.setAttribute('aria-expanded', open);
+        if (!open && group.querySelector('.member[aria-pressed=true]')) select(null);
+      }
+      toggle.onclick = () => expand(!tag.expanded);
+      expand(tag.expanded ?? false);
     }
+    select(selectedItem);
   }
   function types(pid) {
     const heading = '<div class="table heading"><span>Member</span><span>Type</span><span>Ladder access</span><span>Description</span></div>';
@@ -339,8 +431,12 @@
     $('#add').onclick = () => show('private');
     main.insertAdjacentHTML('beforeend', `
       <div class="menu">☆ Favorites　 Rung　 Logic　 Data　 Compare　 Math　 Timers</div>
-      <div class="canvas"><div class="rung"><span>Fan_Request<br>─┤ ├─</span>Fan_Command　( )</div></div>
-      <div class="edit"><div class="row"><b>XIC</b> Fan_Request　 Double-click an operand to edit it.</div>${trash('Delete')}</div>`);
+      <div class="canvas"><div class="rung"><span>BTN　Reset_Batch<br>[ Hold ]</span>RES　Parts　　 Part_Sensor　(U)</div></div>
+      <div class="edit"><div class="row">
+        <b>BTN</b><span>Reset_Batch</span>
+        <span>Hold the ladder button in Run. Rung power passes while its tag is true.</span>
+        <span>Double-click an operand to edit it.</span>
+      </div>${trash('Delete')}</div>`);
     $('.delete').onclick = () => { $('.rung span').remove(); $('.edit').remove(); };
   }
   if (location.hash === '#pid') show('types', true);

@@ -9,7 +9,6 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using Avalonia.Styling;
-using LadderEditor.Core;
 using Path = Avalonia.Controls.Shapes.Path;
 
 namespace LadderEditor;
@@ -18,10 +17,10 @@ internal enum ShellIcon
 {
     Project, Folder, Routine, Tag, Controller, Io, Simulator, Types, CrossReference,
     Connect, Disconnect, Run, Stop, Download, Upload, Edit, Back, ChevronRight, ChevronDown, Module,
-    Warning, Error, Delete, MoveUp, MoveDown, History, Close
+    Warning, Error, Delete, MoveUp, MoveDown, History, Close, Theme, Copy, Refresh, Explorer
 }
 
-internal static class ShellStyle
+internal static partial class ShellStyle
 {
     public const string NavigationClass = "shell-navigation";
     public const string InlineActionClass = "shell-inline-action";
@@ -324,15 +323,42 @@ internal static class ShellStyle
 
     public static Border Sidebar(Control child) => Band(child, new Thickness(0), new Thickness(0, 0, 1, 0), SidebarFill);
 
-    public static Button SidebarControllerHeader(Control child, Action open)
+    public static Button SidebarControllerHeader(Control child, Action action)
     {
-        var button = Ui.Button("", open);
+        var button = Ui.Button("", action);
         button.Content = child;
         button.HorizontalAlignment = HorizontalAlignment.Stretch;
         button.VerticalAlignment = VerticalAlignment.Stretch;
         button.Cursor = new Cursor(StandardCursorType.Hand);
         button.Classes.Add(ControllerHeaderClass);
         return button;
+    }
+
+    public static Control SidebarChevron(TextBlock mode)
+    {
+        var chevron = Icon(ShellIcon.ChevronDown, 10);
+        chevron.Height = 6;
+        chevron.Bind(Path.StrokeProperty, new Binding(nameof(TextBlock.Foreground)) { Source = mode });
+        return chevron;
+    }
+
+    public static Border SidebarControllerActions(Button header, Button changeMode, Button disconnect)
+    {
+        var row = Ui.Grid("*,Auto");
+        row.ColumnSpacing = 6;
+        changeMode.HorizontalAlignment = HorizontalAlignment.Stretch;
+        changeMode.HorizontalContentAlignment = HorizontalAlignment.Center;
+        disconnect.MinWidth = 108;
+        disconnect.HorizontalContentAlignment = HorizontalAlignment.Center;
+        row.Place(changeMode, 0);
+        row.Place(disconnect, 1);
+        var panel = new Border
+        {
+            Child = row, IsVisible = false, Padding = new Thickness(7), BorderThickness = new Thickness(0, 0, 0, 1)
+        };
+        panel.Bind(Border.BackgroundProperty, new Binding(nameof(Button.Background)) { Source = header });
+        panel.Bind(Border.BorderBrushProperty, Resource(Outline));
+        return panel;
     }
 
     public static Border Card(Control child, Thickness padding)
@@ -373,8 +399,9 @@ internal static class ShellStyle
     {
         var row = Ui.Grid("*,Auto", "Auto,Auto");
         row.ColumnSpacing = 10;
+        content.VerticalAlignment = VerticalAlignment.Center;
         delete.HorizontalAlignment = HorizontalAlignment.Right;
-        delete.VerticalAlignment = VerticalAlignment.Bottom;
+        delete.VerticalAlignment = VerticalAlignment.Center;
         row.Place(content, 0);
         row.Place(delete, 1);
         // A single command fits next to Delete even at the smallest supported pane width.
@@ -414,7 +441,7 @@ internal static class ShellStyle
         return button;
     }
 
-    public static void LinkColor(HyperlinkButton link) => link.Bind(TemplatedControl.ForegroundProperty, Resource(RibbonLinkText));
+    public static void LinkColor(TemplatedControl control) => control.Bind(TemplatedControl.ForegroundProperty, Resource(RibbonLinkText));
 
     public static Border Confirmation(string message, double maximumMessageHeight, params Button[] buttons)
     {
@@ -478,16 +505,6 @@ internal static class ShellStyle
     }
 
     public static Control SidebarLabel(TextBlock text, ShellIcon icon) => IconLabel(text, icon, 15);
-
-    public static Control DiagnosticCount(TextBlock count, DiagnosticLevel level)
-    {
-        var warning = level == DiagnosticLevel.Warning;
-        var icon = Icon(warning ? ShellIcon.Warning : ShellIcon.Error, 14);
-        icon.Bind(Path.StrokeProperty, Resource(warning ? ControllerStoppedText : ControllerFaultedText));
-        var row = Ui.Row(icon, count);
-        row.Spacing = 4;
-        return row;
-    }
 
     private static Border Dot() => new()
     {
@@ -565,32 +582,25 @@ internal static class ShellStyle
         expander.Resources["ExpanderChevronBackgroundDisabled"] = Brushes.Transparent;
     }
 
-    public static void PrimaryAction(Button button)
+    public static void PrimaryAction(Button button, bool primary = true)
     {
         button.Classes.Set(CommandClass, true);
-        button.Classes.Set(PrimaryClass, true);
+        button.Classes.Set(PrimaryClass, primary);
     }
 
     public static void Muted(TextBlock text) => text.Bind(TextBlock.ForegroundProperty, Resource(ControllerInactiveText));
 
     public static void ColorTreeGuide(TemplatedControl guide) => guide.Bind(TemplatedControl.ForegroundProperty, Resource(TreeGuideStroke));
 
-    public static IDisposable ColorIoTagName(TextBlock label, IoDirection direction) =>
-        label.Bind(TextBlock.ForegroundProperty, Resource(direction == IoDirection.Input ? InputTagText : OutputTagText));
+    public static IDisposable ColorIoTagName(TextBlock label, bool input) =>
+        label.Bind(TextBlock.ForegroundProperty, Resource(input ? InputTagText : OutputTagText));
 
-    public static void ShowControllerMode(Control label, SimulatorMode? mode)
+    public static void ShowStatus(Control label, bool running, bool stopped, bool faulted)
     {
-        label.Classes.Set(ControllerRunningClass, mode == SimulatorMode.Run);
-        label.Classes.Set(ControllerStoppedClass, mode == SimulatorMode.Stop);
-        label.Classes.Set(ControllerFaultedClass, mode == SimulatorMode.Fault);
-        label.Classes.Set(ControllerInactiveClass, mode is null);
-    }
-
-    public static void ShowSidebarControllerMode(Button header, SimulatorMode? mode)
-    {
-        header.Classes.Set(ControllerRunningClass, mode == SimulatorMode.Run);
-        header.Classes.Set(ControllerStoppedClass, mode == SimulatorMode.Stop);
-        header.Classes.Set(ControllerFaultedClass, mode == SimulatorMode.Fault);
+        label.Classes.Set(ControllerRunningClass, running);
+        label.Classes.Set(ControllerStoppedClass, stopped);
+        label.Classes.Set(ControllerFaultedClass, faulted);
+        label.Classes.Set(ControllerInactiveClass, !(running || stopped || faulted));
     }
 
     private static Grid IconLabel(TextBlock text, ShellIcon icon, double size)
@@ -692,6 +702,10 @@ internal static class ShellStyle
         [ShellIcon.MoveDown] = "M8 2 V14 M3 9 L8 14 L13 9",
         [ShellIcon.History] = "M1.75 2.5 V6 H5.25 M1.9 6 A6.25 6.25 0 1 1 2.3 10.6 M8 4.5 V8 L10.5 9.5",
         [ShellIcon.Close] = "M3 3 L13 13 M13 3 L3 13",
+        [ShellIcon.Theme] = "M8 1 A7 7 0 1 1 8 15 A7 7 0 1 1 8 1 Z M8 1 V15 M10 3 V13 M12 4 V12",
+        [ShellIcon.Copy] = "M5 5 H14 V15 H5 Z M2 11 V1 H10",
+        [ShellIcon.Explorer] = "M1 6.5 A5.5 5.5 0 1 1 12 6.5 A5.5 5.5 0 1 1 1 6.5 M10.5 10.5 L15 15 M3 7 H5 L6 4 L7.5 9 L8.5 6 H10",
+        [ShellIcon.Refresh] = "M14 3 V7 H10 M14 7 A6 6 0 1 0 13.5 11",
         [ShellIcon.Back] = "M14 8 H2 M7 3 L2 8 L7 13",
         [ShellIcon.ChevronRight] = "M5 2 L11 8 L5 14",
         [ShellIcon.ChevronDown] = "M2 5 L8 11 L14 5",

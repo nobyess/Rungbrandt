@@ -609,15 +609,15 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
     private bool CanEditValue(OperandBinding binding, bool reportError = true)
     {
         if (!_host.IsControllerConnected) return !_host.OnlineEditingLocked && !Sequencer.IsStatus(binding);
-        if (!_host.CanWriteLiveValues)
+        if (_host.LiveValueWriteError(Document, binding) is { } restriction)
         {
-            if (reportError)
-                _host.Status(_host.NativeMonitorBusy ? "Wait for the native monitor to resume." :
-                    "Connect to a matching project to edit live values.");
+            if (reportError) _host.Status(restriction);
             return false;
         }
-        if (_host.LiveValueWriteError(Document, binding) is not { } restriction) return true;
-        if (reportError) _host.Status(restriction);
+        if (_host.CanWriteLiveValues) return true;
+        if (reportError)
+            _host.Status(_host.NativeMonitorBusy ? "Wait for RBP monitoring to resume." :
+                "Connect to a matching project to edit live values.");
         return false;
     }
 
@@ -1206,7 +1206,7 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
         }
         if (!_host.CanWriteLiveValues)
         {
-            _host.Status(_host.NativeMonitorBusy ? "Wait for the native monitor to resume." :
+            _host.Status(_host.NativeMonitorBusy ? "Wait for RBP monitoring to resume." :
                 "Download the open project or open a matching project to toggle live tags.");
             return;
         }

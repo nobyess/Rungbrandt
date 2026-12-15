@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/LadderEditor.Core/LadderEditor.Core.csproj" />
+    <ProjectReference Include="../../src/Rbp.Client/Rbp.Client.csproj" />
+    <Compile Include="../../src/LadderEditor/RbpEditorMonitor.cs" Link="RbpEditorMonitor.cs" />
+    <Compile Include="../../src/LadderEditor/RbpPairing.cs" Link="RbpPairing.cs" />
+    <Compile Include="../../src/LadderEditor/LocalSecretProtection.cs" Link="LocalSecretProtection.cs" />
+    <Compile Include="../../src/LadderEditor/NativeLiveWrite.cs" Link="NativeLiveWrite.cs" />
+    <None Include="../../samples/Traffic Light Sequencer.ladder.json" Link="traffic.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../native_dynamic/Arduino.h" Link="Arduino.h" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="serial.cpp" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="esp32.cpp" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="epoch_mock.h" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="pairing_mock.h" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rungbrandt · Simulator sharing</title>
+<style>
+*{box-sizing:border-box}
+:root{--workspace:#242629;--band:#1b1d21;--side:#282b2f;--edge:#393f48;--button:#2c3036;--field:#1b1d21;--text:white;--muted:#a3b5c7;--run:#83d6aa;--stop:#e9bd6a;--running:#20563c;--stopped:#cfd3da;--selected:#145988}
+:root.light{--workspace:#f0f1f3;--band:#f1f2f4;--side:#e7ebf0;--edge:#c7cfd9;--button:white;--field:#f0f1f3;--text:#121821;--muted:#536883;--run:#186645;--stop:#8b5206;--running:#d6eedc;--stopped:#d7dae0;--selected:#91bfe3}
+[hidden]{display:none!important}
+body{margin:0;background:var(--workspace);color:var(--text);font:14px "Segoe UI",system-ui,sans-serif}
+header,footer,h1,h2{margin:0;padding:7px 10px;background:var(--band);border-bottom:1px solid var(--edge)}
+header,footer,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{height:35px}nav{gap:12px}footer{border-top:1px solid var(--edge);height:45px}
+main{display:grid;grid-template-columns:226px 1fr;min-height:calc(100vh - 80px)}
+aside{background:var(--side);border-right:1px solid var(--edge)}
+.controller{background:var(--band);border-bottom:1px solid var(--edge)}
+[data-mode="Run"] .controller{background:var(--running)}
+[data-mode="Stop"] .controller{background:var(--stopped);color:#21252b}
+.controller-head{display:grid;grid-template-columns:1fr auto;min-height:44px}
+.controller button{display:flex;align-items:center;gap:6px}
+.controller-head button{background:transparent;border:0;padding:6px 9px 6px 5px;font-weight:600;outline-offset:-2px}
+.controller-head button:hover{box-shadow:inset 0 -1px #3c98e2}
+#open-target{padding-inline:12px 7px}
+.controller svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+#disclosure svg{width:12px}
+#disclosure[aria-expanded="true"] svg{transform:rotate(180deg)}
+#quick-controls{display:grid;grid-template-columns:1fr auto;gap:6px;padding:7px;border-top:1px solid var(--edge);color:var(--text)}
+#quick-controls button{justify-content:center}
+#quick-disconnect{min-width:108px}
+ul{list-style:none;padding:4px;margin:0}li{padding:3px 8px}li.divider{border-top:1px solid var(--edge);padding-top:9px;margin-top:6px}
+li.selected{padding-left:28px;background:var(--selected);border-radius:4px}
+h1,h2{font-size:16px;text-align:center;line-height:30px}
+h2{font-size:14px;padding:0;line-height:40px}
+article{margin:9px 11px;padding:0 10px 10px;background:var(--band)}
+section{max-width:520px;margin:7px auto 0;background:var(--workspace);padding:0 10px;border-radius:4px}
+article,.box,input,button{border:1px solid var(--edge);border-radius:4px}
+.row{display:grid;grid-template-columns:112px 1fr;gap:8px;align-items:center;padding:6px 0}
+.row+.row{border-top:1px solid var(--edge)}
+.box{height:157px;background:var(--field);padding:5px 8px}
+.status{align-self:start;margin-top:4px}
+.mode{color:var(--muted);font-weight:600}
+[data-mode="Run"] .mode{color:var(--run)}
+[data-mode="Stop"] .mode{color:var(--stop)}
+.meta,.actions{display:flex;align-items:center;gap:8px;justify-content:center;margin:10px 0 0}
+.actions{margin:7px auto 0;justify-content:end;padding-block:6px}
+button{font:inherit;color:inherit;padding:4px 9px;background:var(--button);cursor:pointer;min-height:29px}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible{outline:2px solid #3c98e2}
+button.wide{min-width:108px}
+input{padding:5px;background:var(--field);color:inherit;min-width:0;flex:1;font:14px Consolas,monospace}
+.muted,.meta{color:var(--muted)}.meta button{color:var(--text)}
+@media(max-width:740px){main{display:block}aside{display:none}}
+@media(max-width:410px){.row{grid-template-columns:1fr}.line{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header><nav>File <span>Edit</span> Help</nav><button id="theme">Switch theme</button></header>
+<main>
+<aside>
+<div class="controller">
+  <div class="controller-head">
+    <button id="open-target" title="Open Simulator">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4 H14 V12 H2 Z M5 7 H5.2 M8 7 H8.2 M11 7 H11.2 M5 9 H11"/></svg>
+      <span>Simulator</span>
+    </button>
+    <button id="disclosure" aria-controls="quick-controls" aria-expanded="false">
+      <span>Run</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5 L8 11 L14 5"/></svg>
+    </button>
+  </div>
+  <div id="quick-controls" role="group" aria-label="Controller actions" hidden>
+    <button id="quick-mode"><svg viewBox="0 0 16 16" aria-hidden="true"><path/></svg><span></span></button>
+    <button id="quick-disconnect"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4 L12 13 M9 4 L10 3 Q12 1 14 3 Q16 5 14 7 L12 9 M7 12 L6 13 Q4 15 2 13 Q0 11 2 9 L4 7"/></svg>Disconnect</button>
+  </div>
+</div>
+<ul><li>Cross Reference</li><li class="divider">Project</li><li>Global Tags</li><li>Routines</li><li>　 Main</li><li>Data Types</li><li>Modules</li><li class="divider">Build and Connect</li><li class="selected">Simulator</li></ul></aside>
+<div>
+<h1 tabindex="-1">Simulator</h1>
+<div class="meta">Simulator · Virtual Machine <button>Target Details…</button></div>
+<article>
+<h2>Connect &amp; Monitor</h2>
+<section>
+<div class="row">Port/Address<div class="line"><input value="localhost" readonly aria-label="Port or address"><button class="wide" id="connect">Disconnect</button></div></div>
+<div class="row"><span class="status">Controller Status</span><div class="box"><div class="line"><span class="mode" id="status">● Running</span><button id="change-mode">□ Stop</button></div><span id="runtime">127.0.0.1:62000 · Runtime 0.8.0 · Bytecode 9<br>37 scans</span></div></div>
+<div class="row">RBP sharing<div class="line"><span id="detail" class="muted"></span><button id="toggle" class="wide"></button></div></div>
+</section>
+</article>
+<article><h2>Program &amp; Deploy</h2><section class="actions"><button id="upload">Upload</button><button disabled>Build &amp; Download</button></section></article>
+</div>
+</main>
+<footer><span id="message"></span><span class="mode" id="summary">Simulator · Run</span></footer>
+<script>
+const params = new URLSearchParams(location.search);
+document.documentElement.classList.toggle('light', params.get('theme') === 'light');
+document.getElementById('theme').onclick = () => document.documentElement.classList.toggle('light');
+let sharing = params.get('sharing') !== 'off';
+let connected = true, running = true;
+const get = selector => document.querySelector(selector);
+const toggle = get('#toggle'), disclosure = get('#disclosure'), quick = get('#quick-controls');
+function expand(open){
+  quick.hidden = !open;
+  disclosure.setAttribute('aria-expanded', String(open));
+  disclosure.title = open ? 'Hide controller actions' : 'Show controller actions';
+  disclosure.setAttribute('aria-label', document.body.dataset.mode + ' · ' + disclosure.title);
+}
+function render(message){
+  const mode = running ? 'Run' : 'Stop';
+  document.body.dataset.mode = connected ? mode : '';
+  get('#open-target span').textContent = connected ? 'Simulator' : 'Offline';
+  get('#disclosure span').textContent = mode;
+  disclosure.hidden = !connected;
+  expand(connected && !quick.hidden);
+  get('#quick-mode span').textContent = running ? 'Stop' : 'Run';
+  get('#quick-mode path').setAttribute('d', running ? 'M3 3 H13 V13 H3 Z' : 'M5 2 L13 8 L5 14 Z');
+  get('#change-mode').textContent = running ? '□ Stop' : '▷ Run';
+  get('#change-mode').hidden = get('#runtime').hidden = !connected;
+  get('#connect').textContent = connected ? 'Disconnect' : 'Connect';
+  get('#status').textContent = !connected ? '● Disconnected' : running ? '● Running' : '● Stopped';
+  get('#summary').textContent = connected ? 'Simulator · ' + mode : '';
+  get('#upload').disabled = toggle.disabled = !connected;
+  get('#detail').textContent = !connected ? 'Go online to share global tags.' :
+    sharing ? '127.0.0.1:47633 · Read-only' : 'Global tags · Read-only on this PC';
+  toggle.textContent = sharing ? 'Stop sharing' : 'Start sharing';
+  get('#message').textContent = message || (sharing ? 'Sharing global simulator tags read-only on this PC at 127.0.0.1:47633.' : 'Stopped sharing simulator tags.');
+}
+get('#open-target').onclick = () => get('h1').focus();
+disclosure.onclick = () => expand(quick.hidden);
+get('#quick-mode').onclick = get('#change-mode').onclick = () => {
+  if (!connected) return;
+  running = !running;
+  render(running ? 'Run command accepted.' : 'Stop command accepted.');
+};
+get('#quick-disconnect').onclick = () => { if (connected) get('#connect').click(); };
+get('#connect').onclick = () => {
+  connected = !connected;
+  if (!connected) sharing = false;
+  render(connected ? 'Connected to the simulator.' : 'Disconnected from the controller.');
+};
+toggle.onclick = () => {sharing = !sharing; render()};
+render();
+</script>
+</body>
+</html>

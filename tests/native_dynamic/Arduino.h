@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cassert>
 #include <cstddef>
 #include <cstdint>
 #include <deque>
@@ -35,9 +36,12 @@ int digitalRead(uint8_t pin);
 struct SerialStub {
     std::deque<uint8_t> input;
     std::vector<uint8_t> output;
-    void begin(unsigned long) {}
-    int availableForWrite() { return 64; }
+    unsigned long baud = 0;
+    int writeCapacity = 64;
+    void begin(unsigned long rate) { baud = rate; }
+    int availableForWrite() { return writeCapacity; }
     std::size_t write(const uint8_t* bytes, std::size_t size) {
+        assert(size <= static_cast<std::size_t>(writeCapacity));
         output.insert(output.end(), bytes, bytes + size);
         return size;
     }

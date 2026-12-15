@@ -73,10 +73,19 @@ internal static class SwitchCases
             project.Target = contact.Target = target;
             var maintained = NativeLadderCompiler.Compile(project);
             var plain = NativeLadderCompiler.Compile(contact);
-            Check(maintained.Watches.Any(watch => watch.Binding.TagId == state.Id && watch.RoutineId == routine.Id) &&
+            Check(maintained.RbpEngineeringWatches.Any(watch => watch.Binding.TagId == state.Id && watch.RoutineId == routine.Id) &&
                 maintained.ButtonSlots.Count == 0 && maintained.BuildId != plain.BuildId &&
-                maintained.SketchSource.Replace(maintained.BuildId, plain.BuildId, StringComparison.Ordinal) == plain.SketchSource,
+                WithoutBuildHash(maintained) == WithoutBuildHash(plain),
                 "SW should use a regular native BOOL watch and generate the same logic and live writes as XIC.");
+        }
+
+        static string WithoutBuildHash(NativeLadderBuild build)
+        {
+            const string declaration = "static const uint8_t rbpBuildId[] PROGMEM = {";
+            int start = build.SketchSource.IndexOf(declaration, StringComparison.Ordinal);
+            Check(start >= 0, "Missing RBP build identity.");
+            int end = build.SketchSource.IndexOf("};", start, StringComparison.Ordinal);
+            return build.SketchSource.Remove(start, end - start);
         }
 
         string?[]? Read() => runtime.ReadValues(new(routine.Id, [stateReference, resultReference]));

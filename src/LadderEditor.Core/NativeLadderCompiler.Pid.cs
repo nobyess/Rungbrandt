@@ -48,20 +48,14 @@ public static partial class NativeLadderCompiler
     }
 
     private static readonly string RealStorageHelpers = $$"""
-        static inline uint32_t plcMonitorRealBits(float value) {
-            static_assert(sizeof(float) == sizeof(uint32_t), "REAL requires a 32-bit float");
-            uint32_t bits;
-            memcpy(&bits, &value, sizeof(bits));
-            return bits;
-        }
-
         static inline uint8_t plcMonitorWriteReal(float& value, uint16_t operation, uint32_t raw) {
-            if (operation != {{NativeMonitorAdapter.SetValue}}) return {{NativeMonitorAdapter.WriteInvalid}};
+            static_assert(sizeof(float) == sizeof(uint32_t), "REAL requires a 32-bit float");
+            if (operation != {{NativeControl.SetValue}}) return {{NativeControl.WriteInvalid}};
             float candidate;
             memcpy(&candidate, &raw, sizeof(candidate));
-            if (!isfinite(candidate)) return {{NativeMonitorAdapter.WriteInvalid}};
+            if (!isfinite(candidate)) return {{NativeControl.WriteInvalid}};
             value = candidate;
-            return {{NativeMonitorAdapter.WriteAccepted}};
+            return {{NativeControl.WriteAccepted}};
         }
         """;
 

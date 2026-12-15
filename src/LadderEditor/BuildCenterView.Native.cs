@@ -7,7 +7,9 @@ namespace LadderEditor;
 
 internal sealed partial class BuildCenterView
 {
-    private sealed record NativeArtifact(Guid TargetId, string Fingerprint, string BuildId, NativeBuildArtifact File);
+    private sealed record NativeArtifact(Guid TargetId, string Fingerprint, string BuildId, NativeBuildArtifact File,
+        Guid? TcpCatalogId);
+    private (Guid Project, Guid Target, string Fingerprint, string Address, string Device)? _verifiedTcp;
 
     private readonly CheckBox _storeNativeProject = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly ComboBox _nativeBootloader = new()
@@ -37,14 +39,15 @@ internal sealed partial class BuildCenterView
         AutomationProperties.SetName(_storeNativeProject, storeLabel);
         AutomationProperties.SetName(_nativeBootloader, "Bootloader");
         AutomationProperties.SetName(_fixedNativeBootloader, "Bootloader");
-        AutomationProperties.SetName(_nativePort, "Deployment port or address");
-        ToolTip.SetTip(_storeNativeProject, "Include the editable project in the firmware download.");
+        AutomationProperties.SetName(_nativePort, "Download USB port");
+        ToolTip.SetShowOnDisabled(_storeNativeProject, true);
         _storeNativeProject.Click += (_, _) =>
         {
             if (!CanEditTarget || _target is not { } target || !MainWindow.UsesNativeMonitor(target)) return;
+            if (!BuildCenter.SupportsRbpProjectUpload(target)) return;
             var store = _storeNativeProject.IsChecked == true;
-            if (store != target.StoreNativeProject)
-                _host.EditBuildTargets(() => target.StoreNativeProject = store,
+            if (store != BuildCenter.UsesNativeProject(target))
+                _host.EditBuildTargets(() => target.StoreRbpProject = store,
                     $"Project storage {(store ? "enabled" : "disabled")} for {target.Name}. Choose Build & Download to apply.");
         };
         _nativeBootloader.SelectionChanged += (_, _) =>
@@ -89,7 +92,7 @@ internal sealed partial class BuildCenterView
                 SettingsLayout.Row(BuildToolsField()),
                 SettingsLayout.Row(storage, divider: true),
                 SettingsLayout.Row(SettingsLayout.Field("Bootloader", bootloader), divider: true),
-                SettingsLayout.Row(SettingsLayout.Field("Port/Address", _nativePortField), divider: true)
+                SettingsLayout.Row(SettingsLayout.Field("USB port", _nativePortField), divider: true)
             }
         };
     }
@@ -104,12 +107,22 @@ internal sealed partial class BuildCenterView
     private void ShowNativeDeployment(bool native)
     {
         _nativeDeployment.IsVisible = native;
+        if (!native || _target is null) _secureOptions.IsVisible = false;
         if (native && _target is { } target)
         {
             var path = target.DownloadPath ?? "";
             if ((_nativePort.Text?.Trim() ?? "") != path) SetNativePortText(path);
+            ShowSecureOptions(target);
             _storeNativeProject.IsChecked = BuildCenter.UsesNativeProject(target);
-            _storeNativeProject.IsEnabled = CanEditTarget;
+            var supportsArchive = BuildCenter.SupportsRbpProjectUpload(target);
+            _storeNativeProject.IsEnabled = CanEditTarget && supportsArchive;
+            ToolTip.SetTip(_storeNativeProject, !supportsArchive
+                ? "This target does not support uploading an editable project."
+                : _host.IsControllerConnected
+                    ? "Disconnect to change project storage. Choose Build & Download to apply the change."
+                : BuildCenter.UsesRbpSecureTcp(target)
+                    ? "Include an editable copy in flash. Anyone with USB access or the paired PC can upload it."
+                    : "Include an editable copy in flash. Anyone with USB access can upload it.");
             var nano = target.Board == BuildCenter.ArduinoNano;
             _nativeBootloader.IsVisible = nano;
             _fixedNativeBootloader.IsVisible = !nano;
@@ -152,8 +165,8 @@ internal sealed partial class BuildCenterView
         });
         foreach (var warning in build.Warnings) progress.Report($"Warning: {warning}");
         var artifact = await _host.Toolchains.Provider.BuildAsync(tools, build.SketchSource, fqbn, progress: progress,
-            checkpoint: progress.CheckpointAsync);
-        _nativeArtifact = new(targetId, fingerprint, build.BuildId, artifact);
+            checkpoint: progress.CheckpointAsync, projectArchiveBytes: build.ProjectArchiveBytes);
+        _nativeArtifact = new(targetId, fingerprint, build.BuildId, artifact, build.RbpSecureTcp ? build.RbpCatalogId : null);
         return new(BuildSystem.NativeCode, fingerprint, DateTimeOffset.UtcNow, artifact.FlashBytes, 0,
             build.Rungs, build.Instructions, null, null, null, build.Warnings)
         {
@@ -189,7 +202,7 @@ internal sealed partial class BuildCenterView
     }
 
     private async Task BuildAndDownloadNativeAsync(ProjectBuildTarget target, string port,
-        bool monitorOverWifi = false, bool rememberPort = false, Func<bool>? monitorSelectionIsCurrent = null,
+        bool rememberPort = false, Func<bool>? monitorSelectionIsCurrent = null,
         CancellationToken cancellationToken = default)
     {
         if (!_provisioning.TryPrepareNativeDownloadNetwork(out var network))
@@ -197,7 +210,20 @@ internal sealed partial class BuildCenterView
             _host.Status("Check the Wi-Fi settings before downloading.");
             return;
         }
+        if (BuildCenter.UsesRbpSecureTcp(target) && network is null)
+        {
+            _host.Status("Configure Wi-Fi before downloading RBP network firmware.");
+            return;
+        }
         var project = _host.Project;
+        // Use the selected port for later connections by IP and for the archive's
+        // build fingerprint. Keep Wi-Fi credentials in the draft until Save.
+        if (network is { } selected && selected.Settings.TcpPort != (project.Network?.TcpPort ?? BuildCenter.DefaultSecurePort))
+        {
+            var settings = (project.Network ?? new ControllerNetworkSettings()) with { TcpPort = selected.Settings.TcpPort };
+            _host.CommitWifiSettings(new Dictionary<ProjectBuildTarget, ControllerNetworkSettings> { [target] = settings });
+            Refresh();
+        }
         var downloadPath = target.DownloadPath;
         var originalNetwork = project.Network;
         var fingerprint = _inputFingerprint;
@@ -226,8 +252,23 @@ internal sealed partial class BuildCenterView
         }
 
         _host.Status($"Build complete for {target.Name}.");
-        var message = $"Download {target.Name} to {port}? This takes the controller offline and replaces its firmware and running program.";
-        if (network is not null) message += " The editor will also apply the Wi-Fi settings over USB.";
+        var message = $"Download {target.Name} to {port}? This takes the controller offline and replaces its firmware and running program." +
+            " The program starts on reset. Anyone with USB access can read values, write eligible tags, " +
+            "operate buttons and switch between Run and Stop. " +
+            (BuildCenter.UsesNativeProject(target)
+                ? BuildCenter.UsesRbpSecureTcp(target)
+                    ? "Anyone with USB access or the paired PC can upload the editable project. "
+                    : "Anyone with USB access can upload the editable project. "
+                : "Project upload is unavailable. ") +
+            (NativeLadderCompiler.SupportsWifi(target.Board)
+                ? "RBP stores a restart counter in its own NVS namespace."
+                : "RBP reserves the last 128 EEPROM bytes for a restart counter. If other data is already there, USB stays read-only.");
+        if (BuildCenter.UsesRbpSecureTcp(target))
+        {
+            message += " The editor will apply the Wi-Fi settings over USB and pair this PC for live control, replacing any earlier pairing.";
+            if (target.RbpReaderPort > 0)
+                message += $" Anyone on this subnet can also read all global tags without authentication or encryption on port {target.RbpReaderPort}.";
+        }
         var hasWarnings = _host.HasDownloadWarnings(build.Warnings);
         if (!await DownloadConfirmationDialog.ConfirmAsync(_host, _host, message, hasWarnings, cancellationToken) ||
             !IsCurrentSelection() || CurrentBuild != build || MatchingArtifact() != image) return;
@@ -248,13 +289,13 @@ internal sealed partial class BuildCenterView
         }
         if (downloadResult == OperationProgressResult.Failed)
         {
-            _host.Status(firmwareVerified ? $"Downloaded {target.Name} to {port}. Wi-Fi setup failed." : $"Download failed for {target.Name}.");
+            _host.Status(firmwareVerified ? $"Downloaded {target.Name} to {port}. Wi-Fi setup or verification failed." : $"Download failed for {target.Name}.");
             return;
         }
 
-        _host.Status(resume ? $"Downloaded {target.Name}. Connecting…" : $"Downloaded {target.Name} to {port}.");
         if (resume)
-            await _host.ConnectNativeMonitorAsync(target, image.BuildId, downloadPort: monitorOverWifi ? null : port);
+            await _host.ConnectRbpEditorAsync(target, image.BuildId, port, image.TcpCatalogId.HasValue ? _verifiedTcp?.Device : null);
+        else _host.Status($"Downloaded {target.Name} to {port}. Choose Connect to go online.");
 
         bool IsCurrentSelection() => !cancellationToken.IsCancellationRequested && CanFlashNative &&
             _host.Project == project && _target == target && _inputFingerprint == fingerprint && NativeFqbn(target) == fqbn &&
@@ -270,17 +311,17 @@ internal sealed partial class BuildCenterView
         built.File.IsAvailable ? built : null;
 
     internal async Task ResolveNativeConnectionMismatchAsync(ProjectBuildTarget target, string? connectionPort,
-        bool monitorFound, Func<Window, Task<string?>>? upload, Func<bool> beginDownload, Func<bool> monitorSelectionIsCurrent,
+        Func<Window, Task<string?>> upload, Func<bool> beginDownload, Func<bool> monitorSelectionIsCurrent,
         CancellationToken cancellationToken)
     {
         if (!IsActive || _target?.Id != target.Id || !MainWindow.UsesNativeMonitor(target)) return;
 
         var project = _host.Project;
         var downloadPath = target.DownloadPath;
-        var monitoredPort = monitorFound ? connectionPort : null;
-        var downloadPort = monitoredPort ?? MainWindow.ReadNativeSerialPort(downloadPath?.Trim() ?? "");
-        var description = monitorFound ? $"{target.Name} is running a different project." : $"No Native Code program answered for {target.Name}.";
-        var choice = await ProjectMismatchDialog.ShowAsync(_host, monitorFound ? "Project Mismatch" : "Download Program", () =>
+        var downloadPort = connectionPort ?? MainWindow.ReadNativeSerialPort(downloadPath?.Trim() ?? "");
+        var description = $"{target.Name} is running a different project.\n\n" +
+            "Upload opens the controller’s stored project. Download replaces the program on the controller.";
+        var choice = await ProjectMismatchDialog.ShowAsync(_host, "Project Mismatch", () =>
         {
             var restriction = !OperatingSystem.IsWindows() ? "USB downloads are available on Windows."
                 : _restriction ?? (_building || _host.IsControllerConnected || _host.IsNativeFlashing
@@ -300,10 +341,8 @@ internal sealed partial class BuildCenterView
             return;
         }
 
-        // An IP connection resumes over Wi-Fi. USB always follows the confirmed
-        // download port, even when the original monitor port did not answer.
-        await BuildAndDownloadNativeAsync(target, port, monitorOverWifi: connectionPort is null,
-            rememberPort: monitoredPort is not null, monitorSelectionIsCurrent, cancellationToken);
+        await BuildAndDownloadNativeAsync(target, port,
+            rememberPort: connectionPort is not null, monitorSelectionIsCurrent, cancellationToken);
     }
 
     private async Task<(OperationProgressResult Result, bool FirmwareVerified)> RunNativeFlashAsync(
@@ -317,22 +356,37 @@ internal sealed partial class BuildCenterView
             var result = await OperationProgressDialog.DownloadAsync(_host, target.Name, async progress =>
             {
                 progress.Report($"Preparing {target.Name} for download on {port}…");
+                var secure = BuildCenter.UsesRbpSecureTcp(target);
+                if (secure != (network is not null) || secure != image.TcpCatalogId.HasValue)
+                    return "Network settings changed. Rebuild before downloading.";
+                using var pairing = secure ? RbpPairing.Prepare(project.Id, target.Id) : null;
+                if (_verifiedTcp?.Target == target.Id) _verifiedTcp = null;
                 await _host.Toolchains.Provider.UploadAsync(image.File, port, progress: progress, checkpoint: progress.CheckpointAsync);
                 firmwareVerified = true;
+                progress.SuccessNextStep = $"Click OK to connect over RBP USB on {port}.";
                 progress.Report($"Flashed and verified {target.Name} on {port}.");
                 await progress.CheckpointAsync();
                 if (target.Board == BuildCenter.ArduinoNano &&
                     await _host.RememberNanoBootloaderAsync(project, target.Id, image.File.Fqbn == ArduinoCliToolchain.OldBootloaderFqbn) is { } preferenceError)
                     progress.Report(preferenceError);
-                if (network is not null)
+                if (network is not null && pairing is not null && image.TcpCatalogId is { } catalog)
                 {
                     await progress.CheckpointAsync();
                     var endpoint = await NativeNetworkProvisioning.ConfigureAsync(port, image.BuildId, network, password, progress,
-                        cancellationToken, progress.CheckpointAsync);
+                        cancellationToken, progress.CheckpointAsync, pairing, target.RbpReaderPort);
                     await progress.CheckpointAsync();
-                    if (endpoint is null) return "Firmware flashed and Wi-Fi settings saved. The board did not report a TCP listener. You can still connect over USB.";
-                    progress.Report($"Verifying the native monitor at {endpoint}…");
-                    using var monitor = await NativeMonitorConnection.ConnectAsync(endpoint, image.BuildId);
+                    if (endpoint is null)
+                        return "Firmware flashed and Wi-Fi settings saved. The board did not report a TCP listener. You can still connect over USB.";
+                    progress.Report($"Verifying paired Secure TCP and the RBP build at {endpoint}…");
+                    using var reader = new global::Rbp.Client.Connection();
+                    var host = endpoint.Address.ToString();
+                    var peer = await reader.OpenAsync(pairing.Endpoint(host, endpoint.Port), cancellationToken);
+                    await RbpEditorMonitor.VerifyAsync(reader, peer, image.BuildId, project.Id, catalog,
+                        usb: false, expectedDevice: null, cancellationToken, secure: true);
+                    // READY includes both configured listeners. Leave the public slot for Explorer.
+                    _verifiedTcp = (project.Id, target.Id, image.Fingerprint, endpoint.ToString(), peer.Device!);
+                    progress.SuccessNextStep = $"Click OK to connect over USB on {port}. Secure TCP is ready at {endpoint}." +
+                        (target.RbpReaderPort > 0 ? $" Explorer can read {host}:{target.RbpReaderPort}." : "");
                     progress.Report($"Wi-Fi setup verified at {endpoint}.");
                 }
                 await progress.CheckpointAsync();

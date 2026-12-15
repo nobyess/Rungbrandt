@@ -33,6 +33,32 @@ dotnet run --project src/LadderEditor
 3. When the download finishes, choose **OK** to start the simulator. Open **Main** to watch green, amber and red repeat every ten seconds.
 4. Try **Car Wash Sequencer**, **Batch Counter**, or **Supply Fan** from **Help → Examples**. Choose **File → Save As** to keep an editable copy.
 
+### Explore live tags with RBP Explorer
+
+In a source build, go online with the Traffic Light Sequencer and choose **Simulator → RBP sharing → Start sharing**. Run [RBP Explorer](docs/rbp-preview.md) from the repository root. Select **Simulator → Connect** to see the lights and timer, inspect tag keys and track response times.
+
+```powershell
+dotnet run --project tools/Rbp.Explorer
+```
+
+Sharing is off by default. It lets other processes on this computer read the simulator’s global tags. **Stop sharing** closes the listener without changing the simulator’s mode. The editor, Explorer and console client use the standalone [Rbp.Client library](src/Rbp.Client/).
+
+### Monitor hardware with RBP
+
+In a [source build](#run-from-source), every new [hardware target](#targets) starts with [RBP over USB](docs/rbp-preview.md#try-it-over-usb). In **Program & Deploy**, select the **USB port** and choose **Build & Download**. After a successful download, choose **OK** to connect over USB. The editor verifies the running build and published tags before showing live values.
+
+Downloading replaces the program and any stored project. Keep a local copy before [upgrading older firmware](docs/rbp-preview.md#upgrading-older-firmware).
+
+- **USB on AVR and ESP32** — Monitor global, private and System values, change writable tags, operate buttons and switch between Run and Stop. Edit ladder logic and bindings offline. The classic Nano, Uno R3 and 5 V, 16 MHz Pro Mini use RBP Lite with the same controls and up to eight values per read.
+- **[Secure TCP](docs/rbp-preview.md#secure-tcp-on-esp32) on ESP32** — Select **Enable Wi-Fi (Secure TCP)** and enter the network settings before downloading. The USB download pairs this Windows account. To use the same controls over mutual TLS, disconnect and connect to the verified IP address.
+- **[Standard TCP](docs/rbp-preview.md#standard-tcp-on-esp32) for one external reader** — On a trusted, isolated network, you can also enable **Standard TCP (read only)** for Explorer or an HMI. Anyone on the subnet can then read all global tags without authentication or encryption. The editor always uses Secure TCP for network controls.
+
+Every supported AVR and ESP32 board can [store an editable copy](docs/rbp-preview.md#recover-a-stored-project) alongside the program if both fit in flash. Check **Store Project In Download** before downloading to enable it. The option is off by default. Use **Upload** to recover the copy over USB or, on ESP32, from the paired editor over Secure TCP.
+
+Keep the [USB control port](docs/rbp-preview.md#usb-controls-in-the-editor) physically secure. Anyone with access can operate the controller, retrieve a stored project and replace a Secure TCP pairing.
+
+The separate [ESP32 Wi-Fi bench](docs/rbp-esp32-bench.md) runs two authenticated, read-only clients against the Traffic Light Sequencer on a 38-pin DevKitC. It requires a dedicated test sketch and a local console for USB pairing.
+
 ### Edit a rung
 
 Open **Help → Examples → Batch Counter** while offline. Click a wire to choose where the next instruction goes. The blue **+** marks the spot between the part sensor and the contact that stops the count at three.
@@ -95,7 +121,7 @@ Open [Nano Supply Fan](samples/Nano%20Supply%20Fan.ladder.json) and choose **Ard
 
 The simulator runs without Arduino software. Hardware builds automatically use the Arduino CLI bundled with Arduino IDE 2 or a standalone Arduino CLI. Install **Arduino AVR Boards** for the Nano, Uno R3, Mega 2560 and Pro Mini or **esp32 by Espressif Systems** for the listed ESP32, ESP32-C3 and ESP32-S3 designs. Open **Edit → Arduino Setup…** to check the installation and installed platforms. Search boards under **Build and Connect → + Target**. Native hardware uses digital I/O.
 
-Choose **Build** to compile a hardware project without a USB connection. Discovery and compilation also work on Linux from source with .NET 10 and Arduino CLI. The packaged desktop release, USB downloads, serial monitoring and Wi-Fi provisioning currently require Windows. See the [Arduino setup guide](docs/editor-guide.md#arduino-setup).
+Choose **Build** to compile a hardware project without a USB connection. Discovery and compilation also work on Linux from source with .NET 10 and Arduino CLI. The packaged desktop release, USB downloads, the editor’s serial monitor and Wi-Fi provisioning currently require Windows. See the [Arduino setup guide](docs/editor-guide.md#arduino-setup).
 
 ## Build and test
 
@@ -103,12 +129,17 @@ Choose **Build** to compile a hardware project without a USB connection. Discove
 dotnet build Rungbrandt.slnx
 dotnet run --project tests/LadderEditor.RegressionTests
 dotnet run --project tests/LadderEditor.ToolchainTests
+dotnet run --project tests/LadderEditor.RbpTests
+dotnet run --project tests/Rbp.ClientTests
+dotnet run --project tests/LadderEditor.MegaRbpTests
+dotnet run --project tests/LadderEditor.Esp32RbpTests
 ```
 
 - [Editor guide](docs/editor-guide.md) covers the ladder, tags, diagnostics, simulator, and hardware deployment.
 - [Example projects](samples/) include the built-in simulator examples and Nano bench project.
 - [Regression checks](tests/README.md) describes optional host-built firmware tests.
-- [Controller protocol](docs/controller-protocol.md) documents simulator and native monitoring messages.
+- [Controller protocol](docs/controller-protocol.md) covers the simulator, Native Code monitoring and ESP32 USB setup.
+- [Rungbrandt Protocol 1.0 draft](docs/rbp-v1.md) proposes a common interface for HMIs, the editor and PLC-to-PLC messaging.
 - [Release packaging](docs/releasing.md) explains how to build the Windows installer and portable ZIP.
 - [Roadmap](docs/roadmap.md) tracks ideas for future versions.
 

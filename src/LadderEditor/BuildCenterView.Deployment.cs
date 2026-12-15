@@ -30,9 +30,10 @@ internal sealed partial class BuildCenterView
     private void ChangeNativeWifi(ProjectBuildTarget target, bool enabled)
     {
         if (!CanEditTarget || _target != target || !BuildCenter.SupportsNativeWifi(target) ||
-            enabled == BuildCenter.UsesNativeWifi(target)) return;
-        _host.EditBuildTargets(() => target.DisableNativeWifi = !enabled,
-            $"Wi-Fi {(enabled ? "enabled" : "disabled")} for {target.Name}. Choose Build & Download to apply.");
+            enabled == BuildCenter.UsesRbpSecureTcp(target)) return;
+        _host.EditBuildTargets(() => BuildCenter.ConfigureRbp(target, enabled, reader: false),
+            enabled ? "Wi-Fi enabled. Build & Download will pair this PC over USB."
+                : "USB only. Choose Build & Download to disable Wi-Fi on the controller.");
     }
 
     internal static Control DeploymentSection(Control heading, params Control[] fields)

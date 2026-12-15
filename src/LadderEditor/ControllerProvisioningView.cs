@@ -14,14 +14,14 @@ internal sealed class ControllerProvisioningView : UserControl
     private sealed record NetworkFields(string Ssid, string Password, ControllerAddressMode AddressMode,
         string IpAddress, string SubnetMask, string Gateway, string Dns, string TcpPort)
     {
-        internal static NetworkFields FromSettings(ControllerNetworkSettings? settings) => new(
+        internal static NetworkFields FromSettings(ControllerNetworkSettings? settings, int defaultPort) => new(
             settings?.WifiSsid ?? "", "", settings?.AddressMode ?? ControllerAddressMode.Dhcp,
             settings?.IpAddress ?? "", settings?.SubnetMask ?? "", settings?.Gateway ?? "", settings?.Dns ?? "",
-            (settings?.TcpPort ?? ControllerNetworkSettings.DefaultTcpPort).ToString(CultureInfo.InvariantCulture));
+            (settings?.TcpPort ?? defaultPort).ToString(CultureInfo.InvariantCulture));
     }
 
     private readonly MainWindow _host;
-    private readonly CheckBox _enableWifi = new() { Content = "Enable Wi-Fi" };
+    private readonly CheckBox _enableWifi = new() { Content = "Enable Wi-Fi (Secure TCP)" };
     private readonly TextBlock _requiredWifi = Ui.Text("Wi-Fi setup", bold: true);
     private readonly TextBlock _requiredWifiNote = Ui.Text("Required for VM Limited connections.");
     private readonly TextBox _wifiSsid = Ui.Field("", "Network name (SSID)");
@@ -37,6 +37,7 @@ internal sealed class ControllerProvisioningView : UserControl
     private readonly TextBox _gateway = Ui.Field("");
     private readonly TextBox _dns = Ui.Field("");
     private readonly TextBox _tcpPort = Ui.Field(ControllerNetworkSettings.DefaultTcpPort.ToString(CultureInfo.InvariantCulture));
+    private readonly TextBlock _tcpLabel = Ui.Text("TCP port");
     private readonly TextBlock _networkMessage = new() { TextWrapping = TextWrapping.Wrap, IsVisible = false };
     private readonly ComboBox _serialPort = new() { PlaceholderText = "Select a COM port", MinWidth = 135 };
     private readonly TextBlock _flashMessage = new() { TextWrapping = TextWrapping.Wrap };
@@ -48,6 +49,11 @@ internal sealed class ControllerProvisioningView : UserControl
     private LadderProject? _networkProject;
     private Guid? _networkTarget;
     private ControllerNetworkSettings? _shownNetwork;
+    private int _shownDefaultPort;
+    private int DefaultPort => BuildCenter.SupportsNativeWifi(_target)
+        ? BuildCenter.DefaultSecurePort : ControllerNetworkSettings.DefaultTcpPort;
+    internal int? SecurePort => ushort.TryParse(_tcpPort.Text?.Trim(), NumberStyles.None,
+        CultureInfo.InvariantCulture, out var port) ? port : null;
     private ProjectBuildTarget? _target;
     private bool _canEdit;
     private bool _refreshingNetwork;
@@ -55,7 +61,7 @@ internal sealed class ControllerProvisioningView : UserControl
 
     private static bool SupportsVmProvisioning(ProjectBuildTarget? target) => target is { System: BuildSystem.VmLimited } &&
         target.Board == Esp32ProgramImage.Target && BuildCenter.IsCompatible(target.System, target.Board);
-    private static bool UsesWifi(ProjectBuildTarget? target) => SupportsVmProvisioning(target) || BuildCenter.UsesNativeWifi(target);
+    private static bool UsesWifi(ProjectBuildTarget? target) => SupportsVmProvisioning(target) || BuildCenter.UsesRbpSecureTcp(target);
 
     internal bool HasPendingSettings => _drafts.Count != 0 && _host.Project.BuildTargets.Any(target =>
         UsesWifi(target) && _drafts.ContainsKey(target.Id));
@@ -64,7 +70,7 @@ internal sealed class ControllerProvisioningView : UserControl
     {
         _host = host;
         _enableWifi.FontWeight = FontWeight.SemiBold;
-        ToolTip.SetTip(_enableWifi, "Download to apply a change to Wi-Fi support.");
+        ToolTip.SetTip(_enableWifi, "Download over USB to pair this PC for secure Wi-Fi control. USB stays available.");
         _enableWifi.Click += (_, _) =>
         {
             if (_canEdit && _target is { } target && BuildCenter.SupportsNativeWifi(target))
@@ -99,11 +105,13 @@ internal sealed class ControllerProvisioningView : UserControl
         _vmTargetId = vm ? target?.Id : null;
         IsVisible = vm || native;
         _enableWifi.IsVisible = native;
-        _enableWifi.IsChecked = BuildCenter.UsesNativeWifi(target);
+        _enableWifi.IsChecked = BuildCenter.UsesRbpSecureTcp(target);
         _enableWifi.IsEnabled = canEdit;
         _requiredWifi.IsVisible = _requiredWifiNote.IsVisible = vm;
         _networkFields.IsVisible = UsesWifi(target);
         _networkFields.IsEnabled = canEdit;
+        _tcpLabel.Text = BuildCenter.UsesRbpSecureTcp(target) ? "Secure TCP port" : "TCP port";
+        Avalonia.Automation.AutomationProperties.SetName(_tcpPort, _tcpLabel.Text);
         _vmFlashPanel.IsVisible = vm;
         if (IsVisible) RefreshNetwork();
         if (refreshPorts) RefreshSerialPorts();
@@ -130,7 +138,8 @@ internal sealed class ControllerProvisioningView : UserControl
             Children =
             {
                 NetworkFieldRow(Ui.Labeled("Wi-Fi access point", _wifiSsid), Ui.Labeled("Wi-Fi password", _wifiPassword)),
-                NetworkFieldRow(Ui.Labeled("IP assignment", _addressMode), Ui.Labeled("TCP port", _tcpPort)),
+                NetworkFieldRow(Ui.Labeled("IP assignment", _addressMode),
+                    new StackPanel { Spacing = 3, Children = { _tcpLabel, _tcpPort } }),
                 manualFields, _networkMessage
             }
         };
@@ -185,11 +194,21 @@ internal sealed class ControllerProvisioningView : UserControl
         var project = _host.Project;
         var targetId = _target?.Id;
         var network = targetId == project.ActiveBuildTargetId ? project.Network : _target?.Network;
-        if (ReferenceEquals(_networkProject, project) && _networkTarget == targetId && _shownNetwork == network) return;
+        var sameTarget = ReferenceEquals(_networkProject, project) && _networkTarget == targetId;
+        if (sameTarget && _shownNetwork == network && _shownDefaultPort == DefaultPort) return;
+        var fields = NetworkFields.FromSettings(network, DefaultPort);
+        if (targetId is Guid id && _drafts.TryGetValue(id, out var draft))
+        {
+            // Change only a fresh draft's default. Respect saved networks and custom ports.
+            if (sameTarget && network is null && _shownDefaultPort != DefaultPort &&
+                draft.TcpPort == _shownDefaultPort.ToString(CultureInfo.InvariantCulture))
+                _drafts[id] = draft = draft with { TcpPort = fields.TcpPort };
+            fields = draft;
+        }
         _networkProject = project;
         _networkTarget = targetId;
         _shownNetwork = network;
-        var fields = targetId is Guid id && _drafts.TryGetValue(id, out var draft) ? draft : NetworkFields.FromSettings(network);
+        _shownDefaultPort = DefaultPort;
         _refreshingNetwork = true;
         try
         {
@@ -216,7 +235,7 @@ internal sealed class ControllerProvisioningView : UserControl
         if (_refreshingNetwork || !_canEdit || !UsesWifi(_target) || _target is not { } target ||
             target.Id != _host.Project.ActiveBuildTargetId) return;
         var fields = ReadFields();
-        if (fields == NetworkFields.FromSettings(_shownNetwork) || _shownNetwork is null && !HasConfiguredFields(fields))
+        if (fields == NetworkFields.FromSettings(_shownNetwork, DefaultPort) || _shownNetwork is null && !HasConfiguredFields(fields))
             _drafts.Remove(target.Id);
         else _drafts[target.Id] = fields;
         _networkMessage.Text = null;
@@ -232,8 +251,10 @@ internal sealed class ControllerProvisioningView : UserControl
         {
             if (!UsesWifi(target) || !_drafts.TryGetValue(target.Id, out var fields)) continue;
             var saved = target.Id == project.ActiveBuildTargetId ? project.Network : target.Network;
-            if (ReadNetworkSettings(fields, saved, out var error) is not { } input)
+            if (ReadNetworkSettings(fields, saved, out var error) is not { } input ||
+                target.RbpReaderPort > 0 && target.RbpReaderPort == input.Settings.TcpPort)
             {
+                error ??= "Choose different ports for Secure TCP and Standard TCP.";
                 var message = $"Check the Wi-Fi settings for {target.Name}. {error}";
                 if (_target?.Id == target.Id) _networkMessage.Text = error;
                 _host.Status(message);
@@ -278,20 +299,32 @@ internal sealed class ControllerProvisioningView : UserControl
     internal bool TryPrepareNativeDownloadNetwork(out (ControllerNetworkSettings Settings, string? Password)? network)
     {
         network = null;
-        if (!BuildCenter.UsesNativeWifi(_target)) return true;
+        if (!BuildCenter.UsesRbpSecureTcp(_target)) return true;
         if (!_canEdit || !_host.CanEditIoConfiguration || _target?.Id != _host.Project.ActiveBuildTargetId) return false;
 
         var fields = ReadFields();
         var saved = _host.Project.Network;
-        if (saved is null && !HasConfiguredFields(fields)) return true;
+        if (string.IsNullOrWhiteSpace(fields.Ssid))
+        {
+            _networkMessage.Text = "Enter a Wi-Fi network name before downloading.";
+            _wifiSsid.Focus();
+            return false;
+        }
         network = ReadNetworkSettings(fields, saved, out var error);
+        if (network is { } valid && _target is { RbpReaderPort: > 0 } target && valid.Settings.TcpPort == target.RbpReaderPort)
+        {
+            _networkMessage.Text = "Choose different ports for Secure TCP and Standard TCP.";
+            _tcpPort.Focus();
+            network = null;
+            return false;
+        }
         _networkMessage.Text = error;
         return network is not null;
     }
 
-    private static bool HasConfiguredFields(NetworkFields fields) => !string.IsNullOrWhiteSpace(fields.Ssid) ||
+    private bool HasConfiguredFields(NetworkFields fields) => !string.IsNullOrWhiteSpace(fields.Ssid) ||
         fields.Password.Length != 0 || fields.AddressMode == ControllerAddressMode.Manual ||
-        fields.TcpPort.Trim() != ControllerNetworkSettings.DefaultTcpPort.ToString(CultureInfo.InvariantCulture);
+        fields.TcpPort.Trim() != DefaultPort.ToString(CultureInfo.InvariantCulture);
 
     private static (ControllerNetworkSettings Settings, string? Password)? ReadNetworkSettings(NetworkFields fields,
         ControllerNetworkSettings? saved, out string? error)

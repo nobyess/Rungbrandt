@@ -50,8 +50,15 @@ internal static class LocalSecretProtection
         }
     }
 
+    // Keep binary key material out of immutable managed strings. Callers wipe plaintext buffers.
+    internal static byte[] ProtectBytes(byte[] secret) => Transform(secret, protect: true);
+    internal static byte[] UnprotectBytes(byte[] encrypted) => Transform(encrypted, protect: false);
+
     private static byte[] Transform(byte[] data, bool protect)
     {
+        if (!OperatingSystem.IsWindows())
+            throw new PlatformNotSupportedException("Protecting local controller credentials requires Windows.");
+
         // With only the UI-forbidden flag, Windows binds the blob to the current user.
         var pinned = GCHandle.Alloc(data, GCHandleType.Pinned);
         DataBlob output = default;

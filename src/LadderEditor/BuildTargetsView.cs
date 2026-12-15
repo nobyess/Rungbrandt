@@ -145,8 +145,11 @@ internal sealed class BuildTargetsView : UserControl, IProjectView
         var selected = project.BuildTargets.FirstOrDefault(target => target.Id == _selected) ?? BuildCenter.ActiveTarget(project);
         if (await TargetPickerDialog.ShowAsync(_host, selected) is not { } result || !CanManageTargets ||
             !ReferenceEquals(_host.Project, project) || project.Revision != revision) return;
-        _host.EditBuildTargets(() => _selected = BuildCenter.AddTarget(project, result.Name,
-            BuildCenter.DefaultSystem(result.Board), result.Board).Id, $"Added {result.Name}.");
+        _host.EditBuildTargets(() =>
+        {
+            var target = BuildCenter.AddTarget(project, result.Name, BuildCenter.DefaultSystem(result.Board), result.Board);
+            _selected = target.Id;
+        }, $"Added {result.Name}.");
     }
 
     private async Task RemoveTargetAsync()

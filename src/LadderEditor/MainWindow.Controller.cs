@@ -10,6 +10,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using LadderEditor.Core;
+using LadderEditor.Rbp;
 
 namespace LadderEditor;
 
@@ -32,6 +33,7 @@ public sealed partial class MainWindow
     private CancellationTokenSource? _controllerConnectCancellation;
     private object? _changingControllerMode;
     private SimulatorSession? _simulator;
+    private RbpServer? _rbp;
     private (LadderProject Project, Guid Revision, string Signature)? _programSignature;
     private (LadderProject Project, Guid Revision, int BytecodeVersion, string? Error)? _hardwareIoValidation;
 
@@ -40,6 +42,8 @@ public sealed partial class MainWindow
     private bool IsBuiltInSimulatorConnection(ControllerConnection connection) =>
         connection.Identity is { ImageTarget: null } && connection.Endpoint.Equals(SimulatorEndpoint);
     internal bool IsSimulatorTarget => Controller is { } controller && IsBuiltInSimulatorConnection(controller);
+    internal IPEndPoint? SharedSimulatorEndpoint => _rbp?.Endpoint;
+    internal bool CanShareSimulator => IsSimulatorTarget && IsProjectOnline && !Downloading && !_uploading;
     internal SimulatorSnapshot? Simulation { get; private set; }
     internal string? SimulatorStartError { get; private set; }
     internal string? SimulatorStorageError => _simulator?.CheckpointError ??
@@ -58,7 +62,7 @@ public sealed partial class MainWindow
     internal static bool UsesBuiltInSimulator(ProjectBuildTarget? target) =>
         target is { System: BuildSystem.VmAdvanced, Board: null };
 
-    internal object? LiveConnection => (object?)Controller ?? _nativeSession?.Monitor;
+    internal object? LiveConnection => (object?)Controller ?? (object?)_rbpSession?.Monitor ?? _rbpSession;
     internal bool IsControllerConnected => LiveConnection is not null;
     internal string ControllerStatus => IsNativeRecovering ? "Reconnecting…" : IsConnectingController ? "Connecting…" :
         IsControllerConnected ? "Connected" : "Disconnected";
@@ -67,18 +71,18 @@ public sealed partial class MainWindow
         (IsControllerConnected || SupportsControllerConnection);
 
     internal bool CanToggleControllerMode => LiveConnection is { } connection && _changingControllerMode != connection && !Downloading &&
-        !NativeModeUpgradeRequired && !NativeMonitorBusy &&
+        (_rbpSession is null || _rbpSession.Monitor is { CanSetMode: true }) && !NativeMonitorBusy &&
         (Simulation?.Mode == SimulatorMode.Run || Simulation?.Mode == SimulatorMode.Stop && IsProjectOnline && !RunBlockedByErrors);
 
-    internal string? ControllerModeHelp => NativeModeUpgradeRequired ? NativeModeUpgradeMessage :
-        ControllerDisplayMode == SimulatorMode.Stop && IsProjectOnline && RunBlockedByErrors
+    internal string? ControllerModeHelp => ControllerDisplayMode == SimulatorMode.Stop && IsProjectOnline && RunBlockedByErrors
             ? "Resolve project errors before running." : null;
 
     private bool RunBlockedByErrors => DiagnosticsFor(Project).Any(diagnostic => diagnostic.Level == DiagnosticLevel.Error &&
         (diagnostic.TargetId is null || diagnostic.TargetId == Project.ActiveBuildTargetId));
 
     internal bool IsProjectOnline => IsControllerConnected && Simulation is { } snapshot && MatchesControllerProject(snapshot, Project);
-    internal bool CanWriteLiveValues => IsProjectOnline && !Downloading && !NativeMonitorBusy;
+    internal bool CanWriteLiveValues => IsProjectOnline && !Downloading && !NativeMonitorBusy &&
+        (_rbpSession is null || _rbpSession.Monitor is { CanWrite: true, Mode: not SimulatorMode.Fault } && _changingControllerMode is null);
 
     private bool MatchesControllerProject(SimulatorSnapshot snapshot, LadderProject project) => snapshot.Revision != Guid.Empty &&
         (snapshot.ProgramSignature is { } signature
@@ -203,7 +207,7 @@ public sealed partial class MainWindow
     {
         // While monitoring a direct download the read-only field can show
         // its USB port instead of the user's preferred monitor address.
-        if (_nativeSession is not null) return;
+        if (IsNativeMonitorConnected) return;
         var path = CurrentControllerPath;
         if (Project.ControllerPath == path) return;
         BuildCenter.SetControllerPath(Project, path);
@@ -245,7 +249,7 @@ public sealed partial class MainWindow
             target is not null && !UsesNativeMonitor(target) && SupportsControllerConnectionFor(target)
                 ? Environment.GetEnvironmentVariable("LADDEREDITOR_CONTROLLER_PATH")?.Trim() : null;
         var path = Project.ControllerPath ?? fallback ?? "";
-        if (BuildCenter.SupportsNativeWifi(target) && !BuildCenter.UsesNativeWifi(target) && ReadNativeSerialPort(path) is null)
+        if (UsesNativeMonitor(target) && !BuildCenter.UsesRbpSecureTcp(target) && ReadNativeSerialPort(path) is null)
             path = "";
         ShowControllerPath(path);
     }
@@ -258,7 +262,8 @@ public sealed partial class MainWindow
     }
 
     private int HardwareControllerPort => Project.Network is { TcpPort: > 0 and <= ushort.MaxValue } network
-        ? network.TcpPort : ControllerNetworkSettings.DefaultTcpPort;
+        ? network.TcpPort : BuildCenter.UsesRbpSecureTcp(BuildCenter.ActiveTarget(Project))
+            ? BuildCenter.DefaultSecurePort : ControllerNetworkSettings.DefaultTcpPort;
 
     private IPEndPoint? ReadControllerPath(bool useSimulatorEndpoint = true)
     {
@@ -308,7 +313,7 @@ public sealed partial class MainWindow
         }
         if (UsesNativeMonitor(target))
         {
-            await ConnectNativeMonitorAsync(target);
+            await ConnectRbpEditorAsync(target);
             return;
         }
         if (UsesBuiltInSimulator(target) && !EnsureSimulatorStarted()) return;
@@ -445,22 +450,50 @@ public sealed partial class MainWindow
         }
     }
 
+    internal void ToggleSimulatorSharing()
+    {
+        if (_rbp is not null)
+        {
+            StopSimulatorSharing();
+            Status("Stopped sharing simulator tags.");
+        }
+        else if (CanShareSimulator && _simulator is { } simulator)
+        {
+            try
+            {
+                _rbp = new RbpServer(simulator.Runtime, RbpServer.DefaultPort, static _ => true, Project.Id);
+                Status($"Sharing global simulator tags read-only on this PC at {_rbp.Endpoint}.");
+            }
+            catch (SocketException error)
+            {
+                Status($"Could not share simulator tags on port {RbpServer.DefaultPort}. {error.Message}");
+            }
+            catch (InvalidDataException error) { Status(error.Message); }
+        }
+        RefreshVisibleControllerView();
+    }
+
+    private void StopSimulatorSharing()
+    {
+        _rbp?.Dispose();
+        _rbp = null;
+    }
+
     internal void DisconnectController(string? message = null)
     {
         _controllerMonitor.Stop();
+        StopSimulatorSharing();
         var connecting = _controllerConnectCancellation;
         _controllerConnectCancellation = null;
         connecting?.Cancel();
         var connection = Controller;
         Controller = null;
-        var native = _nativeSession;
-        _nativeSession = null;
+        var rbp = _rbpSession;
+        _rbpSession = null;
+        rbp?.Dispose();
         ReleaseMomentaryButtons();
         connection?.Dispose();
-        native?.Recovery?.Cancel();
-        native?.SuspendCommands();
-        native?.Monitor.Dispose();
-        if (native is not null) RestoreControllerPath();
+        if (rbp is not null) RestoreControllerPath();
         PublishSimulation(null);
         if (message is not null) Status(message);
     }
@@ -468,13 +501,12 @@ public sealed partial class MainWindow
     private ILiveValuesView? LiveView => _workspace.Content as ILiveValuesView;
 
     internal string? WatchedValue(LiveReference reference) =>
-        _nativeSession is { } native ? native.Readout(reference) :
-            _watchedValues.TryGetValue(reference, out var sample) ? sample.Value?.ToString() : null;
+        _rbpSession is { } rbp ? rbp.Readout(reference) :
+        _watchedValues.TryGetValue(reference, out var sample) ? sample.Value?.ToString() : null;
 
     internal bool SupportsLiveReference(OperandBinding binding) => binding.TagId != Catalog.SystemTag.Id ||
-        (_nativeSession is { } native ? native.Monitor.SupportsSystemTags :
-            Controller?.Identity is not { ImageTarget: not null } identity ||
-            Esp32ProgramImage.SupportsSystemReference(binding, identity.BytecodeVersion));
+        Controller?.Identity is not { ImageTarget: not null } identity ||
+        Esp32ProgramImage.SupportsSystemReference(binding, identity.BytecodeVersion);
 
     internal void QueueWatchRefresh()
     {
@@ -489,9 +521,9 @@ public sealed partial class MainWindow
 
     private async void RefreshSimulation(bool watchOnly = false)
     {
-        if (_nativeSession is { } native)
+        if (_rbpSession is { } rbp)
         {
-            await RefreshNativeMonitorAsync(native);
+            await RefreshRbpEditorAsync(rbp);
             return;
         }
         if (Downloading || Controller is not { Identity: { } identity } connection || Simulation is not { } current) return;
@@ -618,17 +650,59 @@ public sealed partial class MainWindow
     }
 
     internal string? LiveValueWriteError(LadderProject project, OperandBinding reference) =>
+        _rbpSession?.Monitor is { CanWrite: false } ? "RBP monitoring is read-only." :
+        _rbpSession?.Monitor?.Mode == SimulatorMode.Fault ? "Live writes are unavailable while the controller is faulted." :
         TagReferences.ValueWriteError(project, reference) ??
         (!IsSimulatorTarget && project.GlobalTags.Any(tag => tag.Id == reference.TagId && tag.IoScope == IoDirection.Input)
             ? "The hardware supplies this input's value." : null);
 
+    // A local copy changes the next build's initial data, never the running program
+    // or its watch bindings. Older controllers matching only by revision cannot do this.
+    internal bool CanCopyLiveValueToProject => CanWriteLiveValues && Simulation?.ProgramSignature is not null &&
+        !_fileAction && !_uploading && !_preparingDownload && !IsConnectingController && !IsNativeFlashing &&
+        !IsBuildingTarget && _changingControllerMode is null && OnlineDraft is null && !_onlineEditBusy && _pendingOnlineChange is null;
+
+    internal void CopyLiveValueToInitialValue(Guid routineId, OperandBinding reference, string displayed)
+    {
+        var routine = routineId == Guid.Empty ? GlobalLiveScope : Project.Routines.Find(item => item.Id == routineId);
+        if (!CanCopyLiveValueToProject || routine is null || LiveValueWriteError(Project, reference) is not null ||
+            TagReferences.ResolveValueTarget(Project, routine, reference) is not { } target ||
+            target.Resolved.Type.IsArray || Catalog.Scalar(target.Resolved.Type.TypeId) is not { } type ||
+            string.IsNullOrWhiteSpace(displayed) || !LiveScalar.TryParse(type, displayed, out var value))
+        {
+            Status("This live value cannot be copied to the project.");
+            return;
+        }
+        var normalized = value.ToString();
+        if (TimerValues.WriteError(reference.Steps, normalized) is { } error)
+        {
+            Status(error);
+            return;
+        }
+        var label = TagReferences.Display(Project, routine, reference);
+        if (LiveScalar.TryParse(type, TagReferences.ReadScalarValue(Project, routine, reference), out var initial) && initial == value)
+        {
+            Status($"{label} already has this initial value.");
+            return;
+        }
+        var message = $"Copied {displayed} to the initial value of {label}. Download to apply it at startup.";
+        if (target.BitStorage is not null)
+        {
+            // Change only the selected bit in the saved word, leaving other initial bits alone.
+            if (BooleanOperandValue.For(Project, routine, reference) is { } bit && bit.Value != value.Boolean)
+                ApplyProjectEdit(bit.Toggle, message);
+            return;
+        }
+        ApplyProjectEdit(() => target.Root.Value.AtPath(reference.Steps, create: true)!.Scalar = normalized, message);
+    }
+
     internal Task<string?> WriteLiveValueAsync(Guid routineId, OperandBinding reference, string? value, bool toggle = false)
     {
-        if (NativeMonitorBusy) return Task.FromResult<string?>("Wait for the native monitor to resume before writing live values.");
-        if (!CanWriteLiveValues || Simulation is not { } snapshot)
-            return Task.FromResult<string?>("Connect to a matching project before writing live values.");
+        if (NativeMonitorBusy) return Task.FromResult<string?>("Wait for RBP monitoring to resume before writing live values.");
         var project = OnlineDraft is { } draft && draft.RoutineId == routineId ? draft.Project : Project;
         if (LiveValueWriteError(project, reference) is { } restriction) return Task.FromResult<string?>(restriction);
+        if (!CanWriteLiveValues || Simulation is not { } snapshot)
+            return Task.FromResult<string?>("Connect to a matching project before writing live values.");
         var routine = routineId == Guid.Empty ? GlobalLiveScope : project.Routines.Find(item => item.Id == routineId);
         if (routine is null || TagReferences.ResolveValueTarget(project, routine, reference) is not { } target ||
             Catalog.Scalar(target.Resolved.Type.TypeId) is not { } type)
@@ -641,7 +715,7 @@ public sealed partial class MainWindow
             parsed = scalar;
         }
         var liveReference = LiveReferenceComparer.Scoped(project, routineId, reference);
-        return _nativeSession is { } native ? WriteNativeValueAsync(native, liveReference, parsed, toggle) :
+        return _rbpSession is { } rbp ? WriteRbpValueAsync(rbp, liveReference, parsed, toggle) :
             SendLiveWritesAsync(snapshot.Revision, [new(liveReference, parsed, toggle)]);
     }
 
@@ -679,9 +753,9 @@ public sealed partial class MainWindow
     private async Task UploadProjectAsync()
     {
         if (!CanUpload) return;
-        if (_nativeSession is { } native)
+        if (_rbpSession is { } rbp)
         {
-            await UploadConnectedNativeProjectAsync(native);
+            await UploadConnectedRbpProjectAsync(rbp);
             return;
         }
         if (Controller is not { } connection) return;
@@ -881,9 +955,12 @@ public sealed partial class MainWindow
     {
         if (LiveConnection is not { } connection || !CanToggleControllerMode) return Task.CompletedTask;
         var mode = Simulation?.Mode == SimulatorMode.Run ? SimulatorMode.Stop : SimulatorMode.Run;
-        return ChangeControllerModeAsync(connection, () => _nativeSession is { } native
-            ? SetNativeModeAsync(native, mode)
-            : SendControllerCommandAsync(mode == SimulatorMode.Run ? ControllerCommand.Run : ControllerCommand.Stop),
+        if (_rbpSession is { Monitor: { } monitor } rbp)
+            return ChangeControllerModeAsync(connection,
+                () => SendRbpCommandAsync(rbp, monitor, ct => monitor.SetModeAsync(mode, ct), mode.ToString()),
+                $"{mode} command accepted.");
+        return ChangeControllerModeAsync(connection,
+            () => SendControllerCommandAsync(mode == SimulatorMode.Run ? ControllerCommand.Run : ControllerCommand.Stop),
             $"{mode} command accepted.");
     }
 
@@ -907,6 +984,7 @@ public sealed partial class MainWindow
         exception is OperationCanceledException ? $"{context} The request timed out." : $"{context} {exception.Message}";
 
     private static bool IsConnectionError(Exception exception) => exception is IOException or InvalidDataException or
+        System.Security.Authentication.AuthenticationException or System.Security.Cryptography.CryptographicException or
         SocketException or OperationCanceledException or TimeoutException or CborContentException or InvalidOperationException or OverflowException;
 
     private static bool ProgramChanged(SimulatorSnapshot? previous, SimulatorSnapshot? current) =>
@@ -955,6 +1033,24 @@ public sealed partial class MainWindow
         }
     }
 
+    internal void ShowControllerModeCommand(Button button, SimulatorMode? mode)
+    {
+        var running = mode == SimulatorMode.Run;
+        button.IsVisible = !RbpMonitorOnly && mode is SimulatorMode.Run or SimulatorMode.Stop;
+        button.IsEnabled = button.IsVisible && CanToggleControllerMode;
+        ShellStyle.Command(button, running ? "Stop" : "Run", running ? ShellIcon.Stop : ShellIcon.Run);
+        ToolTip.SetTip(button, button.IsVisible ? ControllerModeHelp : null);
+    }
+
+    private void SetSidebarActionsExpanded(bool expanded)
+    {
+        _sidebarActions.IsVisible = expanded;
+        _sidebarChevron.RenderTransform = expanded ? new RotateTransform(180) : null;
+        var label = expanded ? "Hide controller actions" : "Show controller actions";
+        AutomationProperties.SetName(_sidebarControllerToggle, label);
+        ToolTip.SetTip(_sidebarControllerToggle, label);
+    }
+
     private void UpdateControllerPanel()
     {
         var controller = Controller;
@@ -965,11 +1061,11 @@ public sealed partial class MainWindow
             if (item.Tag is Page { Kind: PageKind.BuildTarget } page)
                 UpdateTargetAvailability(item, page.TargetId);
         var nativeTarget = UsesNativeMonitor(activeTarget);
-        var nativeWifi = BuildCenter.UsesNativeWifi(activeTarget);
-        _controllerPath.PlaceholderText = nativeWifi ? "192.168.1.50 or COM3"
-            : nativeTarget ? "COM port (e.g. COM3)"
+        var secure = BuildCenter.UsesRbpSecureTcp(activeTarget);
+        _controllerPath.PlaceholderText = secure ? $"COM3 or 192.168.1.50:{HardwareControllerPort}" :
+            nativeTarget ? "COM port (e.g. COM3)"
             : UsesBuiltInSimulator(activeTarget) ? "localhost or 127.0.0.1" : "IP address (e.g. 192.168.1.50)";
-        ToolTip.SetTip(_controllerPath, nativeWifi ? "Enter the ESP32's IP address or IP:port for Wi-Fi, or its COM port for USB." :
+        ToolTip.SetTip(_controllerPath, secure ? "Select a USB COM port or enter the ESP32 address for paired Secure TCP." :
             nativeTarget ? "Enter the controller's Windows COM port." :
             "Use localhost for Simulator. For hardware, enter the board's IP address or IP:port.");
         _controllerPath.IsReadOnly = IsControllerConnected || connecting || IsNativeFlashing || !supported;
@@ -979,7 +1075,6 @@ public sealed partial class MainWindow
         var disconnect = IsControllerConnected;
         ShellStyle.Command(_connectController, disconnect ? "Disconnect" : "Connect",
             disconnect ? ShellIcon.Disconnect : ShellIcon.Connect);
-        var reconnecting = IsNativeRecovering;
         var connectionStatus = ControllerStatus;
         var mode = ControllerDisplayMode;
         _controllerSummary.IsVisible = disconnect || connecting;
@@ -987,9 +1082,13 @@ public sealed partial class MainWindow
         _controllerSummary.Text = $"{target} · {(mode?.ToString() ?? connectionStatus)}";
         ShellStyle.ShowControllerMode(_controllerSummary, mode);
         _sidebarController.Text = disconnect ? target : "Offline";
-        _sidebarControllerMode.Text = reconnecting ? "Reconnecting…" : mode?.ToString();
-        _sidebarControllerMode.IsVisible = disconnect && (reconnecting || mode.HasValue);
+        _sidebarControllerMode.Text = mode?.ToString() ?? connectionStatus;
+        _sidebarControllerToggle.IsVisible = disconnect;
+        if (!disconnect && _sidebarActions.IsVisible) SetSidebarActionsExpanded(false);
+        ShowControllerModeCommand(_sidebarModeCommand, disconnect ? mode : null);
+        _sidebarDisconnect.IsEnabled = disconnect && CanToggleControllerConnection;
         ShellStyle.ShowSidebarControllerMode(_sidebarControllerHeader, disconnect ? mode : null);
+        ShellStyle.ShowSidebarControllerMode(_sidebarControllerToggle, disconnect ? mode : null);
         AutomationProperties.SetName(_sidebarControllerHeader, disconnect ? $"Open {_controllerSummary.Text}" : "Open Build and Connect · Offline");
         ToolTip.SetTip(_sidebarControllerHeader, disconnect ? $"{_controllerSummary.Text}\nOpen target" : "Open Build and Connect");
         var tip = controller?.Identity is { } identity

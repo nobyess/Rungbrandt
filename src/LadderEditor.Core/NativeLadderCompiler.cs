@@ -12,6 +12,13 @@ public sealed record NativeLadderBuild(string SketchSource, string BuildId, stri
 {
     public IReadOnlyDictionary<Guid, ushort> ButtonSlots { get; init; } = FrozenDictionary<Guid, ushort>.Empty;
     public int ProjectArchiveBytes { get; init; }
+    public bool RbpSerial { get; init; }
+    public bool RbpTls12Bench { get; init; }
+    public bool RbpStandardTcp { get; init; }
+    public bool RbpSecureTcp { get; init; }
+    public Guid? RbpCatalogId { get; init; }
+    public IReadOnlyList<PublishedTag> RbpPublishedTags { get; init; } = [];
+    public IReadOnlyList<NativeWatchTag> RbpEngineeringWatches { get; init; } = [];
 }
 
 public static partial class NativeLadderCompiler
@@ -21,6 +28,8 @@ public static partial class NativeLadderCompiler
     private const int NearestEvenGeneratorVersion = 4;
     private const int DynamicArrayGeneratorVersion = 5;
     private const int RealGeneratorVersion = 6;
+    // Keep the build hash stable for installed RBP firmware.
+    private const int BuildIdentityVersion = 3;
     private const int Esp32TagBytes = 320 * 1024;
 
     public static IReadOnlyList<string> SupportedInstructions { get; } = Array.AsReadOnly(new[]
@@ -40,8 +49,28 @@ public static partial class NativeLadderCompiler
     public static bool SupportsPinFunction(IoPinFunction function) =>
         function is IoPinFunction.DigitalInput or IoPinFunction.DigitalOutput;
 
-    public static NativeLadderBuild Compile(LadderProject targetProject, bool enableWifi = true, bool storeProject = false,
-        bool oldBootloader = false)
+    // Ordinary sketches always include the USB editor. Network listeners
+    // require a separate, explicit selection.
+    public static NativeLadderBuild Compile(LadderProject targetProject, bool storeProject = false)
+        => CompileCore(targetProject, storeProject, RbpLink.Serial);
+
+    private enum RbpLink { Serial, StandardTcp, UsbAndTcp, Tls12Bench, SecureTcp, SecureAndStandard }
+
+    public static NativeLadderBuild CompileRbpSecureTcp(LadderProject targetProject, bool allowStandardTcp = false,
+        bool storeProject = false)
+        => CompileCore(targetProject, storeProject, allowStandardTcp ? RbpLink.SecureAndStandard : RbpLink.SecureTcp);
+
+    // Bench-only profiles exercise unpaired reader isolation and concurrency.
+    public static NativeLadderBuild CompileRbpStandardTcp(LadderProject targetProject)
+        => CompileCore(targetProject, false, RbpLink.StandardTcp);
+
+    public static NativeLadderBuild CompileRbpUsbAndTcp(LadderProject targetProject)
+        => CompileCore(targetProject, false, RbpLink.UsbAndTcp);
+
+    public static NativeLadderBuild CompileEsp32Bench(LadderProject targetProject)
+        => CompileCore(targetProject, false, RbpLink.Tls12Bench);
+
+    private static (LadderProject Project, BoardProfile Board) PrepareProgram(LadderProject targetProject)
     {
         var project = ProjectFile.CopyForController(targetProject);
         if (!SupportsTarget(project.Target) || BoardProfiles.Find(project.Target) is not { } board)
@@ -52,9 +81,32 @@ public static partial class NativeLadderCompiler
             throw new InvalidDataException("Add at least one rung before building an Arduino sketch.");
         if (IoConfiguration.HardwareError(project) is { } hardwareError)
             throw new InvalidDataException(hardwareError);
-        enableWifi &= SupportsWifi(project.Target);
-        oldBootloader &= project.Target == BuildCenter.ArduinoNano;
-        return new Builder(project, board, enableWifi, storeProject, oldBootloader).Build();
+        return (project, board);
+    }
+
+    private static NativeLadderBuild CompileCore(LadderProject targetProject, bool storeProject, RbpLink link)
+    {
+        var (project, board) = PrepareProgram(targetProject);
+        if (link == RbpLink.Serial && !SupportsRbpSerial(project.Target))
+            throw new InvalidDataException("RBP serial requires a supported Arduino AVR or ESP32 board.");
+        if (storeProject &&
+            (link is RbpLink.StandardTcp or RbpLink.UsbAndTcp or RbpLink.Tls12Bench || !SupportsRbpProjectArchive(project.Target)))
+            throw new InvalidDataException("Storing an editable project requires an RBP USB editor connection or paired Secure TCP.");
+        if (link is RbpLink.StandardTcp or RbpLink.UsbAndTcp or RbpLink.SecureTcp or RbpLink.SecureAndStandard &&
+            !SupportsRbpStandardTcp(project.Target))
+            throw new InvalidDataException("RBP over TCP requires a supported ESP32 board.");
+        if (link == RbpLink.Tls12Bench && (project.Target != Esp32ProgramImage.Target || project.IoBindings.Any(binding => binding.Pin.HasValue)))
+            throw new InvalidDataException("The Wi-Fi bench requires a 38-pin ESP32 DevKitC with no physical pins assigned.");
+        RbpProjectArchive.Metadata? archive = null;
+        if (storeProject)
+        {
+            if (BuildCenter.ActiveTarget(targetProject) is not { System: BuildSystem.NativeCode } target ||
+                target.Board != project.Target || link == RbpLink.SecureAndStandard && target.RbpReaderPort == 0)
+                throw new InvalidDataException("Select a matching native target and configure the RBP monitor before storing a project.");
+            archive = RbpProjectArchive.Settings(target, targetProject.Network,
+                link is RbpLink.SecureTcp or RbpLink.SecureAndStandard, link == RbpLink.SecureAndStandard);
+        }
+        return new Builder(project, board, link, archive).Build();
     }
 
     private sealed record Slot(string Variable, NativeWatchTag Watch, string Initial, bool Writable);
@@ -69,8 +121,24 @@ public static partial class NativeLadderCompiler
         public string Write(string value) => Bit is int bit ? $"plcWriteBit({Variable}, {bit}, {value});" : $"{Variable} = {value};";
     }
 
-    private sealed partial class Builder(LadderProject project, BoardProfile board, bool enableWifi, bool storeProject, bool oldBootloader)
+    private sealed partial class Builder(LadderProject project, BoardProfile board, RbpLink link,
+        RbpProjectArchive.Metadata? archiveMetadata)
     {
+        private bool Secure => link is RbpLink.SecureTcp or RbpLink.SecureAndStandard;
+        private bool HasRbpSerial => Secure || link is RbpLink.Serial or RbpLink.UsbAndTcp;
+        private bool HasStandardTcp => link is RbpLink.StandardTcp or RbpLink.UsbAndTcp or RbpLink.SecureAndStandard;
+        private bool HasNetworkSetup => Secure || HasStandardTcp;
+        private bool UsbEngineering => HasRbpSerial && SupportsRbpEditorUsb(project.Target);
+        private RbpProfile Profile => link switch
+        {
+            RbpLink.StandardTcp => StandardTcp,
+            RbpLink.UsbAndTcp => UsbAndTcp,
+            RbpLink.SecureTcp => SecureTcp,
+            RbpLink.SecureAndStandard => SecureAndStandard,
+            RbpLink.Tls12Bench => Esp32Bench,
+            RbpLink.Serial => SerialProfile(project.Target)!,
+            _ => throw new InvalidOperationException("Unknown RBP profile.")
+        };
         private bool IsAvr => board.Avr is not null;
         private readonly List<Slot> _slots = [];
         private readonly Dictionary<Guid, List<Slot>> _tagSlots = [];
@@ -87,7 +155,7 @@ public static partial class NativeLadderCompiler
         private string BoardName => project.Target == BuildCenter.ArduinoNano ? "Arduino Nano" : board.Name;
         private bool _usesRealStorage;
 
-        public NativeLadderBuild Build()
+        private (Pin[] Pins, int Rungs) PrepareLadder()
         {
             foreach (var tag in project.GlobalTags) AddTag(tag, null);
             foreach (var routine in project.Routines)
@@ -107,35 +175,56 @@ public static partial class NativeLadderCompiler
 
             PrepareDynamicWatches();
             AssignSystemWatches();
+            return (pins, rungs);
+        }
+
+        private string BuildId()
+        {
             var generatorVersion = _usesRealStorage ? RealGeneratorVersion :
                 _dynamicProjections.Count > 0 ? DynamicArrayGeneratorVersion :
                 project.Arithmetic == ArithmeticVersion.Legacy ? LegacyGeneratorVersion : NearestEvenGeneratorVersion;
             // The original Nano predated profile IDs in the monitor identity.
             var boardIdentity = project.Target == BuildCenter.ArduinoNano ? "" : $"{board.Id}/{board.Revision}/";
-            var transportIdentity = !IsAvr && !enableWifi ? "usb-only/" : "";
-            var archiveIdentity = storeProject ? $"project-archive/{NativeMonitorAdapter.ProjectArchiveVersion}/{oldBootloader}/" : "";
-            // Monitor versions preserve existing user slot IDs and use this same build identity.
-            var fingerprint = storeProject ? ProjectFile.BuildInputFingerprint(project) : ProjectFile.NativeBuildInputFingerprint(project);
-            var identity = $"LadderEditor.NativeArduino/{boardIdentity}{transportIdentity}{archiveIdentity}{generatorVersion}/{NativeMonitorAdapter.LegacyVersion}/{fingerprint}";
-            var buildId = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(identity)));
-            var projectArchive = storeProject ? NativeProjectArchive.Pack(project, enableWifi, oldBootloader) : [];
+            var fingerprint = archiveMetadata is not null ? ProjectFile.BuildInputFingerprint(project) : ProjectFile.NativeBuildInputFingerprint(project);
+            var identity = $"LadderEditor.NativeArduino/{boardIdentity}{Profile.FirmwareIdentity}{archiveMetadata?.Identity}{generatorVersion}/{BuildIdentityVersion}/{fingerprint}";
+            return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(identity)));
+        }
+
+        public NativeLadderBuild Build()
+        {
+            var (pins, rungs) = PrepareLadder();
+            var enableWifi = link != RbpLink.Serial;
+            var buildId = BuildId();
+            var projectArchive = archiveMetadata is null ? [] : RbpProjectArchive.Pack(archiveMetadata, project);
             if (board.Avr is { } avr && projectArchive.Length >= avr.FlashBytes)
-                throw new InvalidDataException($"The editable project exceeds the {BoardName}'s program flash. Clear Store Project In Download or choose a larger target.");
+                throw new InvalidDataException($"The editable project alone needs {projectArchive.Length:N0} bytes. " +
+                    $"The {BoardName} has {avr.FlashBytes:N0} bytes of program flash. Clear Store Project In Download or choose a larger target.");
             var code = new StringBuilder();
             code.AppendLine(project.Target == BuildCenter.ArduinoNano ? "// Generated by Rungbrandt for Arduino Nano (classic ATmega328P)." :
                 $"// Generated by Rungbrandt for {BoardName}.");
             code.AppendLine("#include <Arduino.h>");
             code.AppendLine("#include <stdint.h>");
-            if (enableWifi) code.AppendLine(NativeMonitorAdapter.NetworkIncludes);
+            if (link == RbpLink.Tls12Bench) code.AppendLine("#ifdef ARDUINO_ARCH_ESP32\n#include <WiFi.h>\n#include <esp_random.h>\n#endif");
+            else if (enableWifi) code.AppendLine(Esp32NetworkSetup.NetworkIncludes);
+            if (HasNetworkSetup)
+                code.AppendLine("#ifdef ARDUINO_ARCH_ESP32\n#include <esp_random.h>\n#endif\n#define RBP_STANDARD_TCP 1");
+            if (Secure || link == RbpLink.UsbAndTcp) code.AppendLine("#define RBP_USB_AND_TCP 1");
+            if (Secure) code.AppendLine("#define RBP_SECURE_TCP 1");
+            if (link == RbpLink.SecureAndStandard) code.AppendLine("#define RBP_PLAIN_READER 1");
+            if (archiveMetadata is not null) code.AppendLine("#define RBP_PROJECT_ARCHIVE 1");
+            if (UsbEngineering)
+                code.AppendLine(IsAvr ? "#define RBP_USB_EEPROM 1\n#ifdef ARDUINO_ARCH_AVR\n#include <avr/eeprom.h>\n#endif" :
+                    "#define RBP_USB_NVS 1\n#ifdef ARDUINO_ARCH_ESP32\n#include <nvs.h>\n#endif");
             if (!IsAvr && pins.Any(pin => pin.Function == IoPinFunction.DigitalOutput))
                 code.AppendLine("#include <driver/gpio.h>");
-            if (_timerAccumulators.Count > 0 || _usesRealStorage) code.AppendLine("#include <string.h>");
+            code.AppendLine("#include <string.h>");
             if (_usesRealStorage || _usesFloatingMath) code.AppendLine("#include <math.h>");
             if (_usesFloatingMath) code.AppendLine("#include <float.h>");
             code.AppendLine().AppendLine(RuntimeState);
             if (enableWifi) code.AppendLine("#ifdef ARDUINO_ARCH_ESP32\nstatic void plcNetworkSetup();\n#endif");
-            code.AppendLine($"static const char plcMonitorBuildId[] PROGMEM = \"{buildId}\";");
-            if (storeProject) WriteProjectArchive(code, projectArchive);
+            if (HasNetworkSetup)
+                code.AppendLine($"static const char plcMonitorBuildId[] PROGMEM = \"{buildId}\";");
+            if (archiveMetadata is not null) WriteFlashBytes(code, "plcMonitorProject", projectArchive);
             foreach (var slot in _slots.Concat(SystemSlots))
             {
                 code.AppendLine($"static {NativeCppType(slot.Watch.Type)} {slot.Variable} = {slot.Initial}; // {slot.Watch.Name}");
@@ -145,7 +234,7 @@ public static partial class NativeLadderCompiler
 
             code.AppendLine().AppendLine(RuntimeHelpers);
             code.AppendLine().AppendLine(SystemClockHelpers);
-            if (_usesRealStorage) code.AppendLine().AppendLine(RealStorageHelpers);
+            if (_usesRealStorage && UsbEngineering) code.AppendLine().AppendLine(RealStorageHelpers);
             WriteTimerAndCounterHelpers(code);
             WritePidHelpers(code);
             if (_usesSequencer) code.AppendLine().AppendLine(SequencerHelper);
@@ -155,7 +244,7 @@ public static partial class NativeLadderCompiler
             WriteNumericHelpers(code);
             WriteButtonHelpers(code);
             WriteShiftRegisters(code);
-            WriteModeControl(code);
+            if (UsbEngineering) WriteModeControl(code);
             code.AppendLine("static void plcInitializeOneShots() {");
             code.Append(_oneShotInit).AppendLine("}");
             code.AppendLine().AppendLine("static void plcScan(uint32_t elapsed) {");
@@ -163,39 +252,48 @@ public static partial class NativeLadderCompiler
             Emit(code, 1, "bool power = true;");
             code.Append(_scan).AppendLine("}");
 
-            WriteWatches(code);
-            WriteWatchSetters(code);
-            code.AppendLine().AppendLine(ScanLoop(HasShiftRegisters, HasButtons, IsAvr, _hasDynamicOneShot, enableWifi))
-                .AppendLine(NativeMonitorAdapter.Source(HasButtons, network: enableWifi, projectArchive: storeProject));
-            return new(code.ToString(), buildId, ProjectFile.ProgramSignature(project),
-                Array.AsReadOnly(_slots.Select(slot => slot.Watch).Concat(_bitWatches).Concat(DynamicWatches)
-                    .Concat(SystemSlots.Select(slot => slot.Watch)).ToArray()),
+            if (UsbEngineering)
+            {
+                WriteWatchSetters(code);
+                using var epoch = new StreamReader(typeof(NativeLadderCompiler).Assembly.GetManifestResourceStream("RbpUsbEpoch.h")!);
+                code.AppendLine(epoch.ReadToEnd());
+            }
+            code.AppendLine().AppendLine(ScanLoop(HasShiftRegisters, HasButtons, IsAvr, _hasDynamicOneShot, enableWifi, UsbEngineering));
+            var watches = WriteRbpMonitor(code, buildId, out var catalog);
+            return new(code.ToString(), buildId, ProjectFile.ProgramSignature(project), watches,
                 rungs, _instructionCount, pins.Length, IoConfiguration.HardwareWarnings(project))
             {
-                ButtonSlots = _buttonSlots.ToFrozenDictionary(), ProjectArchiveBytes = projectArchive.Length
+                ButtonSlots = UsbEngineering ? _buttonSlots.ToFrozenDictionary() : FrozenDictionary<Guid, ushort>.Empty,
+                ProjectArchiveBytes = projectArchive.Length, RbpSerial = HasRbpSerial,
+                RbpSecureTcp = Secure,
+                RbpTls12Bench = link == RbpLink.Tls12Bench, RbpStandardTcp = HasStandardTcp, RbpCatalogId = catalog,
+                RbpPublishedTags = _rbpPublishedTags, RbpEngineeringWatches = _rbpEngineeringWatches
             };
         }
 
-        private void WriteProjectArchive(StringBuilder code, byte[] archive)
+        private void WriteFlashBytes(StringBuilder code, string prefix, byte[] archive)
         {
-            code.AppendLine($"static const uint32_t plcMonitorProjectBytes = UINT32_C({archive.Length});");
-            if (!IsAvr || archive.Length <= short.MaxValue)
+            code.AppendLine($"static const uint32_t {prefix}Bytes = UINT32_C({archive.Length});");
+            // Only large AVRs need far reads. The 328P has no far instructions
+            // and its entire flash is addressable through pgm_read_byte.
+            const int chunkSize = 16 * 1024;
+            if (board.Avr is null or { FlashBytes: <= short.MaxValue } ||
+                archive.Length <= (archiveMetadata is null ? short.MaxValue : chunkSize))
             {
-                code.AppendLine("static const uint8_t plcMonitorProject[] PROGMEM = {");
+                code.AppendLine($"static const uint8_t {prefix}[] PROGMEM = {{");
                 WriteBytes(code, archive);
-                code.AppendLine("static uint8_t plcMonitorProjectByte(uint32_t offset) { return pgm_read_byte(plcMonitorProject + offset); }");
+                code.AppendLine($"static uint8_t {prefix}Byte(uint32_t offset) {{ return pgm_read_byte({prefix} + offset); }}");
                 return;
             }
 
-            // AVR-GCC limits each array to 32767 bytes. Place large Mega archives after
+            // AVR-GCC limits each array to 32767 bytes. Place large Mega data after
             // near PROGMEM so the Arduino core's pin tables stay in the first 64 KiB.
             // Each chunk occupies whole flash words, including the last odd byte.
-            const int chunkSize = 16 * 1024;
-            var reader = new StringBuilder("static uint8_t plcMonitorProjectByte(uint32_t offset) {\n");
+            var reader = new StringBuilder($"static uint8_t {prefix}Byte(uint32_t offset) {{\n");
             for (var start = 0; start < archive.Length; start += chunkSize)
             {
                 var length = Math.Min(chunkSize, archive.Length - start);
-                var name = $"plcMonitorProject{start / chunkSize}";
+                var name = $"{prefix}{start / chunkSize}";
                 code.AppendLine($"static const uint8_t {name}[{length + length % 2}] __attribute__((section(\".text.plcProject\"))) = {{");
                 WriteBytes(code, archive.AsSpan(start, length));
                 reader.AppendLine($"  if (offset < UINT32_C({start + length})) return pgm_read_byte_far(pgm_get_far_address({name}) + offset - UINT32_C({start}));");
@@ -533,6 +631,7 @@ public static partial class NativeLadderCompiler
                 Emit(code, 1, $"digitalWrite({pin.Number}, {pin.Level(Flag(pin.Settings.Fault.Value != 0))});");
             code.AppendLine("}");
 
+            if (!UsbEngineering) return;
             code.AppendLine().AppendLine("static void plcApplyStopOutputs() {");
             foreach (var pin in pins.Where(pin => pin.Function == IoPinFunction.DigitalOutput && !pin.Settings.Stop.HoldLast))
                 Emit(code, 1, $"digitalWrite({pin.Number}, {pin.Level(Flag(pin.Settings.Stop.Value != 0))});");
@@ -544,9 +643,9 @@ public static partial class NativeLadderCompiler
         private void WriteModeControl(StringBuilder code)
         {
             code.AppendLine().AppendLine("static uint8_t plcMonitorSetMode(uint8_t requested) {");
-            Emit(code, 1, $"if (plcFaulted) return {NativeMonitorAdapter.WriteFaulted};");
-            Emit(code, 1, $"const bool running = requested == {NativeMonitorAdapter.ModeRun};");
-            Emit(code, 1, $"if (running == plcRunning) return {NativeMonitorAdapter.WriteAccepted};");
+            Emit(code, 1, $"if (plcFaulted) return {NativeControl.WriteFaulted};");
+            Emit(code, 1, $"const bool running = requested == {NativeControl.ModeRun};");
+            Emit(code, 1, $"if (running == plcRunning) return {NativeControl.WriteAccepted};");
             Emit(code, 1, "plcRunning = running;");
             Emit(code, 1, "if (running) {");
             Emit(code, 2, "plcStarted = false;");
@@ -557,7 +656,7 @@ public static partial class NativeLadderCompiler
             Emit(code, 2, "plcApplyStopOutputs();");
             if (HasShiftRegisters) Emit(code, 2, "plcStopShiftRegisters();");
             Emit(code, 1, "}");
-            Emit(code, 1, $"return {NativeMonitorAdapter.WriteAccepted};");
+            Emit(code, 1, $"return {NativeControl.WriteAccepted};");
             code.AppendLine("}");
         }
 
@@ -579,34 +678,6 @@ public static partial class NativeLadderCompiler
             };
             Emit(code, 1, $"pinMode({pin.Number}, {mode});");
         }
-
-        private void WriteWatches(StringBuilder code)
-        {
-            code.AppendLine().AppendLine("static bool plcMonitorValue(uint16_t slot, uint8_t& kind, uint64_t& raw) {");
-            Emit(code, 1, "switch (slot) {");
-            foreach (var slot in _slots.Concat(SystemSlots))
-            {
-                var (kind, value) = MonitorScalar(slot.Watch.Type, slot.Variable);
-                Emit(code, 2, $"case {slot.Watch.Id}: kind = {kind}; raw = {value}; return true;");
-            }
-            foreach (var watch in _bitWatches)
-            {
-                var slot = FindSlot(watch.Binding.TagId, watch.Binding.Steps.Take(watch.Binding.Steps.Count - 1));
-                var bit = ((BitStep)watch.Binding.Steps[^1]).Bit;
-                Emit(code, 2, $"case {watch.Id}: kind = 0; raw = ({new BooleanLocation(slot.Variable, bit).Read}); return true;");
-            }
-            WriteDynamicWatchCases(code);
-            Emit(code, 2, "default: return false;");
-            Emit(code, 1, "}");
-            code.AppendLine("}");
-        }
-
-        private static (int Kind, string Value) MonitorScalar(ScalarType type, string value) => type.Kind switch
-        {
-            ValueKind.Boolean => (0, value),
-            ValueKind.Real => (3, $"plcMonitorRealBits({value})"),
-            _ => (1, $"static_cast<uint64_t>(static_cast<int64_t>({value}))")
-        };
 
         private void WriteAccumulatorFlags(StringBuilder code)
         {
@@ -650,11 +721,11 @@ public static partial class NativeLadderCompiler
 
                 Emit(code, 2, $"case {slot.Watch.Id}: {{");
                 Emit(code, 3, $"const uint8_t status = {write};");
-                Emit(code, 3, $"if (status == {NativeMonitorAdapter.WriteAccepted}) {AccumulatorFlag(index)} |= {AccumulatorMask(index)};");
+                Emit(code, 3, $"if (status == {NativeControl.WriteAccepted}) {AccumulatorFlag(index)} |= {AccumulatorMask(index)};");
                 Emit(code, 3, "return status;");
                 Emit(code, 2, "}");
             }
-            Emit(code, 2, $"default: return {NativeMonitorAdapter.WriteUnavailable};");
+            Emit(code, 2, $"default: return {NativeControl.WriteUnavailable};");
             Emit(code, 1, "}");
             code.AppendLine("}");
         }
@@ -691,24 +762,24 @@ public static partial class NativeLadderCompiler
         }
 
         static inline uint8_t plcMonitorWriteBool(bool& value, uint16_t operation, uint32_t raw) {
-            if (operation == {{NativeMonitorAdapter.ToggleValue}} && raw == 0) value = !value;
-            else if (operation == {{NativeMonitorAdapter.SetValue}} && raw <= 1) value = raw != 0;
-            else return {{NativeMonitorAdapter.WriteInvalid}};
-            return {{NativeMonitorAdapter.WriteAccepted}};
+            if (operation == {{NativeControl.ToggleValue}} && raw == 0) value = !value;
+            else if (operation == {{NativeControl.SetValue}} && raw <= 1) value = raw != 0;
+            else return {{NativeControl.WriteInvalid}};
+            return {{NativeControl.WriteAccepted}};
         }
 
         static inline uint8_t plcMonitorWriteDint(int32_t& value, uint16_t operation, uint32_t raw, uint8_t bit, bool nonnegative) {
             uint32_t next = raw;
-            if (operation != {{NativeMonitorAdapter.SetValue}}) {
+            if (operation != {{NativeControl.SetValue}}) {
                 const uint32_t current = static_cast<uint32_t>(value);
                 const uint32_t mask = UINT32_C(1) << bit;
-                if (operation == {{NativeMonitorAdapter.ToggleBit}} && raw == 0) next = current ^ mask;
-                else if (operation == {{NativeMonitorAdapter.SetBit}} && raw <= 1) next = raw ? current | mask : current & ~mask;
-                else return {{NativeMonitorAdapter.WriteInvalid}};
+                if (operation == {{NativeControl.ToggleBit}} && raw == 0) next = current ^ mask;
+                else if (operation == {{NativeControl.SetBit}} && raw <= 1) next = raw ? current | mask : current & ~mask;
+                else return {{NativeControl.WriteInvalid}};
             }
-            if (nonnegative && next > INT32_MAX) return {{NativeMonitorAdapter.WriteInvalid}};
+            if (nonnegative && next > INT32_MAX) return {{NativeControl.WriteInvalid}};
             value = plcSignedWord(next);
-            return {{NativeMonitorAdapter.WriteAccepted}};
+            return {{NativeControl.WriteAccepted}};
         }
 
         static int32_t plcElapsed(int32_t preset, int32_t accumulated, uint32_t elapsed) {
@@ -746,12 +817,12 @@ public static partial class NativeLadderCompiler
         }
         """;
 
-    private static string ScanLoop(bool shiftRegisters, bool buttons, bool isAvr, bool dynamicOneShot, bool enableWifi) => $$"""
+    private static string ScanLoop(bool shiftRegisters, bool buttons, bool isAvr, bool dynamicOneShot, bool enableWifi, bool usbEngineering) => $$"""
         void setup() {
             {{(shiftRegisters ? "plcInitializeShiftRegisters();" : "")}}
             plcConfigurePins();
             {{(buttons ? "plcCancelButtons();" : "")}}
-            Serial.begin(115200);{{(enableWifi ? "\n#ifdef ARDUINO_ARCH_ESP32\n    plcNetworkSetup();\n#endif" : "")}}
+            Serial.begin(115200);{{(enableWifi ? "\n#ifdef ARDUINO_ARCH_ESP32\n    plcNetworkSetup();\n#endif" : "")}}{{(usbEngineering ? "\n    rbpBootEpoch = rbpAdvanceEpoch();" : "")}}
             plcLastMonitorMs = millis();
         }
 

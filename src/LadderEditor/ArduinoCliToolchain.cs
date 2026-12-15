@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using static LadderEditor.ArduinoCliToolchain;
 
 namespace LadderEditor;
@@ -13,6 +14,19 @@ internal sealed record NativeBuildArtifact(ToolchainCheck Tools, string Fqbn, IR
     int FlashBytes, int MaximumFlashBytes, int StaticRamBytes, int MaximumStaticRamBytes)
 {
     public bool IsAvailable => Files.Count != 0 && Files.All(file => File.Exists(file.Path));
+
+    public void ReportMemory(IProgress<string> progress, int projectArchiveBytes)
+    {
+        progress.Report($"Program storage: {FlashBytes:N0} of {MaximumFlashBytes:N0} bytes.");
+        if (projectArchiveBytes > 0)
+        {
+            // Use the actual linked size, including alignment and the archive reader.
+            progress.Report($"Program and runtime (including recovery): {FlashBytes - projectArchiveBytes:N0} bytes.");
+            progress.Report($"Editable project: {projectArchiveBytes:N0} bytes.");
+        }
+        progress.Report($"Flash available: {MaximumFlashBytes - FlashBytes:N0} bytes.");
+        progress.Report($"Static RAM: {StaticRamBytes:N0} of {MaximumStaticRamBytes:N0} bytes.");
+    }
 }
 
 internal static class ArduinoCliToolchain
@@ -78,7 +92,8 @@ internal sealed partial class ArduinoCliProvider
         Environment.SpecialFolderOption.DoNotVerify), "LadderEditor", "Arduino");
 
     public async Task<NativeBuildArtifact> BuildAsync(ToolchainCheck tools, string sketchSource, string fqbn,
-        CancellationToken cancellationToken = default, IProgress<string>? progress = null, Func<Task>? checkpoint = null)
+        CancellationToken cancellationToken = default, IProgress<string>? progress = null, Func<Task>? checkpoint = null,
+        int projectArchiveBytes = 0)
     {
         if (checkpoint is not null) await checkpoint().ConfigureAwait(false);
         ArgumentException.ThrowIfNullOrWhiteSpace(sketchSource);
@@ -104,9 +119,15 @@ internal sealed partial class ArduinoCliProvider
                 "--output-dir", output, sketch], BuildTimeout, "compile the sketch", cancellationToken, progress,
                 structuredOutput: true).ConfigureAwait(false);
             if (progress is not null) ReportCompilerOutput(result, progress);
+            if (result.ExitCode != 0) CheckFlashFailure(result, projectArchiveBytes);
             CheckResult(result, "compile the sketch", fqbn);
             if (checkpoint is not null) await checkpoint().ConfigureAwait(false);
             var (flash, ram, esp32Core) = ReadBuildMetadata(result.Output, esp32);
+            if (flash.Used > flash.Maximum) throw FlashOverflow(flash.Used - flash.Maximum, projectArchiveBytes);
+            if (ram.Used > ram.Maximum)
+                throw new InvalidDataException($"The program exceeds available RAM by {ram.Used - ram.Maximum:N0} bytes. Reduce the number or size of tags.");
+            if (projectArchiveBytes < 0 || projectArchiveBytes > flash.Used)
+                throw new InvalidDataException("The measured program size is inconsistent with the stored project. Rebuild before downloading.");
             IReadOnlyList<ArduinoProgramFile> files;
             if (esp32Core is { } core)
             {
@@ -129,10 +150,10 @@ internal sealed partial class ArduinoCliProvider
                 files = [await SaveProgramFileAsync(Path.Combine(output, $"{SketchName}.ino.hex"), $"{saved}.hex", cancellationToken)
                     .ConfigureAwait(false)];
             }
-            progress?.Report($"Program storage: {flash.Used:N0} of {flash.Maximum:N0} bytes.");
-            progress?.Report($"Static RAM: {ram.Used:N0} of {ram.Maximum:N0} bytes.");
+            var artifact = new NativeBuildArtifact(tools, fqbn, files, esp32Core, flash.Used, flash.Maximum, ram.Used, ram.Maximum);
+            if (progress is not null) artifact.ReportMemory(progress, projectArchiveBytes);
             retained = true;
-            return new(tools, fqbn, files, esp32Core, flash.Used, flash.Maximum, ram.Used, ram.Maximum);
+            return artifact;
         }
         finally
         {
@@ -253,11 +274,36 @@ internal sealed partial class ArduinoCliProvider
                 if (!section.TryGetProperty("name", out var label) || label.GetString() != name ||
                     !section.TryGetProperty("size", out var size) || !size.TryGetInt32(out var used)) continue;
                 if ((section.TryGetProperty("max_size", out var max) || section.TryGetProperty("maxSize", out max)) &&
-                    max.TryGetInt32(out var limit) && limit > 0 && used >= 0 && used <= limit)
+                    max.TryGetInt32(out var limit) && limit > 0 && used >= 0)
                     return new(used, limit);
             }
             return null;
         }
+    }
+
+    private static InvalidDataException FlashOverflow(int? excess, int projectArchiveBytes)
+    {
+        var amount = excess switch { null => "", 1 => " by 1 byte", _ => $" by {excess:N0} bytes" };
+        var advice = projectArchiveBytes > 0
+            ? "Clear Store Project In Download or reduce the program size."
+            : "Reduce the program size or choose a larger board.";
+        return new($"The program exceeds available flash{amount}. {advice}");
+    }
+
+    private static void CheckFlashFailure(ToolResult result, int projectArchiveBytes)
+    {
+        // Arduino CLI omits executable_sections_size on a failed size check.
+        // Use its compiler output for the diagnostic only, never to accept an image.
+        var error = ToolError(result);
+        var size = Regex.Match(result.Output, @"Sketch uses (\d+) bytes [^\r\n""]*?program storage space\. Maximum is (\d+) bytes");
+        if (size.Success && int.TryParse(size.Groups[1].Value, out var used) &&
+            int.TryParse(size.Groups[2].Value, out var maximum) && maximum > 0 && used > maximum)
+            throw FlashOverflow(used - maximum, projectArchiveBytes);
+        if (error.Contains("text section exceeds available space", StringComparison.OrdinalIgnoreCase) ||
+            error.Contains("region `text' overflowed", StringComparison.OrdinalIgnoreCase) ||
+            error.Contains("region 'text' overflowed", StringComparison.OrdinalIgnoreCase) ||
+            error.Contains("app partition is too small", StringComparison.OrdinalIgnoreCase))
+            throw FlashOverflow(null, projectArchiveBytes);
     }
 
     private static bool SameCore(ArduinoCoreRelease core, ToolchainBoardDetails board) =>

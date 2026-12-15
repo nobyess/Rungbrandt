@@ -20,6 +20,7 @@ internal static class Program
             ("ESP32 layouts expose only their physical GPIOs with the correct capabilities", BoardPinoutCases.Esp32Layouts),
             ("ESP32 layouts enforce shift pin roles and identify Wi-Fi and USB builds", BoardPinoutCases.Esp32NativeBuilds),
             ("C3 and S3 layouts protect reserved pins and build with their own GPIO numbers", BoardPinoutCases.C3AndS3Layouts),
+            ("Lite storage reports oversized archives and leaves the choice to the user", NativeArchiveCases.LiteFlash),
             ("Mega archives address flash beyond 64 KiB", NativeArchiveCases.MegaFlash),
             ("Board headers support rows, rotated matrices and shared signals", BoardPinoutCases.HeaderGeometry),
             ("Virtual Machine is simulator-only and legacy settings survive a Native Code switch", ProjectCases.BuildSystemAvailability),
@@ -66,7 +67,7 @@ internal static class Program
             ("SW uses maintained BOOL writes and ordinary contact code across runtimes", SwitchCases.MaintainedSwitch),
             ("Native Nano builds preserve typed watches and identify the exact generated project", NativeCases.CompileNano),
             ("Native ESP32 builds preserve profile identity, target mappings, and shared arithmetic", NativeCases.CompileEsp32),
-            ("Native archives recover build identity and omit local editor settings", NativeArchiveCases.RoundTrip)
+            ("RBP archives recover build identity and omit local editor settings", NativeArchiveCases.RoundTrip)
         ];
         if (args is ["--firmware"])
             cases = [.. cases, ("Host firmware decodes and scans .NET-generated images", FirmwareCases.RunHostDecoder),

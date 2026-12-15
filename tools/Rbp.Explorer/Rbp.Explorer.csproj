@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Rbp.Explorer</AssemblyName>
+    <Product>RBP Explorer</Product>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>Explorer.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Rbp.Client/Rbp.Client.csproj" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
+    <EmbeddedResource Include="$(ApplicationIcon)" LogicalName="Rbp.Explorer.ico" />
+    <!-- Share the compact theme without pulling in the editor, its runtime or the protocol server. -->
+    <Compile Include="../../src/LadderEditor/ShellStyle.cs" Link="ShellStyle.cs" />
+    <Compile Include="../../src/LadderEditor/Ui.cs" Link="Ui.cs" />
+  </ItemGroup>
+</Project>
