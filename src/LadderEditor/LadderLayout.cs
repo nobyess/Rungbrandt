@@ -60,6 +60,7 @@ internal sealed class LadderLayout
         IReadOnlyList<OperandReadout> Rows, string? TagComment)> _operands = [];
     private readonly HashSet<Guid> _coilBranches = [];
 
+    public double MinimumWidth { get; }
     public double Width { get; }
     public double Height { get; }
     public double LeftRail => RailStart;
@@ -87,7 +88,9 @@ internal sealed class LadderLayout
     public LadderLayout(LadderProject project, Routine routine, double viewportWidth)
     {
         foreach (var rung in routine.Rungs) Measure(rung.Body);
-        Width = Math.Max(viewportWidth, RailStart + RailEnd + Math.Max(244, routine.Rungs.Select(rung => _paths[rung.Body.Id].Width).DefaultIfEmpty().Max()));
+        var widestPath = routine.Rungs.Select(rung => _paths[rung.Body.Id].Width).DefaultIfEmpty().Max();
+        MinimumWidth = RailStart + RailEnd + Math.Max(244, widestPath);
+        Width = Math.Max(viewportWidth, MinimumWidth);
         var top = RungInset;
         for (var i = 0; i < routine.Rungs.Count; i++)
         {

@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Primitives.PopupPositioning;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -94,23 +95,21 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
         _canvas.PastePressed += async () => await PasteSelectionAsync();
         DetachedFromVisualTree += (_, _) =>
         {
+            _pendingZoomOffset = null;
             ClosePicker();
             CloseValueEditor();
         };
-        var surface = new Grid { Children = { _canvas, _valueOverlay } };
+        _zoomLayer.Child = new Grid { Children = { _canvas, _valueOverlay } };
         _scroll = new ScrollViewer
         {
             // The canvas spans every rung. Reveal the active field or cursor instead of the whole canvas on focus.
             BringIntoViewOnFocusChange = false,
-            Content = surface, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto
+            Content = _zoomLayer, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto
         };
+        _scroll.AddHandler(PointerWheelChangedEvent, OnZoomWheel, RoutingStrategies.Tunnel);
         _scroll.PropertyChanged += (_, args) =>
         {
-            if (args.Property == ScrollViewer.ViewportProperty)
-            {
-                _canvas.SetViewport(_scroll.Viewport.Width);
-                PositionValueEditor();
-            }
+            if (args.Property == ScrollViewer.ViewportProperty) UpdateZoom();
             if (args.Property == ScrollViewer.OffsetProperty || args.Property == ScrollViewer.ViewportProperty)
                 _host.QueueWatchRefresh();
         };
@@ -168,6 +167,7 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
         _canvas.SetDocument(Document, Routine, _host.ProjectDiagnostics
             .Where(diagnostic => diagnostic.Level == DiagnosticLevel.Error && diagnostic.Routine?.Id == _routineId)
             .Select(diagnostic => diagnostic.Rung?.Id).OfType<Guid>());
+        UpdateZoom();
         _liveValues = null;
         ShowSimulation();
         RefreshLiveValues();
@@ -199,7 +199,7 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
     public IReadOnlyList<LiveReference> VisibleLiveReferences()
     {
         if (!_host.IsProjectOnline || _host.Downloading) return [];
-        var rungs = _canvas.VisibleRungs(_scroll.Offset.Y, _scroll.Viewport.Height);
+        var rungs = _canvas.VisibleRungs(_scroll.Offset.Y / ZoomScale, _scroll.Viewport.Height / ZoomScale);
         if (_liveValues is null || !_watchedRungs.SequenceEqual(rungs))
         {
             _watchedRungs = rungs;
@@ -1297,6 +1297,9 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
         if (items.Length == 0) return;
         var menu = new ContextMenu
         {
+            // The zoom layer uses fractional coordinates. Round the popup to device
+            // pixels so a subpixel height difference cannot trigger a scroll arrow.
+            UseLayoutRounding = true,
             ItemsSource = items,
             Placement = PlacementMode.AnchorAndGravity,
             PlacementRect = new Rect(position, new Size(1, 1)),
@@ -1483,10 +1486,15 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
     private void Reveal(Guid rung, Guid? instruction = null) => Dispatcher.UIThread.Post(() =>
     {
         if (_canvas.RungBounds(rung) is not { } bounds) return;
+        // A cross-reference may open a cached routine at a new zoom level.
+        // Use the updated scroll extent and give that navigation priority.
+        _pendingZoomOffset = null;
+        bounds = ScaledBounds(bounds);
         var offset = _scroll.Offset;
         var viewport = _scroll.Viewport;
         if (instruction is Guid id && _canvas.InstructionBounds(id) is { } selected)
         {
+            selected = ScaledBounds(selected);
             if (selected.Left < offset.X || selected.Right > offset.X + viewport.Width)
                 offset = offset.WithX(Math.Clamp(selected.Left - 5, 0, Math.Max(0, _scroll.Extent.Width - viewport.Width)));
             if (bounds.Height > viewport.Height) bounds = selected;
@@ -1494,5 +1502,5 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
         if (bounds.Top < offset.Y || bounds.Bottom > offset.Y + viewport.Height)
             offset = offset.WithY(Math.Clamp(bounds.Top - 5, 0, Math.Max(0, _scroll.Extent.Height - viewport.Height)));
         _scroll.Offset = offset;
-    });
+    }, DispatcherPriority.Loaded);
 }

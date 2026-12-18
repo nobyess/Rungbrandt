@@ -38,6 +38,8 @@ public sealed partial class MainWindow : Window
         TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center
     };
     private readonly Border _workspaceHeader;
+    private readonly LadderZoomControls _ladderZoom;
+    internal int? ZoomChoice { get; private set; }
     private readonly Button _showPrivateTags;
     private readonly Button _showLadder;
     private readonly Border _workspaceHeaderAction = new()
@@ -112,21 +114,25 @@ public sealed partial class MainWindow : Window
         !BuildSummaryVersions().SequenceEqual(_savedBuildVersions) || _buildTargetView?.HasPendingWifiSettings == true;
 
     public MainWindow(string? path = null) : this(path, SimulatorStorage.DefaultPath, RibbonFavorites.DefaultPath,
-        RecentProjects.DefaultPath, ToolchainSettingsStore.DefaultPath, FirstRunNotice.DefaultPath) { }
+        RecentProjects.DefaultPath, ToolchainSettingsStore.DefaultPath, FirstRunNotice.DefaultPath, LadderZoomSettings.DefaultPath) { }
 
     internal MainWindow(string? path, string simulatorStoragePath) : this(path, simulatorStoragePath,
         Path.Combine(Path.GetDirectoryName(Path.GetFullPath(simulatorStoragePath))!, "ribbon-favorites.json"),
         Path.Combine(Path.GetDirectoryName(Path.GetFullPath(simulatorStoragePath))!, "recent-projects.json"),
         Path.Combine(Path.GetDirectoryName(Path.GetFullPath(simulatorStoragePath))!, "build-tools.json"),
-        Path.Combine(Path.GetDirectoryName(Path.GetFullPath(simulatorStoragePath))!, "first-run-notice.txt")) { }
+        Path.Combine(Path.GetDirectoryName(Path.GetFullPath(simulatorStoragePath))!, "first-run-notice.txt"),
+        Path.Combine(Path.GetDirectoryName(Path.GetFullPath(simulatorStoragePath))!, "ladder-zoom.json")) { }
 
     private MainWindow(string? path, string simulatorStoragePath, string ribbonFavoritesPath, string recentProjectsPath,
-        string toolchainSettingsPath, string noticePath)
+        string toolchainSettingsPath, string noticePath, string zoomSettingsPath)
     {
         _simulatorStoragePath = simulatorStoragePath;
         Favorites = new(ribbonFavoritesPath);
         _recentProjects = new(recentProjectsPath);
         Toolchains = new(toolchainSettingsPath);
+        var zoomSettings = new LadderZoomSettings(zoomSettingsPath);
+        var initialZoom = zoomSettings.Load();
+        ZoomChoice = initialZoom;
         using (var icon = typeof(MainWindow).Assembly.GetManifestResourceStream("LadderEditor.XicContact.ico"))
         {
             if (icon is not null) Icon = new WindowIcon(icon);
@@ -242,7 +248,7 @@ public sealed partial class MainWindow : Window
         });
         ShellStyle.Command(_sidebarDisconnect, "Disconnect", ShellIcon.Disconnect);
         _sidebarActions = ShellStyle.SidebarControllerActions(_sidebarControllerHeader, _sidebarModeCommand, _sidebarDisconnect);
-        _sidebarChevron = ShellStyle.SidebarChevron(_sidebarControllerMode);
+        _sidebarChevron = ShellStyle.DownChevron(_sidebarControllerMode);
         _sidebarControllerToggle = ShellStyle.SidebarControllerHeader(Ui.Row(_sidebarControllerMode, _sidebarChevron),
             () => SetSidebarActionsExpanded(!_sidebarActions.IsVisible));
         _sidebarControllerToggle.Padding = new Thickness(5, 6, 9, 6);
@@ -264,7 +270,7 @@ public sealed partial class MainWindow : Window
         split.Place(ShellStyle.Sidebar(sidebar), 0);
         var workspace = Ui.Grid("*", "Auto,*");
         sidebar.RowDefinitions[0].SharedSizeGroup = workspace.RowDefinitions[0].SharedSizeGroup = "PaneHeaders";
-        var header = Ui.Grid("Auto,*,Auto");
+        var header = Ui.Grid("Auto,*,Auto", "*,Auto");
         header.MinHeight = 29;
         header.ColumnDefinitions[0].SharedSizeGroup = header.ColumnDefinitions[2].SharedSizeGroup = "HeaderSides";
         _showLadder = Ui.Button("Ladder", () => SwitchRoutinePage(PageKind.Ladder));
@@ -272,12 +278,19 @@ public sealed partial class MainWindow : Window
         _showLadder.Margin = new Thickness(0, 0, 12, 0);
         _showLadder.HorizontalAlignment = HorizontalAlignment.Left;
         _showLadder.IsVisible = false;
+        _ladderZoom = new LadderZoomControls(choice => ChangeZoom(choice), direction => StepZoom(direction))
+        {
+            Margin = _showLadder.Margin, HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Center, IsVisible = false
+        };
         _showPrivateTags = Ui.Button("Private Tags", () => SwitchRoutinePage(PageKind.PrivateTags));
         ShellStyle.Command(_showPrivateTags, "Private Tags", ShellIcon.Tag);
         header.Place(_showLadder, 0);
+        header.Place(_ladderZoom, 0);
         header.Place(_pageTitle, 1);
         header.Place(_workspaceHeaderAction, 2);
         _workspaceHeader = ShellStyle.Band(header, new Thickness(FrameInset), new Thickness(0));
+        _workspaceHeader.SizeChanged += (_, _) => ArrangeRoutineHeader();
         Grid.SetIsSharedSizeScope(_workspaceHeader, true);
         workspace.Place(_workspaceHeader, 0);
         workspace.Place(_workspace, 0, 1);
@@ -336,6 +349,7 @@ public sealed partial class MainWindow : Window
             _toolDiscoveryLifetime.Dispose();
             DisconnectController();
             _simulator?.Dispose();
+            if (ZoomChoice != initialZoom) zoomSettings.Save(ZoomChoice);
         };
         _controllerMonitor.Tick += (_, _) => RefreshSimulation();
 
@@ -425,6 +439,16 @@ public sealed partial class MainWindow : Window
 
     private void OnShortcut(object? sender, KeyEventArgs args)
     {
+        if (_workspace.Content is LadderView && (args.KeyModifiers == KeyModifiers.Control ||
+            args.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) && args.Key == Key.OemPlus))
+        {
+            switch (args.Key)
+            {
+                case Key.OemPlus or Key.Add: StepZoom(1); args.Handled = true; return;
+                case Key.OemMinus or Key.Subtract: StepZoom(-1); args.Handled = true; return;
+                case Key.D0 or Key.NumPad0: ChangeZoom(100); args.Handled = true; return;
+            }
+        }
         if (args.Key == Key.F1 && args.KeyModifiers == KeyModifiers.None)
         {
             args.Handled = true;
@@ -439,6 +463,24 @@ public sealed partial class MainWindow : Window
             args.Handled = true;
             break;
         }
+    }
+
+    internal void StepZoom(int direction, Point? pointer = null)
+    {
+        if (_workspace.Content is LadderView ladder)
+            ChangeZoom(LadderZoom.Step(ladder.ZoomScale, direction), pointer);
+    }
+
+    private void ChangeZoom(int? choice, Point? pointer = null)
+    {
+        if (ZoomChoice == choice || _workspace.Content is not LadderView { CanZoom: true } ladder) return;
+        ZoomChoice = choice;
+        ladder.UpdateZoom(pointer);
+    }
+
+    internal void UpdateZoomReadout(LadderView ladder)
+    {
+        if (_workspace.Content == ladder) _ladderZoom.Update(ZoomChoice, LadderZoom.Percent(ladder.ZoomScale));
     }
 
     private TextBox? ClipboardTextBox => _clipboardTextBox is { IsEffectivelyVisible: true } text && GetTopLevel(text) == this
@@ -743,8 +785,23 @@ public sealed partial class MainWindow : Window
         _workspaceHeaderAction.Child = action;
         _workspaceHeaderAction.IsVisible = action is not null;
         _showLadder.IsVisible = _activePage?.Kind == PageKind.PrivateTags;
+        _ladderZoom.IsVisible = _workspace.Content is LadderView;
+        ArrangeRoutineHeader();
+        if (_workspace.Content is LadderView ladder) ladder.UpdateZoom();
         UpdateWorkspaceHeaderDivider();
         _workspaceHeader.IsVisible = _pageTitle.Text is not null;
+    }
+
+    private void ArrangeRoutineHeader()
+    {
+        // A wide sidebar can leave too little room for the title between the two actions.
+        var stacked = _ladderZoom.IsVisible && _workspaceHeader.Bounds.Width is > 0 and < 480;
+        Grid.SetRow(_ladderZoom, stacked ? 1 : 0);
+        Grid.SetRow(_workspaceHeaderAction, stacked ? 1 : 0);
+        Grid.SetColumn(_workspaceHeaderAction, stacked ? 0 : 2);
+        Grid.SetColumnSpan(_workspaceHeaderAction, stacked ? 3 : 1);
+        Grid.SetColumnSpan(_ladderZoom, stacked ? 3 : 1);
+        _pageTitle.Margin = stacked ? new Thickness(0, 0, 0, 4) : default;
     }
 
     private void UpdateWorkspaceHeaderDivider()

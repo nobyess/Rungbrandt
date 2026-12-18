@@ -169,11 +169,24 @@ internal sealed partial class LadderSurface : TemplatedControl, Avalonia.Renderi
         ? layout.Rungs.Where(rung => rung.Band.Bottom > top && rung.Band.Top < top + height).Select(rung => rung.Rung).ToArray()
         : [];
 
-    public void SetViewport(double width)
+    internal double MinimumWidth => _layout?.MinimumWidth ?? 0;
+    internal bool IsPointerBusy => _junctionDrag is not null || _momentaryPress is not null;
+
+    // Stretch the rails to fill spare space. A right-aligned output can move
+    // within its rung as a result, so keep the pointer on the same instruction.
+    internal Point SetViewport(double width, Point anchor)
     {
-        if (Math.Abs(width - _viewportWidth) < 0.5) return;
         _viewportWidth = width;
+        if (_layout is not { } previous || Math.Abs(Math.Max(width, previous.MinimumWidth) - previous.Width) < 0.001)
+            return anchor;
         Relayout();
+        var hit = previous.Instructions.FirstOrDefault(shape =>
+            shape.Bounds.Contains(anchor) || shape.TagCommentArea?.Contains(anchor) == true);
+        if (hit is not null && InstructionBounds(hit.Instruction.Id) is { } moved)
+            return new Point(anchor.X + moved.X - hit.Bounds.X, anchor.Y + moved.Y - hit.Bounds.Y);
+        var rung = previous.Rungs.FirstOrDefault(shape => shape.Band.Contains(anchor));
+        return rung is not null && RungBounds(rung.Rung.Id) is { } band
+            ? anchor.WithY(anchor.Y + band.Bottom - rung.Band.Bottom) : anchor;
     }
 
     public void Select(Guid rung, Guid path, int slot, IReadOnlySet<Guid> selection, BranchTarget? branchTarget, int? rungSlot)

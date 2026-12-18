@@ -10,6 +10,7 @@
     <ProjectReference Include="../../src/LadderEditor.Core/LadderEditor.Core.csproj" />
     <Compile Include="../../src/LadderEditor/BuiltInExamples.cs" Link="BuiltInExamples.cs" />
     <Compile Include="../../src/LadderEditor/FirstRunNotice.cs" Link="FirstRunNotice.cs" />
+    <Compile Include="../../src/LadderEditor/LadderZoom.cs" Link="LadderZoom.cs" />
     <Compile Include="../../src/LadderEditor/ManualHelp.cs" Link="ManualHelp.cs" />
     <EmbeddedResource Include="../../docs/manual.html" LogicalName="manual.html" />
   </ItemGroup>

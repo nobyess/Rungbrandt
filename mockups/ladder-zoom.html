@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rungbrandt — Ladder zoom</title>
+<style>
+:root {
+  color-scheme:light dark;
+  --bar:light-dark(#f1f2f5,#1b1d22);
+  --ribbon:light-dark(#f9fbfd,#24272e);
+  --field:light-dark(#fff,#2c3037);
+  --line:light-dark(#cbd0d8,#3a3e47);
+  --hover:light-dark(#e5e8ee,#333740);
+  --ink:light-dark(#171921,#f4f6fb);
+  --mute:light-dark(#526173,#b3bdcb);
+  --blue:light-dark(#126896,#85ceff);
+  --edge:light-dark(#146fa3,#43b5ff);
+  --sel:light-dark(#246294,#205d89);
+  --on:light-dark(#fff,#fff);
+  --canvas:light-dark(#fff,#000);
+  --current:light-dark(#e9f4fe,#000e18);
+  --wire:light-dark(#64707b,#969ca1);
+  --text:light-dark(#15191e,#fff);
+  --comment:light-dark(#146799,#82c7f7);
+  --mono:Consolas,'Lucida Console',ui-monospace,monospace;
+  background:light-dark(#fafbfd,#23262b);
+  font:13px/1.3 'Segoe UI',system-ui,sans-serif;
+  color:var(--ink);
+}
+body {margin:0}
+#ladder-preview {padding:12px;max-width:990px;margin:0 auto;container-type:inline-size}
+*,*::before,*::after {box-sizing:border-box}
+[hidden] {display:none}
+button,select {font:inherit;color:inherit}
+button {padding:0;border:none;background:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:disabled {opacity:.42;cursor:default}
+.window {overflow:hidden;position:relative;background:var(--bar);border:1px solid var(--line);border-radius:7px}
+.head {display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;padding:8px}
+h2 {font:600 15px/1.3 'Segoe UI',system-ui,sans-serif;margin:0;white-space:nowrap}
+.zoom {display:flex;align-items:center;gap:4px}
+.head svg,.tabs svg {width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.head button,.combo {border-radius:4px;border:1px solid var(--line);background:var(--field);min-height:29px;padding:4px 7px}
+.head button:enabled:hover,.combo:hover,.tabs button:hover,.demo button:hover {background:var(--hover)}
+.combo {position:relative;display:flex;align-items:center;justify-content:space-between;gap:5px;font-variant-numeric:tabular-nums;min-width:98px}
+.combo select {position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.combo:focus-within {outline:2px solid var(--edge);outline-offset:1px}
+.combo svg {width:13px}
+.combo span {flex:1;text-align:center}
+.tag-wrap {justify-self:end;position:relative;display:flex}
+#private {position:absolute;z-index:4;top:calc(100% + 5px);right:0;width:203px;background:var(--field);border:1px solid var(--line);border-radius:5px;padding:10px}
+#private div {display:flex;justify-content:space-between;gap:12px;margin-top:7px}
+#private div span {color:var(--mute);font-family:var(--mono)}
+.tabs {display:flex;align-items:center;justify-content:center;gap:1px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:0 5px}
+.tabs button {padding:5px 8px 6px;border-radius:3px 3px 0 0;font-size:12.5px;gap:4px}
+.tabs svg {color:var(--blue);width:14px;height:14px}
+.tabs button[aria-pressed=true] {box-shadow:inset 0 -2px var(--edge);background:var(--ribbon);font-weight:600}
+.tools {display:flex;gap:0;justify-content:center;align-items:stretch;background:var(--ribbon);border-bottom:1px solid var(--line);padding:5px 2px;min-height:52px}
+.tools > span {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:61px;font:12px/1.1 var(--mono)}
+.tools svg {width:24px;height:19px;stroke:var(--blue);fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.tools i {width:1px;margin:0 5px;background:var(--line)}
+.stage {display:flex;flex-direction:column;height:350px;background:var(--canvas)}
+.view {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
+.view::-webkit-scrollbar {height:12px;width:12px;background:var(--ribbon)}
+.view::-webkit-scrollbar-thumb {background:var(--wire);border:2px solid var(--ribbon);border-radius:6px}
+#wires {display:block;max-width:none;user-select:none}
+#wires .wire {fill:none;stroke:var(--wire);stroke-width:1.5;stroke-linecap:square}
+#wires .mark {fill:none;stroke:var(--text);stroke-width:1.65}
+#wires text {font:14px var(--mono);fill:var(--text)}
+#wires .comment {fill:var(--comment);font:13px 'Segoe UI',system-ui,sans-serif}
+#wires .no {fill:var(--on);font:600 12px var(--mono)}
+#wires .timer {font:13px var(--mono)}
+.hint {background:var(--bar);border-top:1px solid var(--line);padding:7px 10px;font-size:12px;color:var(--mute);display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.hint span:last-child {color:var(--blue);font-variant-numeric:tabular-nums}
+.demo,.demo > div {display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.demo {padding-top:12px;font-size:13px}
+.demo > div {gap:2px;padding:3px;background:var(--bar);border-radius:6px;border:1px solid var(--line)}
+.demo button {padding:5px 10px;border-radius:4px}
+.demo button[aria-pressed=true] {background:var(--sel);color:var(--on);font-weight:600}
+@container (max-width:620px) {
+  .tabs button {padding-inline:6px}
+  .tabs button:nth-child(n+7) {display:none}
+  .tools > span {width:53px}
+}
+@container (max-width:475px) {
+  .head {grid-template-columns:1fr auto;padding:7px}
+  .head h2 {grid-row:1;grid-column:1/-1;text-align:center}
+  .tabs button:nth-child(n+5),.tools > span:nth-of-type(n+6) {display:none}
+  .head button {padding-inline:5px}
+  #tags svg {display:none}
+  .combo {min-width:88px}
+  .hint {justify-content:center}
+}
+@media(pointer:coarse) {
+  .head button,.combo,.tabs button,.demo button {min-width:44px;min-height:44px}
+  .combo {width:90px}
+}
+@container (max-width:303px) {
+  .head {grid-template-columns:1fr 1fr}
+  .head h2 {grid-column:1;justify-self:start}
+  .tag-wrap {grid-row:1;grid-column:2}
+  .zoom {grid-column:1/-1;justify-content:center}
+}
+</style>
+<div id="ladder-preview">
+  <div class="window" aria-label="Rungbrandt ladder zoom preview">
+    <div class="head">
+      <div class="zoom" role="group" aria-label="Ladder zoom">
+        <button type="button" data-step="-1" title="Zoom out" aria-label="Zoom out">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg>
+        </button>
+        <div class="combo">
+          <span aria-hidden="true" id="readout">Fit · 100%</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>
+          <select aria-label="Ladder zoom level" title="Choose a zoom level or Fit to Width. Ctrl+0 resets to 100%.">
+            <option value="fit">Fit to Width</option>
+            <option value="50">50%</option>
+            <option value="75">75%</option>
+            <option value="90">90%</option>
+            <option value="100">100%</option>
+            <option value="125">125%</option>
+            <option value="150">150%</option>
+            <option value="200">200%</option>
+          </select>
+        </div>
+        <button type="button" data-step="1" title="Zoom in" aria-label="Zoom in">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg>
+        </button>
+      </div>
+      <h2>Routine · Main</h2>
+      <div class="tag-wrap">
+        <button type="button" id="tags" aria-expanded="false" aria-controls="private">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2h7l7 7-6 6-8-8z"/><circle cx="4.6" cy="5.2" r=".65"/></svg>
+          Private Tags
+        </button>
+        <div id="private" hidden>
+          <b>Private Tags · Main</b>
+          <div>ProofTimer <span>TIMER</span></div>
+          <div>Fan_Alarm <span>BOOL</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="ribbon" aria-label="Instruction ribbon">
+      <div class="tabs" role="group" aria-label="Instruction category"></div>
+      <div class="tools"></div>
+    </div>
+    <div class="stage">
+      <div class="view" role="region" aria-label="Supply fan ladder diagram">
+        <svg id="wires" role="img" aria-label="Three rungs with a fan command, a proof timer and a latched alarm"></svg>
+      </div>
+    </div>
+    <div class="hint" role="status" aria-live="polite"></div>
+  </div>
+  <div class="demo" role="group" aria-label="Preview rung length">
+    <span>Rung length</span>
+    <div>
+      <button type="button" data-len="short">Short</button>
+      <button type="button" data-len="normal" aria-pressed="true">Standard</button>
+      <button type="button" data-len="long">Extra long</button>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const theme = new URLSearchParams(location.search).get('theme');
+  if (theme === 'light' || theme === 'dark') document.documentElement.style.colorScheme = theme;
+  const root = document.getElementById('ladder-preview');
+  const find = s => root.querySelector(s);
+  const view = find('.view'), canvas = find('#wires'), zoom = find('select');
+  const sampleButtons = Array.from(root.querySelectorAll('[data-len]'));
+  const stepButtons = Array.from(root.querySelectorAll('[data-step]'));
+  const samples = {
+    short: ['Fan_Request', '/Overload'],
+    normal: ['Fan_Request', 'Auto_Mode', 'Damper_Open', '/Overload'],
+    long: ['Fan_Request', 'Auto_Mode', 'Damper_Open', 'Flow_OK', 'Drive_Ready', 'Zone_Enable', '/High_Temp', '/Fan_Fault', '/Overload']
+  };
+  const categories = {
+    Favorites: 'XIC XIO | OTE OTL OTU | ONS MOV | TON',
+    Rung: 'Add Branch | Insert Extend Remove',
+    Logic: 'XIC XIO | OTE OTL OTU | ONS OSF SW',
+    Data: 'MOV | SRI SRO',
+    Compare: 'EQU NEQ | LES LEQ GRT GEQ',
+    Math: 'ADD SUB MUL DIV | MOD ABS SCP',
+    Timers: 'TON TOF RTO | RES',
+    Counters: 'CTU CTD | RES',
+    Process: 'PID SEQ',
+    Interface: 'BTN SW'
+  };
+  const iconPaths = {
+    XIC:'M1 10H8M8 3V17M16 3V17M16 10H23',
+    XIO:'M1 10H8M8 3V17M16 3V17M16 10H23M6 18L18 2',
+    OTE:'M1 10H6M18 10H23M9 3Q2 10 9 17M15 3Q22 10 15 17',
+    ONS:'M1 12H6L10 4 15 16 18 9H23',
+    OSF:'M1 4H11V15H22M16 8L19 11 22 8M19 4V11',
+    MOV:'M3 10H20M14 4L20 10 14 16',
+    TON:'M12 4V2M9 2H15M12 7V11L15 13M19 11A7 7 0 1 0 5 11A7 7 0 1 0 19 11',
+    Add:'M2 4H12M2 10H12M2 16H12M15 10H23M19 6V14',
+    Branch:'M1 4H23M6 4V16H18V4M15 12H21M18 9V15',
+    Insert:'M3 4H21V16H3ZM8 10H16M12 6V14',
+    Extend:'M2 4H14M5 4V11H15M10 16H22M19 13L22 16 19 19',
+    Remove:'M5 10H19',ADD:'M5 10H19M12 3V17',SUB:'M5 10H19',
+    MUL:'M6 4L18 16M18 4L6 16',DIV:'M5 10H19M12 5V5.5M12 15V15.5',
+    EQU:'M5 7H19M5 13H19',NEQ:'M5 7H19M5 13H19M16 3L8 17',
+    GRT:'M7 3L17 10 7 17',LES:'M17 3L7 10 17 17',
+    GEQ:'M7 2L17 8 7 14M6 18H18',LEQ:'M17 2L7 8 17 14M6 18H18',
+    BTN:'M17 10A5 5 0 1 1 7 10A5 5 0 1 1 17 10M20 10A8 8 0 1 1 4 10A8 8 0 1 1 20 10',
+    SW:'M7 5H17A5 5 0 0 1 17 15H7A5 5 0 0 1 7 5M10 10A3 3 0 1 1 4 10A3 3 0 1 1 10 10',
+    RES:'M4 9A8 8 0 1 1 6 15M4 3V9H10',CTU:'M5 10L12 3 19 10M12 3V17',CTD:'M5 10L12 17 19 10M12 3V17',
+    SRI:'M3 10H15M11 6L15 10 11 14M20 3V17',SRO:'M21 10H9M13 6L9 10 13 14M4 3V17',
+    SEQ:'M2 16H8V10H15V4H22',PID:'M2 16V4H7Q9 16 13 10T22 8'
+  };
+  iconPaths.OTL = iconPaths.OTE+'M11 7V13H14';
+  iconPaths.OTU = iconPaths.OTE+'M10 7V11A2 2 0 1 0 14 11V7';
+  iconPaths.TOF = iconPaths.RTO = iconPaths.TON;
+  const clamp = (x, lo, hi) => Math.min(hi,Math.max(lo,x));
+  const tagBtn = find('#tags'), tagPanel = find('#private');
+  let mode = 'fit', sample = 'normal', category = 'Favorites', scale = 1;
+  let barWidth = 0, oldWidth = 0;
+  const NS = 'http://www.w3.org/2000/svg';
+  function svg(parent,name,attrs,label) {
+    const node = document.createElementNS(NS,name);
+    for(const [k,v] of Object.entries(attrs)) node.setAttribute(k,v);
+    if(label != null) node.textContent=label;
+    parent.appendChild(node);
+    return node;
+  }
+  function palette(){
+    const tools = find('.tools');
+    tools.replaceChildren();
+    for(const tab of find('.tabs').children)tab.setAttribute('aria-pressed',String(tab.dataset.tab === category));
+    for (const op of categories[category].split(' ')){
+      if(op==='|'){tools.append(document.createElement('i'));continue;}
+      const item=document.createElement('span');
+      const graphic=svg(item,'svg',{viewBox:'0 0 24 20','aria-hidden':'true'});
+      svg(graphic,'path',{d:iconPaths[op]||'M3 3H21V17H3ZM7 7H17M7 12H12'});
+      item.append(op);
+      tools.append(item);
+    }
+  }
+  for(const name of Object.keys(categories)){
+    const tab=document.createElement('button');
+    tab.type='button';tab.dataset.tab=name;
+    if(name==='Favorites'){
+      const star=svg(tab,'svg',{viewBox:'0 0 16 16','aria-hidden':'true'});
+      svg(star,'path',{d:'M8 1L10 6 15 6 11 9.5 12.4 15 8 12 3.6 15 5 9.5 1 6 6 6Z'});
+    }
+    tab.append(name);
+    tab.onclick=()=>{category=name;palette();};
+    find('.tabs').append(tab);
+  }
+  function diagram(width,height){
+    canvas.replaceChildren();
+    const g = svg(canvas,'g',{transform:'scale('+scale+')'});
+    const left = 62, right = width-22;
+    const rect = (x,y,w,h,fill,rx=0,stroke='none')=>svg(g,'rect',{x,y,width:w,height:h,fill,rx,stroke});
+    const path = (d,cls='wire')=>svg(g,'path',{d,class:cls});
+    const label = (x,y,t,cls='',anchor='middle') => svg(g,'text',{x,y,class:cls,'text-anchor':anchor},t);
+    const dot = (x,y) => svg(g,'circle',{cx:x,cy:y,r:2.2,fill:'var(--wire)'});
+    const wire = (x,y,end)=>path('M'+x+' '+y+'H'+end);
+    function contact(x,y,tag){
+      const nc=tag.startsWith('/');
+      label(x,y-15,nc?tag.slice(1):tag);
+      path('M'+(x-8)+' '+(y-8)+'v16 M'+(x+8)+' '+(y-8)+'v16'+(nc?' M'+(x-10)+' '+(y+10)+'l20 -20':''),'mark');
+    }
+    function coil(x,y,tag){
+      label(x,y-15,tag);
+      path('M'+(x-5)+' '+(y-9)+'q-10 9 0 18 M'+(x+5)+' '+(y-9)+'q10 9 0 18','mark');
+    }
+    function chain(y,items,end,spacing=132){
+      let at=left;
+      items.forEach((tag,i)=>{
+        const x=left+75+i*spacing;
+        wire(at,y,x-8);contact(x,y,tag);at=x+8;
+      });
+      wire(at,y,end);
+    }
+    const out = right-83;
+    rect(0,6,width,90,'var(--current)');
+    path('M'+left+' 10V'+(height-8)+'M'+right+' 10V'+(height-8));
+    [66,164,259].forEach((y,i)=>{
+      rect(8,y-14,43,28,i===0?'var(--sel)':'transparent',4);
+      const number=label(29.5,y+4,'00'+(i+1),'no');
+      if(i!==0)number.style.fill='var(--text)';
+    });
+    [10,96,201,height-8].forEach(y=>dot(left,y));
+    const mid=(left+right)/2;
+    label(mid,28,'Start the supply fan when all conditions are met.','comment');
+    chain(66,samples[sample],out-10,119);
+    coil(out,66,'Fan_Command');wire(out+10,66,right);
+    label(mid,117,'Allow three seconds for run feedback.','comment');
+    const box=right-232;
+    chain(164,['Fan_Command','/Fan_Proven'],box);
+    rect(box,132,210,63,'var(--canvas)',4,'var(--wire)');
+    path('M'+(box+1)+' 153h208').style.stroke='var(--line)';
+    [['TON','ProofTimer'],['PRE','3000 ms'],['ACC','0 ms']].forEach(([key,val],i)=>{
+      const y=147+i*20;
+      label(box+9,y,key,'timer','start').style.fill='var(--blue)';
+      label(box+200,y,val,'timer','end');
+    });
+    wire(box+210,164,right);
+    label(mid,220,'Hold the alarm until reset.','comment');
+    const joint=left+24,merge=left+168,reset=left+246;
+    wire(left,259,joint);
+    path('M'+joint+' 259V312 M'+merge+' 259V312');
+    for(const [y,t] of [[259,'ProofTimer.DN'],[312,'Fan_Alarm']]){
+      wire(joint,y,left+88);contact(left+96,y,t);wire(left+104,y,merge);
+      dot(joint,y);dot(merge,y);
+    }
+    wire(merge,259,reset-8);contact(reset,259,'/Reset_Alarm');wire(reset+8,259,out-10);
+    coil(out,259,'Fan_Alarm');wire(out+10,259,right);
+  }
+  function readout(){
+    const pct=Math.round(scale*100);
+    const fit = mode==='fit';
+    const old = zoom.querySelector('[data-custom]');
+    if(old)old.remove();
+    if(!fit && !Array.from(zoom.options).some(o=>o.value===String(mode))){
+      const opt = new Option(mode+'%',String(mode));opt.dataset.custom='1';
+      const next=Array.from(zoom.options).find(o=>Number(o.value)>mode);
+      zoom.add(opt,next||null);
+    }
+    zoom.value=String(mode);
+    find('#readout').textContent = (fit ? 'Fit · ' : '') + pct + '%';
+    stepButtons[0].disabled=pct<=50;
+    stepButtons[1].disabled=pct>=200;
+    for(const b of sampleButtons)b.setAttribute('aria-pressed',String(sample===b.dataset.len));
+    const overflow = view.scrollWidth>view.clientWidth+1;
+    const info=find('.hint');
+    const left=document.createElement('span'),right=document.createElement('span');
+    left.textContent = fit ? 'Fit to Width'+(overflow?' · Minimum zoom':'') : 'Manual zoom';
+    right.textContent = (overflow?'Horizontal scroll  ·  ':'')+pct+'%';
+    info.replaceChildren(left,right);
+  }
+  // Measure every rung in ladder units. The timer sets the lower bound for the short example.
+  function render(anchor,reset=false) {
+    const natural = Math.max(570,244+119*samples[sample].length);
+    const height = 332;
+    const startWidth = view.clientWidth;
+    if(!startWidth)return;
+    const ax=anchor?anchor.x:startWidth/2,ay=anchor?anchor.y:view.clientHeight/2;
+    const focusY=(view.scrollTop+ay)/scale;
+    const focusX=(view.scrollLeft+ax)/scale;
+    const nearOutput=oldWidth>0 && focusX>oldWidth-210;
+    const atLeft=view.scrollLeft===0;
+    // Take a second pass if vertical scrolling changed the available width.
+    for(let pass=0;pass<2;pass++){
+      barWidth = view.clientWidth;
+      scale=mode==='fit'?clamp(barWidth/natural,0.75,1):mode/100;
+      const target = Math.max(barWidth,natural*scale);
+      canvas.style.width = target+'px';
+      canvas.style.height = (height*scale)+'px';
+      if(barWidth===view.clientWidth)break;
+    }
+    const width=Math.max(natural,barWidth/scale);
+    diagram(width,height);
+    const x=nearOutput?width-oldWidth+focusX:focusX;
+    view.scrollLeft=reset||(!anchor && atLeft)?0:x*scale-ax;
+    view.scrollTop=reset?0:focusY*scale-ay;
+    oldWidth=width;
+    readout();
+  }
+  function setMode(next,anchor){
+    mode=next;render(anchor);
+  }
+  function step(sign,anchor){
+    setMode(clamp(Math.round(100*scale)+sign*10,50,200),anchor);
+  }
+  stepButtons.forEach(b=>b.onclick=()=>step(Number(b.dataset.step)));
+  zoom.onchange=()=>setMode(zoom.value==='fit'?'fit':Number(zoom.value));
+  sampleButtons.forEach(b=>b.onclick=()=>{
+    sample=b.dataset.len;render(null,true);
+  });
+  view.addEventListener('wheel',e=>{
+    if(!(e.ctrlKey||e.metaKey)||!e.deltaY)return;
+    e.preventDefault();
+    const r=view.getBoundingClientRect();
+    step(e.deltaY<0?1:-1,{x:e.clientX-r.left,y:e.clientY-r.top});
+  },{passive:false});
+  function tags(open){tagPanel.hidden=!open;tagBtn.setAttribute('aria-expanded',String(open));}
+  tagBtn.onclick=()=>tags(tagPanel.hidden);
+  root.addEventListener('pointerdown',e=>{if(!e.target.closest('.tag-wrap'))tags(false);});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape')tags(false);
+    if(!(e.ctrlKey||e.metaKey)||!['+','=','-','0'].includes(e.key))return;
+    e.preventDefault();
+    if(e.key==='0')setMode(100);else step(e.key==='-'?-1:1);
+  });
+  palette();
+  render(null,true);
+  new ResizeObserver(() => { if (view.clientWidth !== barWidth) render(); }).observe(view);
+})();
+</script>
+</html>
