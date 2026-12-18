@@ -9,7 +9,7 @@ Rungbrandt is a Windows desktop environment for programming, testing, and monito
 >
 > Rungbrandt is provided as is, without warranty. To the extent permitted by law, the authors and contributors accept no liability for injury, damage, or loss resulting from its use. See the [MIT license](LICENSE).
 
-[Download the Windows beta](https://github.com/nobyess/Rungbrandt/releases/tag/v0.1.0-beta.1) · [Quick Start](docs/quick-start.md) · [Example projects](samples/)
+[Windows releases](https://github.com/nobyess/Rungbrandt/releases) · [Quick Start](docs/quick-start.md) · [Example projects](samples/)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/supply-fan-dark.png">
@@ -24,6 +24,8 @@ Both packages include the .NET runtime. Save projects outside the application fo
 
 - **Installer** — Run `Rungbrandt-<version>-win-x64-Setup.exe` to install for your Windows account. To update, close Rungbrandt and run the newer installer. The installer is unsigned and updates are manual.
 - **Portable ZIP** — Extract the entire ZIP to an empty folder and open `Rungbrandt.exe` there.
+
+To try unreleased changes, sign in to GitHub and open a successful push under [Development builds](https://github.com/nobyess/Rungbrandt/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush). Download the Windows x64 ZIP from the run summary. These builds expire after 30 days.
 
 ## Run from source
 

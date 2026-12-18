@@ -1,0 +1,62 @@
+name: Create release
+run-name: Release v${{ inputs.version }} from ${{ github.ref_name }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'New version without v (e.g. 0.2.0-beta.1 for a prerelease or 0.2.0 for stable)'
+        required: true
+        type: string
+      publish:
+        description: 'Publish immediately. Leave unchecked to create a draft for review.'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency: release-${{ inputs.version }}
+
+jobs:
+  checks:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+    with:
+      version: ${{ inputs.version }}
+
+  release:
+    needs: checks
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Download and verify this run's Windows packages
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name Rungbrandt-win-x64
+          stem="Rungbrandt-$VERSION-win-x64"
+          sha256sum --check "$stem.zip.sha256" "$stem-Setup.exe.sha256"
+
+      - name: Create GitHub release at the tested commit
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          tag="v$VERSION"
+          existing=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$tag" --jq '.[].ref')
+          if grep -Fxq "refs/tags/$tag" <<< "$existing"; then
+            echo "::error::Tag $tag already exists. Choose a new version."
+            exit 1
+          fi
+
+          flags=(--target "$GITHUB_SHA" --title "Rungbrandt $VERSION" --generate-notes)
+          if [[ "$VERSION" == *-* ]]; then flags+=(--prerelease --latest=false); fi
+          if [[ "$PUBLISH" != true ]]; then flags+=(--draft); fi
+          stem="Rungbrandt-$VERSION-win-x64"
+          url=$(gh release create "$tag" "${flags[@]}" \
+            "$stem-Setup.exe" "$stem-Setup.exe.sha256" "$stem.zip" "$stem.zip.sha256")
+          echo "### [Open Rungbrandt $VERSION on GitHub]($url)" >> "$GITHUB_STEP_SUMMARY"

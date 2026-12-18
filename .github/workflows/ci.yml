@@ -8,7 +8,12 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Windows package version without v (e.g. 0.1.0-beta.1)'
+        description: 'Build for review only. Enter a version without v (e.g. 0.2.0-beta.1)'
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      version:
         required: true
         type: string
 
@@ -53,13 +58,49 @@ jobs:
         run: dotnet run --project tests/LadderEditor.RegressionTests --configuration Release --no-build -- --firmware
       - name: Check Arduino tool discovery
         run: dotnet run --project tests/LadderEditor.ToolchainTests --configuration Release --no-build
-      - name: Package Windows x64
-        if: runner.os == 'Windows' && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v'))
+
+  package:
+    name: Package Windows x64
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build portable development ZIP
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        run: |
+          ./tools/Publish-Windows.ps1
+          Rename-Item -LiteralPath artifacts/release/Rungbrandt-win-x64.zip -NewName "Rungbrandt-dev-$env:GITHUB_RUN_NUMBER-win-x64.zip"
+      - name: Upload portable development ZIP
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: dev
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: artifacts/release/Rungbrandt-dev-${{ github.run_number }}-win-x64.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+      - name: Link development build in the run summary
+        if: steps.dev.outcome == 'success'
+        shell: pwsh
+        env:
+          DOWNLOAD_URL: ${{ steps.dev.outputs.artifact-url }}
+        run: |
+          "### [Download the Windows x64 development ZIP]($env:DOWNLOAD_URL)" >> $env:GITHUB_STEP_SUMMARY
+          "Extract the entire archive and open Rungbrandt.exe. Built from $env:GITHUB_SHA." >> $env:GITHUB_STEP_SUMMARY
+      - name: Build versioned installer and portable ZIP
+        if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
         shell: pwsh
         env:
           PACKAGE_VERSION: ${{ inputs.version }}
         run: |
-          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') {
+          $version = if ($env:GITHUB_EVENT_NAME -eq 'push') {
               $env:GITHUB_REF_NAME.Substring(1)
           } else {
               $env:PACKAGE_VERSION
@@ -67,7 +108,7 @@ jobs:
           if (-not $version) { throw 'A package version is required.' }
           ./tools/Publish-Windows.ps1 -Version $version
       - name: Save package for review
-        if: runner.os == 'Windows' && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v'))
+        if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Rungbrandt-win-x64
