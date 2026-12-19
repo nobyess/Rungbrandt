@@ -95,6 +95,7 @@ jobs:
           "### [Download the Windows x64 development ZIP]($env:DOWNLOAD_URL)" >> $env:GITHUB_STEP_SUMMARY
           "Extract the entire archive and open Rungbrandt.exe. Built from $env:GITHUB_SHA." >> $env:GITHUB_STEP_SUMMARY
       - name: Build versioned installer and portable ZIP
+        id: versioned
         if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
         shell: pwsh
         env:
@@ -107,14 +108,15 @@ jobs:
           }
           if (-not $version) { throw 'A package version is required.' }
           ./tools/Publish-Windows.ps1 -Version $version
+          "version=$version" >> $env:GITHUB_OUTPUT
       - name: Save package for review
         if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Rungbrandt-win-x64
           path: |
-            artifacts/release/*/*.zip
-            artifacts/release/*/*-Setup.exe
-            artifacts/release/*/*.sha256
+            artifacts/release/${{ steps.versioned.outputs.version }}/*.zip
+            artifacts/release/${{ steps.versioned.outputs.version }}/*-Setup.exe
+            artifacts/release/${{ steps.versioned.outputs.version }}/*.sha256
           if-no-files-found: error
           compression-level: 0
