@@ -104,7 +104,8 @@ internal sealed partial class TagsView
         var routine = ValueRoutine(project);
         var label = TagReferences.Display(project, routine, binding);
         var cell = live ? _liveCells[row] : null;
-        var input = Ui.Field((live ? cell?.Value : row.InitialValue) ?? "", live ? "Enter a value" : "Default");
+        var editable = cell is null ? row.InitialValue : row.FormatLiveValue(_host.WatchedValue(cell.Reference));
+        var input = Ui.Field(editable ?? "", live ? "Enter a value" : "Default");
         var fieldLabel = live ? "New Live Value" : "Initial Value";
         AutomationProperties.SetName(input, fieldLabel);
         if (!live) ToolTip.SetTip(input, InitialValueHelp);

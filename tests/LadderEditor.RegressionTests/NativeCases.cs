@@ -52,7 +52,7 @@ internal static class NativeCases
         Check(system.Select(watch => watch.Name).SequenceEqual(
                 ["System.FirstScan", "System.Timers.OneSecond", "System.Timers.OneMinute", "System.ScanTime"]) &&
             system.All(watch => watch.Id >= 7 && watch.RoutineId == Guid.Empty && TagReferences.ValueWriteError(watch.Binding) is not null),
-            "Native builds must append all read-only System watches after existing slots even when unused in ladder.");
+            "Projects without UDINT or OnTime must retain the original read-only System slots.");
         Check(build.ButtonSlots.Count == 0 && !build.SketchSource.Contains("#define RBP_BUTTON_LEASE 1") &&
             !build.SketchSource.Contains("static uint8_t plcSetButtonLease") &&
             !build.SketchSource.Contains("plcTransferShiftWord"),

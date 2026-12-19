@@ -54,6 +54,7 @@ internal static class Program
             ("SRI instructions reserve their physical signal pins and require compatible VM firmware", FirmwareCases.SriInputs),
             ("System clocks are read-only and use compatible ESP32 images", FirmwareCases.SystemReferences),
             ("Arithmetic versions preserve legacy results and round exact decimal values", NumericCases.ArithmeticVersions),
+            ("UDINT preserves unsigned range, mixed arithmetic, and checked stores", NativeUdintCases.Simulate),
             ("CLR clears writable numeric operands only when powered", NumericCases.Clear),
             ("OSF pulses on release and preserves independent storage and output bits", InstructionCases.FallingEdge),
             ("OSF guards aliases and initializes new bindings on Apply", InstructionCases.FallingEdgeBindings),
@@ -86,6 +87,7 @@ internal static class Program
                 ("Host native sketches handle variable indexes, faults, and Run/Stop", NativeDynamicCases.Run),
                 ("Host native sketches verify SEQ, OSF, MOD, ABS and SCP on Nano and ESP32", NativeInstructionCases.Run),
                 ("Host native sketches verify LLC staging and failover", NativeLeadLagCases.Run),
+                ("Host native sketches match UDINT calculations and faults on Nano and ESP32", NativeUdintCases.Run),
                 ("Host native sketches verify MIN, MAX, CLAMP, and HYS against the simulator", NativeSelectionCases.Run)];
 
         var failures = 0;

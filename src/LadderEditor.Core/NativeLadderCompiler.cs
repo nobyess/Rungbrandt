@@ -28,6 +28,7 @@ public static partial class NativeLadderCompiler
     private const int NearestEvenGeneratorVersion = 4;
     private const int DynamicArrayGeneratorVersion = 5;
     private const int RealGeneratorVersion = 6;
+    private const int UdintGeneratorVersion = 7;
     // Keep the build hash stable for installed RBP firmware.
     private const int BuildIdentityVersion = 3;
     private const int Esp32TagBytes = 320 * 1024;
@@ -155,12 +156,16 @@ public static partial class NativeLadderCompiler
         private int MaximumTagBytes => board.Avr?.SramBytes ?? Esp32TagBytes;
         private string BoardName => project.Target == BuildCenter.ArduinoNano ? "Arduino Nano" : board.Name;
         private bool _usesRealStorage;
+        private bool UsesUdint { get; set; }
 
         private (Pin[] Pins, int Rungs) PrepareLadder()
         {
             foreach (var tag in project.GlobalTags) AddTag(tag, null);
             foreach (var routine in project.Routines)
             foreach (var tag in routine.PrivateTags) AddTag(tag, routine);
+            // Older sketches have no OnTime slot. Preserve their engineering layout
+            // and build identity when a program does not use either new feature.
+            UsesUdint = _slots.Any(slot => slot.Watch.Type.Id == Catalog.Udint) || Catalog.UsesOnTime(project);
             AddSystemSlots();
             var pins = project.IoBindings.Where(binding => binding.Pin.HasValue).Select(MapPin).ToArray();
 
@@ -181,7 +186,7 @@ public static partial class NativeLadderCompiler
 
         private string BuildId()
         {
-            var generatorVersion = _usesRealStorage ? RealGeneratorVersion :
+            var generatorVersion = UsesUdint ? UdintGeneratorVersion : _usesRealStorage ? RealGeneratorVersion :
                 _dynamicProjections.Count > 0 ? DynamicArrayGeneratorVersion :
                 project.Arithmetic == ArithmeticVersion.Legacy ? LegacyGeneratorVersion : NearestEvenGeneratorVersion;
             // The original Nano predated profile IDs in the monitor identity.
@@ -260,7 +265,7 @@ public static partial class NativeLadderCompiler
                 using var epoch = new StreamReader(typeof(NativeLadderCompiler).Assembly.GetManifestResourceStream("RbpUsbEpoch.h")!);
                 code.AppendLine(epoch.ReadToEnd());
             }
-            code.AppendLine().AppendLine(ScanLoop(HasShiftRegisters, HasButtons, IsAvr, _hasDynamicOneShot, enableWifi, UsbEngineering));
+            code.AppendLine().AppendLine(ScanLoop(HasShiftRegisters, HasButtons, IsAvr, _hasDynamicOneShot, enableWifi, UsbEngineering, UsesUdint));
             var watches = WriteRbpMonitor(code, buildId, out var catalog);
             return new(code.ToString(), buildId, ProjectFile.ProgramSignature(project), watches,
                 rungs, _instructionCount, pins.Length, IoConfiguration.HardwareWarnings(project))
@@ -337,7 +342,7 @@ public static partial class NativeLadderCompiler
                         Flatten(member.Type, [.. steps, new MemberStep(member.Id)], $"{name}.{member.Name}");
                 }
                 else if (Catalog.Scalar(type.TypeId) is { } scalar &&
-                    (scalar.Id == Catalog.Bool || scalar.Id == Catalog.Dint || scalar.Id == Catalog.Real))
+                    (scalar.Id == Catalog.Bool || scalar.Id == Catalog.Dint || scalar.Id == Catalog.Udint || scalar.Id == Catalog.Real))
                 {
                     var isBoolean = scalar.Id == Catalog.Bool;
                     _usesRealStorage |= scalar.Id == Catalog.Real;
@@ -351,6 +356,7 @@ public static partial class NativeLadderCompiler
                     var initial = scalar.Kind switch
                     {
                         ValueKind.Boolean => value.Boolean ? "true" : "false",
+                        ValueKind.UnsignedInteger => UnsignedLiteral((uint)value.Unsigned),
                         ValueKind.Real => RealLiteral(value.Single),
                         _ => IntegerLiteral(value.Signed)
                     };
@@ -363,7 +369,7 @@ public static partial class NativeLadderCompiler
                     _slots.Add(slot);
                 }
                 else
-                    throw new InvalidDataException($"{name} uses {Catalog.TypeName(project, type)}. Arduino Native Code supports BOOL, DINT, REAL, and structures and fixed arrays of those types.");
+                    throw new InvalidDataException($"{name} uses {Catalog.TypeName(project, type)}. Arduino Native Code supports BOOL, DINT, UDINT, REAL, and structures and fixed arrays of those types.");
             }
         }
 
@@ -371,6 +377,8 @@ public static partial class NativeLadderCompiler
 
         private static string IntegerLiteral(long value) => value == int.MinValue ? "INT32_MIN" :
             value < 0 ? $"-INT32_C({(-value).ToString(CultureInfo.InvariantCulture)})" : $"INT32_C({value.ToString(CultureInfo.InvariantCulture)})";
+
+        private static string UnsignedLiteral(uint value) => $"UINT32_C({value.ToString(CultureInfo.InvariantCulture)})";
 
         private static string RealLiteral(float value)
         {
@@ -381,13 +389,14 @@ public static partial class NativeLadderCompiler
         private static string NativeCppType(ScalarType type) => type.Kind switch
         {
             ValueKind.Boolean => "bool",
+            ValueKind.UnsignedInteger => "uint32_t",
             ValueKind.Real => "float",
             _ => "int32_t"
         };
 
         private Slot FindSlot(Guid tag, IEnumerable<ReferenceStep> steps) => _tagSlots.GetValueOrDefault(tag)?.Find(slot =>
             slot.Watch.Binding.Steps.SequenceEqual(steps)) ?? throw new InvalidDataException(
-            "The operand does not select a native BOOL, DINT, or REAL storage location.");
+            "The operand does not select a native BOOL, DINT, UDINT, or REAL storage location.");
 
         private Pin MapPin(IoBinding binding)
         {
@@ -759,16 +768,27 @@ public static partial class NativeLadderCompiler
         static void plcMonitorPoll();
         """;
 
+    // Arduino's sketch preprocessor drops template parameters from generated
+    // prototypes. Give it an explicit declaration alongside each definition.
+    private static string WordFunction(string signature)
+    {
+        var declaration = $"template<typename Word> static {signature}";
+        return $"{declaration};\n{declaration}";
+    }
+
     private static readonly string RuntimeHelpers = $$"""
         static inline int32_t plcSignedWord(uint32_t bits) {
             return bits <= INT32_MAX ? static_cast<int32_t>(bits) : -1 - static_cast<int32_t>(UINT32_MAX - bits);
         }
 
-        static inline void plcWriteBit(int32_t& word, uint8_t bit, bool value) {
+        static inline void plcWriteWord(int32_t& word, uint32_t bits) { word = plcSignedWord(bits); }
+        static inline void plcWriteWord(uint32_t& word, uint32_t bits) { word = bits; }
+
+        {{WordFunction("inline void plcWriteBit(Word& word, uint8_t bit, bool value)")}} {
             const uint32_t mask = UINT32_C(1) << bit;
             uint32_t bits = static_cast<uint32_t>(word);
             bits = value ? bits | mask : bits & ~mask;
-            word = plcSignedWord(bits);
+            plcWriteWord(word, bits);
         }
 
         static inline uint8_t plcMonitorWriteBool(bool& value, uint16_t operation, uint32_t raw) {
@@ -778,9 +798,10 @@ public static partial class NativeLadderCompiler
             return {{NativeControl.WriteAccepted}};
         }
 
-        static inline uint8_t plcMonitorWriteDint(int32_t& value, uint16_t operation, uint32_t raw, uint8_t bit, bool nonnegative) {
+        {{WordFunction("inline uint8_t plcMonitorWriteDint(Word& value, uint16_t operation, uint32_t raw, uint8_t bit, bool nonnegative)")}} {
             uint32_t next = raw;
             if (operation != {{NativeControl.SetValue}}) {
+                if (bit >= 32) return {{NativeControl.WriteInvalid}};
                 const uint32_t current = static_cast<uint32_t>(value);
                 const uint32_t mask = UINT32_C(1) << bit;
                 if (operation == {{NativeControl.ToggleBit}} && raw == 0) next = current ^ mask;
@@ -788,7 +809,7 @@ public static partial class NativeLadderCompiler
                 else return {{NativeControl.WriteInvalid}};
             }
             if (nonnegative && next > INT32_MAX) return {{NativeControl.WriteInvalid}};
-            value = plcSignedWord(next);
+            plcWriteWord(value, next);
             return {{NativeControl.WriteAccepted}};
         }
 
@@ -827,7 +848,7 @@ public static partial class NativeLadderCompiler
         }
         """;
 
-    private static string ScanLoop(bool shiftRegisters, bool buttons, bool isAvr, bool dynamicOneShot, bool enableWifi, bool usbEngineering) => $$"""
+    private static string ScanLoop(bool shiftRegisters, bool buttons, bool isAvr, bool dynamicOneShot, bool enableWifi, bool usbEngineering, bool onTime) => $$"""
         void setup() {
             {{(shiftRegisters ? "plcInitializeShiftRegisters();" : "")}}
             plcConfigurePins();
@@ -844,7 +865,7 @@ public static partial class NativeLadderCompiler
             uint32_t monitorAt = now;
             if ((scanning && !plcStarted) || elapsed >= plcScanPeriodMs) {
                 const uint32_t scanStartedAt = scanning ? micros() : 0;
-                plcLastScan = now;
+                plcLastScan = now;{{(onTime ? "\n        plcOnTime = now;" : "")}}
                 plcSampleInputs(now);
                 if (scanning) {
                     const bool first = !plcStarted;

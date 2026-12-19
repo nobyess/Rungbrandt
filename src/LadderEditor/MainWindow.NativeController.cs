@@ -16,13 +16,12 @@ public sealed partial class MainWindow
             if (reference.Binding.Steps.LastOrDefault() is not BitStep step)
                 return _slots.TryGetValue(reference, out var direct) ? direct : null;
             var parent = reference with { Binding = reference.Binding with { Steps = [.. reference.Binding.Steps.SkipLast(1)] } };
-            if (!_slots.TryGetValue(parent, out var slot)) return null;
             bit = step.Bit;
-            return slot;
+            return _slots.TryGetValue(parent, out var slot) ? slot : null;
         }
 
         public static string? Format(LiveScalar? value, int? bit) => bit is int index && value is { } scalar
-            ? ((scalar.Signed & (1L << index)) != 0 ? "true" : "false") : value?.ToString();
+            ? ((scalar.Unsigned & (1UL << index)) != 0 ? "true" : "false") : value?.ToString();
     }
 
     private readonly NanoBootloaderPreferences _nanoBootloaders = new(NanoBootloaderPreferences.DefaultDirectory);

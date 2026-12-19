@@ -64,13 +64,13 @@ build-hash = bstr .size 32
 build-id = [session, tx, 10, []]
 build-id-ok = [session, tx, 0, [build-hash]]
 engineering-slot = u16
-engineering-sample = [0, bool / (-2147483648..2147483647) / float32] / [1, null]
+engineering-sample = [0, bool / (-2147483648..2147483647) / u32 / float32] / [1, null]
 read-engineering = [session, tx, 11, [build-hash, slots: [+ engineering-slot]]]
 read-engineering-ok = [session, tx, 0, [mode, scan, samples: [+ engineering-sample]]]
 
 ; Services 12–14 require 10, 11 and direct USB or Stage 4 paired Secure TCP.
-; Use the native parent slot, including for DINT bits. See §6 for valid combinations.
-write-engineering = [session, tx, 12, [build-hash, engineering-slot, kind: 0..2,
+; Use the native parent slot, including for DINT and UDINT bits. See §6 for valid combinations.
+write-engineering = [session, tx, 12, [build-hash, engineering-slot, kind: (0..2 / 8),
                                       operation: 0..3, raw: u32, bit: 0..31]]
 set-mode = [session, tx, 13, [build-hash, requested: 0..1]]
 button-lease = [session, tx, 14, [build-hash, engineering-slot, held: bool, lease: 1..4294967295]]

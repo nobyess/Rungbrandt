@@ -12,6 +12,7 @@ public static partial class TagReferences
 {
     private static readonly StringComparer Names = StringComparer.OrdinalIgnoreCase;
     internal const string UnmappedControlTagError = "Choose a Private or Global BOOL without an I/O binding.";
+    private const string SwitchTagError = "Choose an unmapped Private or Global BOOL or an integer bit such as Controls.0.";
 
     [GeneratedRegex(@"\A[A-Za-z_][A-Za-z_0-9]*\z", RegexOptions.CultureInvariant)]
     private static partial Regex Identifier();
@@ -113,7 +114,7 @@ public static partial class TagReferences
                 (char.IsAsciiDigit(first) || first is '+' or '-' or '.'))
                 throw new FormatException(IntegerLiteralError(operand));
             var result = Parse(project, routine, text, out var resolved);
-            CheckOperand(project, resolved, operand, result.Steps.Count);
+            CheckOperand(project, resolved, operand, result.Steps);
             CheckRoot(project, Find(project, routine, result.TagId)!, operand);
             binding = result;
             error = "";
@@ -221,15 +222,20 @@ public static partial class TagReferences
         }
     }
 
-    private static void CheckOperand(LadderProject project, ResolvedReference reference, OperandDefinition operand, int steps)
+    private static void CheckOperand(LadderProject project, ResolvedReference reference, OperandDefinition operand,
+        IReadOnlyList<ReferenceStep> steps)
     {
         if (operand.LiteralOnly) throw new FormatException($"{operand.Name} requires a whole number.");
-        if (operand.DirectTag && steps != 0)
+        if (operand.DirectTag && steps.Count != 0 && !(operand.AllowDirectBit && steps is [BitStep]))
+        {
+            if (operand.AllowDirectBit) throw new FormatException(SwitchTagError);
             throw new FormatException(operand.Access == OperandAccess.Instance
                 ? $"{operand.Name} requires a whole {OperandTypeName(project, operand)} tag."
                 : $"{operand.Name} requires a whole scalar tag.");
+        }
         if (!MatchesType(reference.Type, operand))
-            throw new FormatException(operand.IntegerOnly ? $"{operand.Name} requires an integer scalar." :
+            throw new FormatException(operand.AllowDirectBit ? SwitchTagError :
+                operand.IntegerOnly ? $"{operand.Name} requires an integer scalar." :
                 operand.Numeric ? $"{operand.Name} requires a numeric scalar." :
                 $"{operand.Name} requires {OperandTypeName(project, operand)}.");
         if (reference.ReadOnly && operand.Access != OperandAccess.Read)
@@ -239,7 +245,7 @@ public static partial class TagReferences
     private static void CheckRoot(LadderProject project, Tag root, OperandDefinition operand)
     {
         if (operand.UnmappedTag && !IsUnmappedInternalTag(project, root))
-            throw new FormatException(UnmappedControlTagError);
+            throw new FormatException(operand.AllowDirectBit ? SwitchTagError : UnmappedControlTagError);
     }
 
     private static bool IsUnmappedInternalTag(LadderProject project, Tag tag) =>
@@ -300,7 +306,7 @@ public static partial class TagReferences
             var reference = RootType(root);
             foreach (var step in binding.Steps)
                 reference = Advance(project, routine, reference, step);
-            CheckOperand(project, reference, operand, binding.Steps.Count);
+            CheckOperand(project, reference, operand, binding.Steps);
             CheckRoot(project, root, operand);
             return null;
         }
@@ -336,7 +342,7 @@ public static partial class TagReferences
         if (target is not { } value) return null;
         try
         {
-            CheckOperand(project, value.Resolved, operand, binding.Steps.Count);
+            CheckOperand(project, value.Resolved, operand, binding.Steps);
             CheckRoot(project, value.Root, operand);
             return (value.Root, value.Reference, value.BitStorage);
         }
@@ -472,7 +478,7 @@ public static partial class TagReferences
             Tags(project, routine).Any(tag => tag.IoScope is null && Names.Equals(tag.Name, scope)))
             scope = null;
         var atRoot = open < 0 && (dot < 0 || scope is not null);
-        if (operand?.DirectTag == true && !atRoot) return [];
+        if (operand?.DirectTag == true && !atRoot && (!operand.AllowDirectBit || open >= 0)) return [];
 
         try
         {
@@ -504,6 +510,7 @@ public static partial class TagReferences
                 var parent = Parse(project, routine, text[..dot], out var reference);
                 if (reference.Type.IsArray) return [];
                 var scalar = Catalog.Scalar(reference.Type.TypeId);
+                if (operand?.DirectTag == true && (parent.Steps.Count != 0 || !Catalog.IsInteger(scalar))) return [];
                 var prefix = text[..(dot + 1)];
                 var query = text[(dot + 1)..];
                 if (Catalog.IsInteger(scalar))
@@ -541,7 +548,8 @@ public static partial class TagReferences
     private static bool CanReach(LadderProject project, ResolvedReference reference, OperandDefinition operand)
     {
         if (reference.ReadOnly && operand.Access != OperandAccess.Read) return false;
-        if (operand.DirectTag) return MatchesType(reference.Type, operand);
+        if (operand.DirectTag) return MatchesType(reference.Type, operand) ||
+            operand.AllowDirectBit && !reference.Type.IsArray && Catalog.IsInteger(Catalog.Scalar(reference.Type.TypeId));
         var id = reference.Type.TypeId;
         return MatchesElementType(id, operand) ||
             !operand.Numeric && operand.TypeId == Catalog.Bool && Catalog.IsInteger(Catalog.Scalar(id)) ||

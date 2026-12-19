@@ -366,6 +366,9 @@ static void rbpSample(uint8_t type, uint32_t bits) {
     }
     rbpPut(0);
     if (type == 0) rbpPut(bits ? 0xf5 : 0xf4);
+#ifdef RBP_UDINT
+    else if (type == 8) rbpNumber(bits);
+#endif
     else if (type == 1) {
         const bool negative = bits > INT32_MAX;
         const uint16_t start = rbpUsed;
@@ -415,7 +418,7 @@ static void rbpWriteEngineering() {
     const void* source;
     if (slot < rbpSlots) type = rbpDirectoryByte(rbpEntryAt(slot));
     else if (!rbpEngineeringSource(slot, type, source)) return rbpFailure(7, 0xf6);
-    if (type != kind || (operation == 1 && kind != 0) || (operation >= 2 && kind != 1))
+    if (type != kind || (operation == 1 && kind != 0) || (operation >= 2 && kind != 1 && kind != 8))
         return rbpFailure(8, 0xf6);
     if ((operation < 2 && bit) || bit >= 32 || ((operation == 1 || operation == 3) && raw) ||
         ((kind == 0 || operation == 2) && raw > 1) || (kind == 2 && (raw & rbpBadReal) == rbpBadReal))

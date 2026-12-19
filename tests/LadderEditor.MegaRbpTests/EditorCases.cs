@@ -57,6 +57,29 @@ internal static class EditorCases
         ushort[] visible = [manual, button, gain, pre, acc, count];
         Check(await monitor.SetModeAsync(SimulatorMode.Stop, token) == null && monitor.Mode == SimulatorMode.Stop,
             "Stop was not acknowledged.");
+        var flags = Public("Global.Flags");
+        var privateFlags = rbp.RbpEngineeringWatches.Single(w => w.Name == "Main.PrivateFlags").Id;
+        var onTime = rbp.RbpEngineeringWatches.Single(w => Catalog.IsOnTime(w.Binding)).Id;
+        ushort[] words = [flags, privateFlags, onTime];
+        await monitor.PollAsync(words, false, token);
+        await monitor.PollAsync(words, false, token);
+        var firstUptime = monitor.Value(onTime);
+        Check(monitor.Value(flags) == LiveScalar.FromUnsigned(uint.MaxValue) &&
+            monitor.Value(privateFlags) == LiveScalar.FromUnsigned(0) &&
+            firstUptime is { Kind: ValueKind.UnsignedInteger }, "Unexpected initial UDINT samples.");
+        Check(await monitor.WriteAsync(flags, LiveScalar.FromSigned(1), false, null, token) != null &&
+            await monitor.WriteAsync(flags, LiveScalar.FromUnsigned(1UL << 32), false, null, token) != null &&
+            await monitor.WriteAsync(onTime, null, true, 31, token) != null &&
+            await monitor.WriteAsync(privateFlags, null, true, 32, token) != null, "Invalid UDINT write accepted.");
+        Check(await monitor.WriteAsync(flags, null, true, 31, token) == null &&
+            await monitor.WriteAsync(privateFlags, LiveScalar.FromUnsigned(uint.MaxValue), false, null, token) == null &&
+            await monitor.WriteAsync(privateFlags, LiveScalar.FromBoolean(false), false, 0, token) == null,
+            "UDINT bit or word write failed.");
+        await monitor.PollAsync(words, false, token);
+        await monitor.PollAsync(words, false, token);
+        Check(monitor.Value(flags) == LiveScalar.FromUnsigned(0x7fffffff) &&
+            monitor.Value(privateFlags) == LiveScalar.FromUnsigned(uint.MaxValue - 1) &&
+            monitor.Value(onTime)?.Unsigned > firstUptime?.Unsigned, "UDINT readback or OnTime in Stop failed.");
         Check(await monitor.SetButtonAsync(button, true, 123, default, token) != null,
             "Pressed a button in Stop.");
         Check(await monitor.WriteAsync(button, LiveScalar.FromBoolean(true), false, null, token) != null &&
@@ -79,14 +102,40 @@ internal static class EditorCases
         Check(monitor.Value(manual) == LiveScalar.FromBoolean(true) && monitor.Value(gain) == LiveScalar.FromSingle(2.5f) &&
             monitor.Value(pre) == LiveScalar.FromSigned(13000) && monitor.Value(acc) == LiveScalar.FromSigned(250) &&
             monitor.Value(count) == LiveScalar.FromSigned(33), "Readback of USB assignments failed.");
+
+        // Every switch in a bank reads the same word. Keep its confirmed bits on
+        // screen, but never use that display value for editing or copying.
+        LiveScalar? Display(ushort id) => monitor.Value(id, forDisplay: true);
+        ushort[] bank = [manual, count];
+        await monitor.PollAsync(bank, false, token);
+        await monitor.PollAsync(bank, false, token);
+        Check(await monitor.WriteAsync(count, null, true, 3, token) == null &&
+            monitor.Value(count) == null && Display(count) == LiveScalar.FromSigned(33),
+            "A bit write blanked the bank or exposed unconfirmed data to an editor.");
+        // Reordering the same visible tags must not replace the watch groups.
+        await monitor.PollAsync([count, manual], false, token);
+        Check(monitor.Value(count) == LiveScalar.FromSigned(41) && Display(count) == monitor.Value(count) &&
+            Display(manual) == LiveScalar.FromBoolean(true), "The written word did not get priority readback.");
+        Check(await monitor.WriteAsync(count, null, true, 3, token) == null &&
+            await monitor.WriteAsync(manual, null, true, null, token) == null &&
+            await monitor.WriteAsync(count, null, true, 0, token) == null &&
+            Display(count) == LiveScalar.FromSigned(41) && Display(manual) == LiveScalar.FromBoolean(true),
+            "Repeated toggles guessed the result instead of preserving the last sample.");
+        await monitor.PollAsync(bank, false, token);
+        Check(monitor.Value(manual) == LiveScalar.FromBoolean(false) && monitor.Value(count) == null &&
+            Display(count) == LiveScalar.FromSigned(41), "Priority readback starved the regular poll.");
+        await monitor.PollAsync(bank, false, token);
+        Check(monitor.Value(count) == LiveScalar.FromSigned(32), "The bank missed the combined readback.");
+        Check(await monitor.WriteAsync(count, null, true, 0, token) == null, "Final toggle failed.");
         Check(await monitor.SetModeAsync(SimulatorMode.Run, token) == null && monitor.Mode == SimulatorMode.Run,
             "Run was not acknowledged.");
+        Check(Display(count) == null, "A pending display value survived a mode change.");
         Check(await monitor.SetButtonAsync(button, true, 234, default, token) == null, "Press failed.");
         await monitor.PollAsync([button], false, token);
         Check(monitor.Value(button) == LiveScalar.FromBoolean(true), "Button failed to latch.");
         var busy = monitor.PollAsync([button], false, token);
         Check(await monitor.SetButtonAsync(button, false, 234, default, token) == null, "Release failed.");
-        Check(monitor.Value(button) != LiveScalar.FromBoolean(true), "A released button still showed its earlier held value.");
+        Check(Display(button) != LiveScalar.FromBoolean(true), "A released button still showed its earlier held value.");
         await busy;
         await monitor.PollAsync([button], false, token);
         Check(monitor.Value(button) == LiveScalar.FromBoolean(false), "Button remained pressed.");
@@ -176,20 +225,32 @@ internal static class EditorCases
             monitor.Value(scanTime) == LiveScalar.FromSigned(17) && system.All(s => monitor.Value(s.Id)?.Kind == s.Type.Kind),
             "The editor did not read the private BOOL and System fields over USB.");
 
+        // Firmware without a native OnTime slot reports uptime through STATUS.
+        await monitor.PollAsync([scanTime], false, token, watchUptime: true);
+        Check(monitor.StatusUptime == null && monitor.Value(scanTime) != null, "STATUS displaced an engineering read.");
+        await monitor.PollAsync([scanTime], false, token, watchUptime: true);
+        Check(monitor.StatusUptime is { Kind: ValueKind.UnsignedInteger, Unsigned: > 0 } &&
+            monitor.Value(scanTime) != null, "Missing uptime on the four-field System profile.");
+
         // Replacing a group must discard previous values and deliver a full baseline.
         ushort[] single = [gain];
         serial.SetScalar(gain, BitConverter.SingleToUInt32Bits(3.5f));
         await monitor.PollAsync(single, false, token);
-        Check(monitor.Value(gain) == LiveScalar.FromSingle(3.5f) &&
+        Check(monitor.StatusUptime == null && monitor.Value(gain) == LiveScalar.FromSingle(3.5f) &&
             visible.Where(id => id != gain).All(id => monitor.Value(id) == null), "Visible-set replacement leaked values.");
+        Check(await monitor.WriteAsync(gain, LiveScalar.FromSingle(2), false, null, token) == null &&
+            monitor.Value(gain) == null && monitor.Value(gain, forDisplay: true) == LiveScalar.FromSingle(3.5f),
+            "Writing a REAL lost the confirmed display sample.");
         serial.SetScalar(gain, BitConverter.SingleToUInt32Bits(float.NaN));
         await monitor.PollAsync(single, false, token);
-        Check(monitor.Value(gain) == null, "Bad quality retained an old REAL sample.");
+        Check(monitor.Value(gain, forDisplay: true) == null, "Bad quality retained an old REAL sample.");
         serial.SetScalar(gain, BitConverter.SingleToUInt32Bits(-1.25f));
         await monitor.PollAsync(single, false, token);
         Check(monitor.Value(gain) == LiveScalar.FromSingle(-1.25f), "REAL changes did not resume after bad quality.");
+        Check(await monitor.WriteAsync(gain, LiveScalar.FromSingle(-1.25f), false, null, token) == null &&
+            monitor.Value(gain, forDisplay: true) == LiveScalar.FromSingle(-1.25f), "Missing pending REAL sample.");
         await Task.Delay(monitor.Peer.PollMs * 3 + 100, token);
-        Check(monitor.Value(gain) == null, "A stale sample was shown while polling was stalled.");
+        Check(monitor.Value(gain, forDisplay: true) == null, "A stale sample was shown while polling was stalled.");
         await monitor.PollAsync(single, false, token);
         Check(monitor.Value(gain) == LiveScalar.FromSingle(-1.25f), "Polling did not refresh the baseline.");
         single[0] = offset; // The UI is free to reuse its visible-slot buffer between polls.

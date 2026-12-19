@@ -22,13 +22,14 @@ public sealed partial class Connection
     public bool SupportsButtonLeases => SupportsEngineeringReads && (_services & 0x2000) != 0;
 
     /// <summary>Write a compiled engineering slot. Operations are set (0), toggle BOOL (1),
-    /// set DINT bit (2) and toggle DINT bit (3). Pass the parent type and raw 32-bit pattern.</summary>
+    /// set bit (2) and toggle bit (3). Pass the parent DINT or UDINT type for a bit.</summary>
     public Task<CommandResult> WriteEngineeringAsync(ushort slot, Scalar type, int operation,
         uint raw, int bit, CancellationToken token)
     {
-        if (type is not (Scalar.BOOL or Scalar.DINT or Scalar.REAL))
+        if (type is not (Scalar.BOOL or Scalar.DINT or Scalar.UDINT or Scalar.REAL))
             throw new ArgumentOutOfRangeException(nameof(type));
-        if (operation is < 0 or > 3 || operation == 1 && type != Scalar.BOOL || operation >= 2 && type != Scalar.DINT)
+        if (operation is < 0 or > 3 || operation == 1 && type != Scalar.BOOL ||
+            operation >= 2 && type is not (Scalar.DINT or Scalar.UDINT))
             throw new ArgumentOutOfRangeException(nameof(operation), "This operation is unavailable for the selected type.");
         if (operation < 2 ? bit != 0 : bit is < 0 or > 31)
             throw new ArgumentOutOfRangeException(nameof(bit));

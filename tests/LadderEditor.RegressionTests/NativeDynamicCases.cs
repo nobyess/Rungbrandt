@@ -63,7 +63,8 @@ internal static class NativeDynamicCases
             ("ObservedFirstScan", "System.FirstScan"),
             ("ObservedOneSecond", "System.Timers.OneSecond"),
             ("ObservedOneMinute", "System.Timers.OneMinute"),
-            ("ObservedScanTimeBit", "System.ScanTime.0")
+            ("ObservedScanTimeBit", "System.ScanTime.0"),
+            ("ObservedOnTimeBit", "System.OnTime.31")
         })
         {
             Fixtures.AddTag(project, name, Catalog.Bool);
@@ -71,6 +72,8 @@ internal static class NativeDynamicCases
         }
         Fixtures.AddTag(project, "ObservedScanTime", Catalog.Dint);
         Rung(Instruction("MOV", "System.ScanTime", "ObservedScanTime"));
+        Fixtures.AddTag(project, "ObservedOnTime", Catalog.Udint);
+        Rung(Instruction("MOV", "System.OnTime", "ObservedOnTime"));
         Fixtures.AddTag(project, "ClearValue", Catalog.Bool);
         Rung(Instruction("XIC", "ClearValue"), Instruction("CLR", "Entries[Selector].Status.Words[1]"));
 
@@ -208,6 +211,8 @@ internal static class NativeDynamicCases
                     Watch("observedFirstScan", "ObservedFirstScan"),
                     Watch("observedOneSecond", "ObservedOneSecond"), Watch("observedOneMinute", "ObservedOneMinute"),
                     Watch("observedScanTime", "ObservedScanTime"), Watch("observedScanTimeBit", "ObservedScanTimeBit"),
+                    Watch("onTime", "System.OnTime"), Watch("observedOnTime", "ObservedOnTime"),
+                    Watch("observedOnTimeBit", "ObservedOnTimeBit"),
                     Watch("clearValue", "ClearValue"),
                     Watch("readSri", "ReadSri"), Watch("sriObserved", "SriObserved"), Watch("sriIndex", "Main.SriIndex"),
                     Watch("sriData", "Input.SriData"), Watch("sriClock", "Output.SriClock"), Watch("sriLoad", "Output.SriLoad"),

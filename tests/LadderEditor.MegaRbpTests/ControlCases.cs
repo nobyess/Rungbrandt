@@ -13,8 +13,10 @@ internal static class ControlCases
         var button = new Tag { Name = "Trigger", Type = new(Catalog.Bool) };
         var seen = new Tag { Name = "Seen", Type = new(Catalog.Bool) };
         project.GlobalTags.Insert(0, new() { Name = "Sensor", IoScope = IoDirection.Input, Type = new(Catalog.Bool) });
-        project.GlobalTags.AddRange([button, new() { Name = "Manual", Type = new(Catalog.Bool) }]);
-        routine.PrivateTags.AddRange([seen, new() { Name = "PrivateCount", Type = new(Catalog.Dint) }]);
+        project.GlobalTags.AddRange([button, new() { Name = "Manual", Type = new(Catalog.Bool) },
+            new() { Name = "Flags", Type = new(Catalog.Udint), Value = new() { Scalar = "4294967295" } }]);
+        routine.PrivateTags.AddRange([seen, new() { Name = "PrivateCount", Type = new(Catalog.Dint) },
+            new() { Name = "PrivateFlags", Type = new(Catalog.Udint) }]);
         var rung = new Rung();
         var press = new Instruction { Definition = "BTN", Operands = { ["Tag"] = new(button.Id, []) } };
         rung.Body.Elements.Add(press);
@@ -47,7 +49,10 @@ internal static class ControlCases
         var acc = Slot("Global.Cycle.ACC");
         var count = Slot("Main.PrivateCount");
         var seen = Slot("Main.Seen");
-        var system = build.RbpEngineeringWatches[^1].Id;
+        var flags = Slot("Global.Flags");
+        var privateFlags = Slot("Main.PrivateFlags");
+        var system = Slot("System.ScanTime");
+        var onTime = Slot("System.OnTime");
 
         // Every control service requires the full matching build ID and exact shape.
         hash[^1] ^= 1;
@@ -70,6 +75,12 @@ internal static class ControlCases
         Call(12, Write(trigger, 0, 1), 7);
         Call(12, Write(sensor, 0, 1), 7);
         Call(12, Write(system, 1, 0), 7);
+        Call(12, Write(onTime, 8, 0), 7);
+        Call(12, Write(onTime, 8, 3, 0, 31), 7);
+        Call(12, Write(flags, 1, 0), 8);
+        Call(12, Write(flags, 8, 1), 8);
+        Call(12, Write(flags, 8, 3, 0, 32), 9);
+        Call(12, Write(count, 8, 0), 8);
         Call(12, Write(gain, 2, 0, 0x7fc00000), 9);
         Call(12, Write(gain, 2, 0, 0xff800000), 9);
         Call(12, Write(gain, 2, 2, 1), 8);
@@ -83,6 +94,12 @@ internal static class ControlCases
         Read(trigger, false);
         Read(acc, 0);
         Read(count, 0, local: true);
+        Read(flags, uint.MaxValue);
+        Call(12, Write(flags, 8, 3, 0, 31));
+        Read(flags, 0x7fffffffu);
+        Call(12, Write(privateFlags, 8, 0, 0x7fffffff));
+        Call(12, Write(privateFlags, 8, 2, 1, 31));
+        Read(privateFlags, uint.MaxValue, local: true);
 
         var toggle = Write(manual, 0, 1);
         var original = Call(12, toggle);
@@ -185,7 +202,12 @@ internal static class ControlCases
             var data = Call(local ? 11 : 5, w.Encode(), elapsed: elapsed, mode: mode);
             var r = new CborReader(data);
             Check(r.ReadStartArray() == 1 && r.ReadStartArray() == 2 && r.ReadInt32() == 0 &&
-                (expected is bool bit ? r.ReadBoolean() == bit : r.ReadInt32() == (int)expected),
+                (expected switch
+                {
+                    bool bit => r.ReadBoolean() == bit,
+                    uint word => r.ReadUInt32() == word,
+                    _ => r.ReadInt32() == (int)expected
+                }),
                 $"Unexpected control readback at slot {slot}, tx {tx}.");
         }
 

@@ -147,6 +147,7 @@ internal static class FirmwareCases
         Check(Esp32ProgramImage.RequiredBytecodeVersion(legacy) == Esp32ProgramImage.ScanTimeBytecodeVersion,
             "A System.ScanTime bit alone should still work with the original ScanTime firmware.");
         Esp32ProgramImage.Compile(legacy, bytecodeVersion: Esp32ProgramImage.ScanTimeBytecodeVersion);
+        CheckOnTime();
 
         void Scan(int milliseconds, string first, string second, string minute)
         {
@@ -156,6 +157,69 @@ internal static class FirmwareCases
                 actualFirst == first && actualSecond == second && actualMinute == minute,
                 "The compiled ladder should see FirstScan and the elapsed-time pulses on the intended scans.");
         }
+    }
+
+    private sealed class TestClock : TimeProvider
+    {
+        public long Milliseconds { get; set; }
+        public override long TimestampFrequency => 1000;
+        public override long GetTimestamp() => Milliseconds;
+    }
+
+    private static void CheckOnTime()
+    {
+        var project = LadderProject.Create();
+        project.Target = Esp32ProgramImage.Target;
+        var routine = project.Routines.Single();
+        var high = Fixtures.AddTag(project, "High", Catalog.Bool);
+        var contact = Fixtures.WithOperands(project, routine, "XIC", "System.OnTime.31");
+        routine.Rungs[0].Body.Elements.AddRange([contact, Fixtures.WithOperands(project, routine, "OTE", "High")]);
+        var bit = contact.Operands.Values.Single();
+        Check(!Esp32ProgramImage.SupportsSystemReference(bit, CurrentBytecode), "The legacy VM has no OnTime slot.");
+        Reject(() => Esp32ProgramImage.Compile(project), "System.OnTime");
+        var target = BuildCenter.AddTarget(project, "Nano", BuildSystem.NativeCode, BuildCenter.ArduinoNano);
+        BuildCenter.Activate(project, target.Id);
+        var build = BuildCenter.PrepareNativeBuild(project, target);
+        Check(build.RbpEngineeringWatches.Last() is { Name: "System.OnTime" } watch && watch.Type.Id == Catalog.Udint &&
+            TagReferences.ValueWriteError(watch.Binding) is not null && build.Watches.All(w => w.Binding.TagId != Catalog.SystemTag.Id),
+            "Reading OnTime.31 alone should append the unsigned read-only engineering slot without publishing System.");
+
+        var stamp = Fixtures.AddTag(project, "Stamp", Catalog.Udint);
+        var move = Fixtures.WithOperands(project, routine, "MOV", "System.OnTime", "Stamp");
+        routine.Rungs.Add(new() { Body = new() { Elements = [move] } });
+        var onTime = move.Operands["Source"];
+        Check(!TagReferences.TryBind(project, routine, "System.OnTime", Catalog.Instruction("MOV")!.Operands.Last(), out _, out _) &&
+            !TagReferences.TryBind(project, routine, "System.OnTime.31", Catalog.Instruction("OTE")!.Operands.Single(), out _, out _),
+            "Neither OnTime nor any bit may be a ladder destination.");
+
+        var clock = new TestClock { Milliseconds = 500 };
+        var runtime = new SimulatorRuntime(project, clock: clock);
+        var reference = new LiveReference(Guid.Empty, onTime);
+        var reader = new SimulatorRuntime.LiveReader(reference);
+        var tag = runtime.Tags.Single(t => t.Name == "System.OnTime");
+        Check(!tag.Writable && !runtime.TryWrite(tag.Handle, "42", out _) &&
+            !runtime.TryWriteValue(new(project.Revision, routine.Id, bit, "true"), out _) &&
+            !runtime.TryWriteValues(project.Revision, [new(reference, LiveScalar.FromUnsigned(42))], out _, out _),
+            "Every live write path must reject OnTime and its bits.");
+        Check(runtime.UptimeMs == 0 && runtime.Run(), "A new simulator clock starts at zero.");
+        clock.Milliseconds += uint.MaxValue;
+        runtime.Scan(TimeSpan.Zero);
+        ++clock.Milliseconds;
+        Check(runtime.ReadValues(new(routine.Id, [onTime, new(stamp.Id, []), new(high.Id, [])])) is
+            ["4294967295", "4294967295", "true"] && runtime.ReadWatches([reader]).Values.Single() == LiveScalar.FromUnsigned(uint.MaxValue),
+            "The scan and its live watch must keep the same unsigned sample until the next scan.");
+        runtime.Scan(TimeSpan.FromMilliseconds(1));
+        Check(runtime.ReadValues(new(routine.Id, [onTime, new(stamp.Id, []), new(high.Id, [])])) is ["0", "0", "false"],
+            "The clock must wrap to zero at 2^32 milliseconds.");
+        runtime.Stop();
+        clock.Milliseconds += 42;
+        Check(runtime.ReadWatches([reader]).Values.Single() == LiveScalar.FromUnsigned(42) &&
+            runtime.Snapshot().Values[tag.Handle] == "42" && runtime.ReadLive([reference]).Values.Single() == LiveScalar.FromUnsigned(42),
+            "OnTime must keep advancing while stopped.");
+        Check(runtime.Download(runtime.Revision, project) is null && runtime.Run(), "The simulator should accept a stopped download.");
+        runtime.Scan(TimeSpan.Zero);
+        Check(runtime.ReadValues(new(routine.Id, [onTime, new(stamp.Id, [])])) is ["42", "42"],
+            "Changing mode and replacing the program must not restart the simulator clock.");
     }
 
     private static LadderProject SystemClockProject()

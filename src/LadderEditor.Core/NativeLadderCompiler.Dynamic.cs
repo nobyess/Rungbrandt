@@ -45,8 +45,8 @@ public static partial class NativeLadderCompiler
             if (indexStep < 0)
                 throw new InvalidDataException("The operand does not contain a variable array index.");
             var index = FindSlot(indexTag, []);
-            if (index.Watch.Type.Id != Catalog.Dint)
-                throw new InvalidDataException("Arduino Native Code requires a DINT variable array index.");
+            if (index.Watch.Type.Id != Catalog.Dint && index.Watch.Type.Id != Catalog.Udint)
+                throw new InvalidDataException("Arduino Native Code requires a DINT or UDINT variable array index.");
 
             var path = steps.ToArray();
             // Use the same projection for any index tag selecting this array and element path.
@@ -57,7 +57,7 @@ public static partial class NativeLadderCompiler
                 // AddTag flattens each array in ascending index order.
                 var targets = _tagSlots.GetValueOrDefault(tagId)?.Where(slot => Matches(slot.Watch.Binding.Steps)).ToArray() ?? [];
                 if (targets.Length == 0)
-                    throw new InvalidDataException("The array operand does not select native BOOL, DINT, or REAL storage.");
+                    throw new InvalidDataException("The array operand does not select native BOOL, DINT, UDINT, or REAL storage.");
                 projection = new(tagId, path, targets, _dynamicProjections.Count);
                 _dynamicProjections.Add(projection);
             }
@@ -76,8 +76,9 @@ public static partial class NativeLadderCompiler
         private string EmitDynamicIndex(DynamicLocation location, StringBuilder output, int depth)
         {
             var index = $"plcArrayIndex{_dynamicAccessCount++}";
-            Emit(output, depth, $"const int32_t {index} = {location.Index.Variable};");
-            Emit(output, depth, $"if ({index} < 0 || {index} >= INT32_C({location.Count})) {{ plcFaulted = true; return; }}");
+            // Negative DINTs also fall outside the array after the unsigned cast.
+            Emit(output, depth, $"const uint32_t {index} = static_cast<uint32_t>({location.Index.Variable});");
+            Emit(output, depth, $"if ({index} >= UINT32_C({location.Count})) {{ plcFaulted = true; return; }}");
             return index;
         }
 

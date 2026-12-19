@@ -217,7 +217,10 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
             return;
         }
         VisibleLiveReferences();
-        _canvas.SetSimulation(snapshot with { Instructions = _liveValues!.Readouts(_host.WatchedValue) });
+        _canvas.SetSimulation(snapshot with
+        {
+            Instructions = _liveValues!.Readouts(reference => _host.WatchedValue(reference, forDisplay: true))
+        });
     }
 
     private void UpdateOnlineEditBar()
@@ -559,7 +562,10 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
             Catalog.Scalar(target.Resolved.Type.TypeId) is not { } type) return;
 
         var path = TagReferences.Display(Document, routine, binding);
-        var value = _canvas.NumericOperandValue(instruction.Id, field.OperandIndex);
+        var value = _host.IsControllerConnected
+            ? _host.WatchedValue(LiveReferenceComparer.Scoped(Document, _routineId, binding))
+            : _canvas.NumericOperandValue(instruction.Id, field.OperandIndex);
+        if (bool.TryParse(value, out var boolean)) value = boolean ? "1" : "0";
         OpenValueEditor(instruction.Id, field, path, value, binding, Normalize, Save);
 
         string? Normalize(string? text)

@@ -301,7 +301,7 @@ internal sealed partial class TagsView : UserControl, IProjectView, ILiveValuesV
             if (live is not null && LiveReady && row.WatchReference is { } binding && _host.SupportsLiveReference(binding))
             {
                 var reference = new LiveReference(_page.RoutineId, binding);
-                var current = row.FormatLiveValue(_host.WatchedValue(reference));
+                var current = row.FormatLiveValue(_host.WatchedValue(reference, forDisplay: true));
                 live.Text = current ?? "—";
                 liveCells.Add(row, new(row, live, reference) { Value = current });
             }
@@ -489,7 +489,7 @@ internal sealed partial class TagsView : UserControl, IProjectView, ILiveValuesV
     {
         foreach (var cell in VisibleLiveCells())
         {
-            cell.Value = cell.Row.FormatLiveValue(_host.WatchedValue(cell.Reference));
+            cell.Value = cell.Row.FormatLiveValue(_host.WatchedValue(cell.Reference, forDisplay: true));
             cell.Text.Text = cell.Value ?? "—";
             RefreshValuePreview(cell);
         }

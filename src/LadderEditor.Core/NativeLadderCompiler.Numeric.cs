@@ -8,7 +8,11 @@ public static partial class NativeLadderCompiler
 {
     private sealed partial class Builder
     {
-        private readonly record struct NumericOperand(string? Variable, NumericValue Literal, bool IsReal = false);
+        private readonly record struct NumericOperand(string? Variable, NumericValue Literal, ScalarType? Type = null)
+        {
+            public bool IsReal => Type?.Kind == ValueKind.Real;
+            public bool IsUnsigned => Type?.Kind == ValueKind.UnsignedInteger;
+        }
 
         private const string NumericFault = "plcFaulted = true; return;";
         private bool _usesDintStore;
@@ -16,6 +20,8 @@ public static partial class NativeLadderCompiler
         private bool _usesRoundedDivision;
         private bool _usesShiftWord;
         private bool _usesDintRealComparison;
+        private bool _usesUdintRealComparison;
+        private bool _usesWordProduct;
 
         private void EmitBitOperation(Instruction instruction, InstructionDefinition definition, int depth)
         {
@@ -26,10 +32,10 @@ public static partial class NativeLadderCompiler
             var second = operation switch
             {
                 BitInstructions.And or BitInstructions.Or or BitInstructions.Xor => ReadWord(operands["Source B"], depth + 1),
-                BitInstructions.ShiftLeft or BitInstructions.ShiftRight => ReadDint(operands["Count"], depth + 1),
+                BitInstructions.ShiftLeft or BitInstructions.ShiftRight => ReadWordOperand(operands["Count"], depth + 1),
                 _ => null
             };
-            var destination = BindDintLocation(operands["Destination"], depth + 1);
+            var destination = ReadMathOperand(operands["Destination"], depth + 1).Variable!;
             if (operation is BitInstructions.ShiftLeft or BitInstructions.ShiftRight)
             {
                 _usesShiftWord = true;
@@ -41,18 +47,22 @@ public static partial class NativeLadderCompiler
                 var result = operation switch
                 {
                     BitInstructions.PopCount => $"__builtin_popcountl({source})",
-                    BitInstructions.And => $"plcSignedWord({source} & {second})",
-                    BitInstructions.Or => $"plcSignedWord({source} | {second})",
-                    BitInstructions.Xor => $"plcSignedWord({source} ^ {second})",
-                    BitInstructions.Not => $"plcSignedWord(~{source})",
+                    BitInstructions.And => $"{source} & {second}",
+                    BitInstructions.Or => $"{source} | {second}",
+                    BitInstructions.Xor => $"{source} ^ {second}",
+                    BitInstructions.Not => $"~{source}",
                     _ => throw new InvalidOperationException($"Unsupported bit operation {operation}.")
                 };
-                Emit(_scan, depth + 1, $"{destination} = {result};");
+                Emit(_scan, depth + 1, $"plcWriteWord({destination}, {result});");
             }
             Emit(_scan, depth, "}");
         }
 
-        private string ReadWord(OperandBinding binding, int depth) => $"static_cast<uint32_t>({ReadDint(binding, depth)})";
+        private string ReadWord(OperandBinding binding, int depth) => $"static_cast<uint32_t>({ReadWordOperand(binding, depth)})";
+
+        private string ReadWordOperand(OperandBinding binding, int depth) => binding.Literal is null
+            ? ReadMathOperand(binding, depth).Variable!
+            : ReadDint(binding, depth);
 
         private string ReadDint(OperandBinding binding, int depth) => binding.Literal is { } literal
             ? IntegerLiteral(int.Parse(literal, NumberStyles.Integer, CultureInfo.InvariantCulture))
@@ -83,11 +93,11 @@ public static partial class NativeLadderCompiler
         {
             var operands = definition.Operands;
             var operation = definition.Name;
-            var left = ReadNumeric(instruction.Operands[operands[0].Name], depth);
-            var right = operation == "MOV" ? default : ReadNumeric(instruction.Operands[operands[1].Name], depth);
+            var left = ReadMathOperand(instruction.Operands[operands[0].Name], depth);
+            var right = operation == "MOV" ? default : ReadMathOperand(instruction.Operands[operands[1].Name], depth);
             if (operation == "LIM")
             {
-                var high = ReadNumeric(instruction.Operands[operands[2].Name], depth);
+                var high = ReadMathOperand(instruction.Operands[operands[2].Name], depth);
                 var ordered = NumericComparison("LEQ", left, high);
                 var aboveLow = NumericComparison("GEQ", right, left);
                 var belowHigh = NumericComparison("LEQ", right, high);
@@ -100,18 +110,24 @@ public static partial class NativeLadderCompiler
                 return;
             }
 
-            var destination = BindDintLocation(instruction.Operands[operands[^1].Name], depth);
+            var target = ReadMathOperand(instruction.Operands[operands[^1].Name], depth);
+            var destination = target.Variable!;
+            // Keep basic native arithmetic on integer tags. On AVR a floating
+            // intermediate could round UINT32_MAX up to 2^32 even when adding zero.
+            if (operation != "MOV" && (left.IsReal || right.IsReal || target.IsReal))
+                throw new InvalidDataException($"Native {operation} requires DINT or UDINT tag operands.");
             if (left.Variable is null && right.Variable is null)
             {
-                EmitConstantArithmetic(operation, left.Literal, right.Literal, destination, depth);
+                EmitConstantArithmetic(operation, left.Literal, right.Literal, target, depth);
                 return;
             }
             if (operation == "MOV")
             {
-                Emit(_scan, depth, $"if (power) {destination} = {left.Variable};");
+                Emit(_scan, depth, "if (power) {");
+                StoreNumeric(left, target, depth + 1);
+                Emit(_scan, depth, "}");
                 return;
             }
-
             var constant = left.Variable is null ? left.Literal : right.Literal;
             if (constant.Decimal is { } exact)
             {
@@ -124,7 +140,7 @@ public static partial class NativeLadderCompiler
             }
 
             // Preserve the existing binary64 conversion path for legacy builds.
-            if (constant.Real is double integral && integral >= int.MinValue && integral <= int.MaxValue && Math.Truncate(integral) == integral)
+            if (constant.Real is double integral && integral >= int.MinValue && integral <= uint.MaxValue && Math.Truncate(integral) == integral)
                 constant = new(new BigInteger(integral));
 
             if (constant.Real is double fraction)
@@ -149,18 +165,34 @@ public static partial class NativeLadderCompiler
                     return;
                 }
                 Emit(_scan, depth, "if (power) {");
-                Emit(_scan, depth + 1, $"if (({second}) == 0 || (({first}) == INT32_MIN && ({second}) == -1)) {{ {NumericFault} }}");
-                Emit(_scan, depth + 1, $"{destination} = ({first}) / ({second});");
+                if (target.IsUnsigned || left.IsUnsigned || right.IsUnsigned)
+                {
+                    _usesDintStore = true;
+                    Emit(_scan, depth + 1, $"if (({second}) == 0 || !plcStoreDint({destination}, static_cast<int64_t>({first}) / ({second}))) {{ {NumericFault} }}");
+                }
+                else
+                {
+                    Emit(_scan, depth + 1, $"if (({second}) == 0 || (({first}) == INT32_MIN && ({second}) == -1)) {{ {NumericFault} }}");
+                    Emit(_scan, depth + 1, $"{destination} = ({first}) / ({second});");
+                }
                 Emit(_scan, depth, "}");
+                return;
+            }
+
+            if (operation == "MUL" && left.IsUnsigned && right.IsUnsigned)
+            {
+                EmitWordProduct(destination, first, second, depth);
                 return;
             }
 
             EmitDintStore(destination, $"static_cast<int64_t>({first}) {ArithmeticOperator(operation)} ({second})", depth);
         }
 
-        private NumericOperand ReadNumeric(OperandBinding binding, int depth) => binding.Literal is { } literal
-            ? new(null, NumericValue.FromLiteral(literal, project.Arithmetic))
-            : new(BindDintLocation(binding, depth), default);
+        private void EmitWordProduct(string destination, string first, string second, int depth)
+        {
+            _usesWordProduct = _usesDintStore = true;
+            Emit(_scan, depth, $"if (power && !plcMultiplyWords({destination}, {first}, {second})) {{ {NumericFault} }}");
+        }
 
         private string NumericComparison(string operation, NumericOperand left, NumericOperand right)
         {
@@ -171,16 +203,21 @@ public static partial class NativeLadderCompiler
                 if (first == second) return ConstantComparison(operation, 0) ? "true" : "false";
                 if (left.IsReal != right.IsReal)
                 {
-                    _usesDintRealComparison = true;
+                    var unsigned = left.IsUnsigned || right.IsUnsigned;
+                    if (unsigned) _usesUdintRealComparison = true;
+                    else _usesDintRealComparison = true;
+                    var compare = unsigned ? "plcCompareUdintReal" : "plcCompareDintReal";
                     return left.IsReal
-                        ? $"plcCompareDintReal({second}, {first}) {ComparisonOperator(ReverseComparison(operation))} 0"
-                        : $"plcCompareDintReal({first}, {second}) {ComparisonOperator(operation)} 0";
+                        ? $"{compare}({second}, {first}) {ComparisonOperator(ReverseComparison(operation))} 0"
+                        : $"{compare}({first}, {second}) {ComparisonOperator(operation)} 0";
                 }
+                if (left.IsUnsigned != right.IsUnsigned)
+                    return $"static_cast<int64_t>({first}) {ComparisonOperator(operation)} static_cast<int64_t>({second})";
                 return $"{first} {ComparisonOperator(operation)} {second}";
             }
             if (left.Variable is null) return NumericComparison(ReverseComparison(operation), right, left);
             return left.IsReal ? CompareRealToLiteral(operation, left.Variable, right.Literal) :
-                CompareDintToLiteral(operation, left.Variable, right.Literal);
+                CompareIntegerToLiteral(operation, left.Variable, right.Literal, left.IsUnsigned);
         }
 
         private static string CompareRealToLiteral(string operation, string variable, NumericValue literal)
@@ -200,40 +237,33 @@ public static partial class NativeLadderCompiler
             };
         }
 
-        private static string CompareDintToLiteral(string operation, string variable, NumericValue literal)
+        private static string CompareIntegerToLiteral(string operation, string variable, NumericValue literal, bool unsigned)
         {
-            if (new NumericValue(int.MinValue).CompareTo(literal) > 0)
+            if (new NumericValue(unsigned ? 0 : int.MinValue).CompareTo(literal) > 0)
                 return ConstantComparison(operation, 1) ? "true" : "false";
-            if (new NumericValue(int.MaxValue).CompareTo(literal) < 0)
+            if (new NumericValue(unsigned ? uint.MaxValue : int.MaxValue).CompareTo(literal) < 0)
                 return ConstantComparison(operation, -1) ? "true" : "false";
 
-            int floor;
-            if (literal.Decimal is { } exact)
+            var exact = literal.AsFraction();
+            var whole = BigInteger.DivRem(exact.Numerator, exact.Denominator, out var remainder);
+            var floor = (long)(remainder.Sign < 0 ? whole - 1 : whole);
+            var threshold = unsigned ? UnsignedLiteral((uint)floor) : IntegerLiteral(floor);
+            if (remainder.IsZero)
             {
-                var whole = BigInteger.DivRem(exact.Numerator, exact.Denominator, out var remainder);
-                if (remainder.IsZero)
-                    return $"{variable} {ComparisonOperator(operation)} {IntegerLiteral((int)whole)}";
-                floor = (int)(remainder.Sign < 0 ? whole - 1 : whole);
+                if (unsigned && floor == 0 && operation is "LES" or "GEQ") return operation == "LES" ? "false" : "true";
+                if (unsigned && floor == uint.MaxValue && operation is "GRT" or "LEQ") return operation == "GRT" ? "false" : "true";
+                return $"{variable} {ComparisonOperator(operation)} {threshold}";
             }
-            else if (literal.Real is double real)
-            {
-                floor = (int)Math.Floor(real);
-                if (real == floor)
-                    return $"{variable} {ComparisonOperator(operation)} {IntegerLiteral(floor)}";
-            }
-            else return $"{variable} {ComparisonOperator(operation)} {IntegerLiteral((int)literal.Integer)}";
-
-            // A DINT cannot equal a fractional value. The floor gives an exact signed integer test.
             return operation switch
             {
                 "EQU" => "false",
                 "NEQ" => "true",
-                "GRT" or "GEQ" => $"{variable} > {IntegerLiteral(floor)}",
-                _ => $"{variable} <= {IntegerLiteral(floor)}"
+                "GRT" or "GEQ" => $"{variable} > {threshold}",
+                _ => $"{variable} <= {threshold}"
             };
         }
 
-        private void EmitConstantArithmetic(string operation, NumericValue left, NumericValue right, string destination, int depth)
+        private void EmitConstantArithmetic(string operation, NumericValue left, NumericValue right, NumericOperand destination, int depth)
         {
             if (operation == "DIV" && right.IsZero)
             {
@@ -248,13 +278,10 @@ public static partial class NativeLadderCompiler
                 "DIV" => ScanOp.Divide,
                 _ => ScanOp.Move
             };
-            var type = Catalog.Scalar(Catalog.Dint)!;
-            var result = (opcode == ScanOp.Move ? left : NumericInstructions.Calculate(opcode, left, right, type))
-                .FormatFor(type, project.Arithmetic);
-            if (int.TryParse(result, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
-                Emit(_scan, depth, $"if (power) {destination} = {IntegerLiteral(value)};");
-            else
-                Emit(_scan, depth, $"if (power) {{ {NumericFault} }}");
+            var result = opcode == ScanOp.Move ? left : NumericInstructions.Calculate(opcode, left, right, destination.Type!);
+            Emit(_scan, depth, "if (power) {");
+            EmitConstantStore(result, destination, depth + 1);
+            Emit(_scan, depth, "}");
         }
 
         private void EmitWideArithmetic(string operation, string variable, bool literalOnLeft, BigInteger literal, string destination, int depth)
@@ -270,33 +297,42 @@ public static partial class NativeLadderCompiler
                 }
                 else
                 {
-                    // The literal magnitude is above INT32_MAX. Only INT32_MIN / +2147483648 reaches one.
-                    var quotient = literal == (BigInteger)int.MaxValue + 1 ? $"({variable} == INT32_MIN ? -1 : 0)" : "0";
-                    Emit(_scan, depth, $"if (power) {destination} = {quotient};");
+                    if (magnitude > uint.MaxValue)
+                        Emit(_scan, depth, $"if (power) {destination} = 0;");
+                    else
+                        EmitDintStore(destination, $"static_cast<int64_t>({variable}) / ({WideLiteral(literal)})", depth);
                 }
                 return;
             }
 
-            if (operation == "MUL" && magnitude > (BigInteger)int.MaxValue + 1)
+            if (operation == "MUL")
             {
-                Emit(_scan, depth, "if (power) {");
-                Emit(_scan, depth + 1, $"if ({variable} != 0) {{ {NumericFault} }}");
-                Emit(_scan, depth + 1, $"{destination} = 0;");
-                Emit(_scan, depth, "}");
+                if (magnitude <= uint.MaxValue)
+                    EmitWordProduct(destination, variable, WideLiteral(literal), depth);
+                else
+                {
+                    Emit(_scan, depth, "if (power) {");
+                    Emit(_scan, depth + 1, $"if ({variable} != 0) {{ {NumericFault} }}");
+                    Emit(_scan, depth + 1, $"{destination} = 0;");
+                    Emit(_scan, depth, "}");
+                }
                 return;
             }
-            // A larger additive operand cannot be brought into range by any DINT.
-            if (magnitude > (BigInteger)uint.MaxValue + 1)
+            // Even subtracting the largest UDINT cannot bring a larger literal into range.
+            if (magnitude > 2L * uint.MaxValue)
             {
                 Emit(_scan, depth, $"if (power) {{ {NumericFault} }}");
                 return;
             }
 
-            var wide = $"{(literal.Sign < 0 ? "-" : "")}INT64_C({magnitude.ToString(CultureInfo.InvariantCulture)})";
+            var wide = WideLiteral(literal);
             var first = literalOnLeft ? wide : variable;
             var second = literalOnLeft ? variable : wide;
             EmitDintStore(destination, $"({first}) {ArithmeticOperator(operation)} ({second})", depth);
         }
+
+        private static string WideLiteral(BigInteger value) =>
+            $"{(value.Sign < 0 ? "-" : "")}INT64_C({BigInteger.Abs(value).ToString(CultureInfo.InvariantCulture)})";
 
         private void EmitFractionalArithmetic(string operation, string variable, bool literalOnLeft, double literal,
             string destination, int depth)
@@ -312,7 +348,7 @@ public static partial class NativeLadderCompiler
                 scaled *= 2;
             }
             if (Math.Abs(scaled) > limit || scaled != Math.Truncate(scaled))
-                throw new InvalidDataException($"{operation} with a DINT tag on the {BoardName} requires an integer literal or a small exact binary fraction such as 0.5 or 1.25.");
+                throw new InvalidDataException($"{operation} with an integer tag on the {BoardName} requires an integer literal or a small exact binary fraction such as 0.5 or 1.25.");
 
             var numerator = IntegerLiteral((int)scaled);
             var denominator = IntegerLiteral(scale);
@@ -339,7 +375,7 @@ public static partial class NativeLadderCompiler
                 return;
             }
 
-            // Shared literal bounds keep every DINT product, sum and remainder in int64_t.
+            // The reduced decimal bounds keep even UINT32_MAX * INT32_MAX + INT32_MAX in int64_t.
             var numerator = IntegerLiteral((int)literal.Numerator);
             var denominator = IntegerLiteral((int)literal.Denominator);
             var wideVariable = $"static_cast<int64_t>({variable})";
@@ -376,39 +412,63 @@ public static partial class NativeLadderCompiler
                         return (real < whole) - (real > whole);
                     }
                     """);
-            if (_usesShiftWord)
+            if (_usesUdintRealComparison)
                 code.AppendLine().AppendLine("""
-                    static inline bool plcShiftWord(int32_t& destination, uint32_t bits, int32_t count, bool shiftLeft) {
+                    static int8_t plcCompareUdintReal(uint32_t integer, float real) {
+                        if (real >= 4294967296.0f) return -1;
+                        if (real < 0.0f) return 1;
+                        const uint32_t whole = static_cast<uint32_t>(real);
+                        if (integer != whole) return integer < whole ? -1 : 1;
+                        return real > whole ? -1 : 0;
+                    }
+                    """);
+            if (_usesShiftWord)
+                code.AppendLine().AppendLine($$"""
+                    {{WordFunction("inline bool plcShiftWord(Word& destination, uint32_t bits, int64_t count, bool shiftLeft)")}} {
                         if (count < 0) return false;
                         if (count >= 32) destination = 0;
-                        else destination = plcSignedWord(shiftLeft ? bits << count : bits >> count);
+                        else plcWriteWord(destination, shiftLeft ? bits << count : bits >> count);
                         return true;
                     }
                     """);
-            if (_usesDintStore || _usesRoundedDivision)
+            if (_usesDintStore || _usesRoundedDivision || _usesWideDivision)
                 code.AppendLine().AppendLine("""
-                    static bool plcStoreDint(int32_t& destination, int64_t value) {
+                    static inline bool plcStoreDint(int32_t& destination, int64_t value) {
                         if (value < INT32_MIN || value > INT32_MAX) return false;
                         destination = static_cast<int32_t>(value);
                         return true;
                     }
-                    """);
-            if (_usesWideDivision)
-                code.AppendLine().AppendLine("""
-                    static bool plcDivideWideDint(int32_t& destination, uint64_t magnitude, bool negative, int32_t divisor) {
-                        if (divisor == 0) return false;
-                        const uint32_t divisorMagnitude = divisor < 0 ? -static_cast<int64_t>(divisor) : divisor;
-                        const uint64_t quotient = magnitude / divisorMagnitude;
-                        const bool resultNegative = negative != (divisor < 0);
-                        const uint32_t maximum = resultNegative ? (UINT32_C(1) << 31) : INT32_MAX;
-                        if (quotient > maximum) return false;
-                        destination = static_cast<int32_t>(resultNegative ? -static_cast<int64_t>(quotient) : static_cast<int64_t>(quotient));
+                    static inline bool plcStoreDint(uint32_t& destination, int64_t value) {
+                        if (value < 0 || value > UINT32_MAX) return false;
+                        destination = static_cast<uint32_t>(value);
                         return true;
                     }
                     """);
+            if (_usesWordProduct)
+                code.AppendLine().AppendLine($$"""
+                    // The product of two unsigned words can exceed INT64_MAX.
+                    {{WordFunction("bool plcMultiplyWords(Word& destination, int64_t left, int64_t right)")}} {
+                        const uint64_t a = left < 0 ? -left : left;
+                        const uint64_t b = right < 0 ? -right : right;
+                        const uint64_t product = a * b;
+                        if (product > UINT32_MAX) return false;
+                        const int64_t value = static_cast<int64_t>(product);
+                        return plcStoreDint(destination, (left < 0) != (right < 0) ? -value : value);
+                    }
+                    """);
+            if (_usesWideDivision)
+                code.AppendLine().AppendLine($$"""
+                    {{WordFunction("bool plcDivideWideDint(Word& destination, uint64_t magnitude, bool negative, int64_t divisor)")}} {
+                        if (divisor == 0) return false;
+                        const uint64_t quotient = magnitude / static_cast<uint64_t>(divisor < 0 ? -divisor : divisor);
+                        if (quotient > UINT32_MAX) return false;
+                        const int64_t value = static_cast<int64_t>(quotient);
+                        return plcStoreDint(destination, negative != (divisor < 0) ? -value : value);
+                    }
+                    """);
             if (_usesRoundedDivision)
-                code.AppendLine().AppendLine("""
-                    static bool plcStoreRoundedDint(int32_t& destination, int64_t numerator, int64_t denominator) {
+                code.AppendLine().AppendLine($$"""
+                    {{WordFunction("bool plcStoreRoundedDint(Word& destination, int64_t numerator, int64_t denominator)")}} {
                         if (denominator == 0) return false;
                         int64_t quotient = numerator / denominator;
                         const int64_t remainder = numerator % denominator;

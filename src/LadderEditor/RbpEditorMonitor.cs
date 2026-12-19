@@ -19,13 +19,18 @@ internal sealed class RbpEditorMonitor : IDisposable
     internal bool CanUpload => _client.SupportsProjectUpload;
     private readonly Dictionary<ushort, RbpTag> _slots = [];
     private readonly HashSet<ushort> _engineering = [];
-    private readonly Dictionary<ushort, (LiveScalar Value, long SentAt)> _values = [];
+    private readonly record struct Reading(LiveScalar Value, long SentAt, bool AwaitingReadback = false);
+    private readonly Dictionary<ushort, Reading> _values = [];
+    private Reading? _uptime;
+    private bool _watchUptime;
     private sealed record Group(RbpTag[] Tags, int? WatchId, bool Engineering)
     {
         public bool Started { get; set; }
     }
     private readonly List<Group> _groups = [];
-    private ushort[] _visible = [];
+    private readonly HashSet<ushort> _visible = [];
+    private Group? _readback;
+    private bool _regularPollDue;
     private int _next;
     private long _nextDiagnostics;
     internal Peer Peer { get; }
@@ -140,34 +145,49 @@ internal sealed class RbpEditorMonitor : IDisposable
         if (!_client.SupportsEngineeringReads) return;
         foreach (var watch in build.RbpEngineeringWatches)
         {
-            var type = watch.Type.Kind switch
-            {
-                ValueKind.Boolean => Scalar.BOOL,
-                ValueKind.SignedInteger => Scalar.DINT,
-                ValueKind.Real => Scalar.REAL,
-                _ => throw new InvalidDataException("Unexpected RBP engineering type.")
-            };
+            var type = WireType(watch.Type.Kind);
             _engineering.Add(watch.Id);
             _slots.Add(watch.Id, new(watch.Id, "", watch.Name, type, false));
         }
     }
 
+    private static Scalar WireType(ValueKind kind) => kind switch
+    {
+        ValueKind.Boolean => Scalar.BOOL,
+        ValueKind.SignedInteger => Scalar.DINT,
+        ValueKind.UnsignedInteger => Scalar.UDINT,
+        ValueKind.Real => Scalar.REAL,
+        _ => throw new InvalidDataException("Unexpected RBP engineering type.")
+    };
+
     private void SetStatus(string mode, uint scan)
     {
-        Mode = mode switch
+        var current = mode switch
         {
             "Run" => SimulatorMode.Run, "Stop" => SimulatorMode.Stop, "Fault" => SimulatorMode.Fault,
             _ => throw new InvalidDataException("Unknown controller mode.")
         };
+        if (Mode != current) ClearReadings();
+        Mode = current;
         Scan = scan;
+    }
+
+    private void ClearReadings()
+    {
+        _values.Clear();
+        _uptime = null;
+        _readback = null;
+        _regularPollDue = false;
     }
 
     // Replacing a WATCH gives us a complete baseline, even if this group
     // number was previously used for a different page or set of visible rows.
-    private void Select(ushort[] visible)
+    private void Select(ushort[] visible, bool watchUptime)
     {
-        _visible = visible.ToArray();
-        _values.Clear();
+        _watchUptime = watchUptime;
+        _visible.Clear();
+        _visible.UnionWith(visible);
+        ClearReadings();
         _groups.Clear();
         _next = 0;
         var published = visible.Where(id => !_engineering.Contains(id)).Select(id => _slots[id]).ToArray();
@@ -181,14 +201,27 @@ internal sealed class RbpEditorMonitor : IDisposable
         foreach (var batch in published.Skip(cursor).Chunk(Peer.Batch)) _groups.Add(new(batch, null, false));
         foreach (var batch in visible.Where(_engineering.Contains).Select(id => _slots[id]).Chunk(Peer.Batch))
             _groups.Add(new(batch, null, true));
+        // Programs compiled without an OnTime slot still report uptime in STATUS.
+        // Schedule it as one ordinary poll only while the value is visible.
+        if (watchUptime) _groups.Add(new([], null, false));
     }
 
-    internal LiveScalar? Value(ushort slot)
+    internal LiveScalar? StatusUptime => _uptime is { } sample ? FreshValue(sample) : null;
+
+    internal LiveScalar? Value(ushort slot, bool forDisplay = false)
     {
-        // Every group gets one turn per sweep. Expire samples during a stalled request, too.
+        // An acknowledged write invalidates the value for edits and copies. Rendering
+        // alone can use the previous reading, with its original expiry, until readback.
+        if (!_values.TryGetValue(slot, out var sample) ||
+            sample.AwaitingReadback && !forDisplay) return null;
+        return FreshValue(sample);
+    }
+
+    private LiveScalar? FreshValue(Reading sample)
+    {
+        if (Closed.IsCancellationRequested) return null;
         var maxAge = 3L * Math.Max(1, _groups.Count) * _client.Metrics.PollMs;
-        return _values.TryGetValue(slot, out var sample) &&
-            Stopwatch.GetElapsedTime(sample.SentAt).TotalMilliseconds < maxAge ? sample.Value : null;
+        return Stopwatch.GetElapsedTime(sample.SentAt).TotalMilliseconds < maxAge ? sample.Value : null;
     }
 
     internal Task<string?> WriteAsync(ushort slot, LiveScalar? value, bool toggle, int? bit, CancellationToken token)
@@ -196,14 +229,8 @@ internal sealed class RbpEditorMonitor : IDisposable
         if (!CanWrite) return Task.FromResult<string?>("RBP monitoring is read-only.");
         if (!_slots.TryGetValue(slot, out var tag)) return Task.FromResult<string?>("This value is unavailable.");
         if (NativeLiveWrite.Prepare(value, toggle, bit, out var write) is { } error) return Task.FromResult<string?>(error);
-        var type = bit.HasValue ? Scalar.DINT : toggle ? Scalar.BOOL : value?.Kind switch
-        {
-            ValueKind.Boolean => Scalar.BOOL,
-            ValueKind.SignedInteger => Scalar.DINT,
-            ValueKind.Real => Scalar.REAL,
-            _ => (Scalar?)null
-        };
-        if (tag.Type != type)
+        if (bit.HasValue ? tag.Type is not (Scalar.DINT or Scalar.UDINT) :
+            tag.Type != WireType(value?.Kind ?? ValueKind.Boolean))
             return Task.FromResult<string?>("The live value type does not match the tag.");
         return CommandAsync(ct => _client.WriteEngineeringAsync(slot, tag.Type, write.Operation, write.Raw, bit ?? 0, ct),
             token, changedSlot: slot);
@@ -216,11 +243,12 @@ internal sealed class RbpEditorMonitor : IDisposable
 
     internal Task<string?> SetButtonAsync(ushort slot, bool held, uint lease, CancellationToken beforeSend, CancellationToken token) =>
         CanPress ? CommandAsync(ct => _client.SetButtonLeaseAsync(slot, held, lease, ct), token, beforeSend,
-            changedSlot: held ? null : slot)
+            releasedButton: held ? null : slot)
             : Task.FromResult<string?>("Momentary buttons are unavailable on this connection.");
 
     private async Task<string?> CommandAsync(Func<CancellationToken, Task<CommandResult>> send,
-        CancellationToken token, CancellationToken beforeSend = default, ushort? changedSlot = null, SimulatorMode? mode = null)
+        CancellationToken token, CancellationToken beforeSend = default, ushort? changedSlot = null,
+        ushort? releasedButton = null, SimulatorMode? mode = null)
     {
         var started = false;
         try
@@ -231,9 +259,15 @@ internal sealed class RbpEditorMonitor : IDisposable
                 var result = await send(ct);
                 SetStatus(result.Mode, result.Scan);
                 if (mode.HasValue && Mode != mode) throw new InvalidDataException("The controller did not confirm the requested mode.");
-                // Acknowledgement confirms commit, not the value after the next scan.
-                if (changedSlot is ushort slot) _values.Remove(slot);
-                if (mode.HasValue) _values.Clear();
+                if (mode.HasValue) ClearReadings();
+                // A released momentary button must never keep showing a held state.
+                if (releasedButton is ushort button) _values.Remove(button);
+                if (changedSlot is ushort slot)
+                {
+                    if (_values.TryGetValue(slot, out var last))
+                        _values[slot] = last with { AwaitingReadback = true };
+                    _readback = _groups.Find(group => group.Tags.Any(tag => tag.Slot == slot));
+                }
             }, token, beforeSend);
             return null;
         }
@@ -272,31 +306,50 @@ internal sealed class RbpEditorMonitor : IDisposable
         finally { _requests.Release(); }
     }
 
-    internal async Task PollAsync(ushort[] visible, bool diagnostics, CancellationToken token)
+    internal async Task PollAsync(ushort[] visible, bool diagnostics, CancellationToken token, bool watchUptime = false)
     {
         // Leave the serial link free for a press or release between samples.
         await _client.WaitForPollAsync(token);
-        await ExchangeAsync(ct => PollCoreAsync(visible, diagnostics, ct), token);
+        await ExchangeAsync(ct => PollCoreAsync(visible, diagnostics, watchUptime, ct), token);
     }
 
-    private async Task PollCoreAsync(ushort[] visible, bool diagnostics, CancellationToken token)
+    private Group NextGroup()
     {
-        if (!_visible.SequenceEqual(visible)) Select(visible);
-        if (_groups.Count == 0)
+        // Prefer the written tag at the next scheduled poll. Between priority reads,
+        // advance the sweep so rapid toggles cannot starve other visible values.
+        var group = _groups[_next];
+        if (!_regularPollDue && _readback is { } preferred && preferred != group)
         {
-            if (diagnostics && (Peer.Services & 0x100) != 0 && Environment.TickCount64 >= _nextDiagnostics)
+            _readback = null;
+            _regularPollDue = true;
+            return preferred;
+        }
+        if (_readback == group) _readback = null;
+        _regularPollDue = false;
+        _next = (_next + 1) % _groups.Count;
+        return group;
+    }
+
+    private async Task PollCoreAsync(ushort[] visible, bool diagnostics, bool watchUptime, CancellationToken token)
+    {
+        // Opening or closing a tag editor can move its row to the front of the list.
+        if (_watchUptime != watchUptime || !_visible.SetEquals(visible)) Select(visible, watchUptime);
+        var group = _groups.Count == 0 ? null : NextGroup();
+        if (group is null || group.Tags.Length == 0)
+        {
+            if (group is null && diagnostics && (Peer.Services & 0x100) != 0 && Environment.TickCount64 >= _nextDiagnostics)
             {
                 Diagnostics = await _client.DiagnosticsAsync(token);
                 _nextDiagnostics = Environment.TickCount64 + 2000;
                 return;
             }
+            var sent = Stopwatch.GetTimestamp();
             var status = await _client.StatusAsync(token);
             SetStatus(status.Mode, status.Scan);
+            if (watchUptime) _uptime = new(LiveScalar.FromUnsigned(status.UptimeMs), sent);
             return;
         }
 
-        var group = _groups[_next];
-        _next = (_next + 1) % _groups.Count;
         ReadBatch batch;
         if (group.Engineering) batch = await _client.ReadEngineeringAsync(group.Tags, token);
         else if (group.WatchId is not { } id) batch = await _client.ReadAsync(group.Tags, token);
@@ -315,11 +368,12 @@ internal sealed class RbpEditorMonitor : IDisposable
             {
                 bool bit => LiveScalar.FromBoolean(bit),
                 int integer => LiveScalar.FromSigned(integer),
+                uint word => LiveScalar.FromUnsigned(word),
                 float real => LiveScalar.FromSingle(real),
                 _ => null
             };
             if (batch.IsStale || value is null) _values.Remove(sample.Tag.Slot);
-            else _values[sample.Tag.Slot] = (value.Value, batch.SentAt);
+            else _values[sample.Tag.Slot] = new(value.Value, batch.SentAt);
         }
     }
 

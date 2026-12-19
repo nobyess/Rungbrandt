@@ -6,6 +6,12 @@
 - Require an offline edit and Download in Stop for changes to physical I/O configuration. Use the same rung-edit workflow for all instructions on each target. Validate operand types, compatible configured pin roles, and exclusive ownership of instruction-driven signals. SRI and SRO use ordinary live values for their DINT operands. ESP32 VM Limited currently requires stopped Download for all rung definition changes.
 - Apply these rules to future feature requests and instruction designs. If a proposed feature conflicts with them, point out the conflict and keep the edit and value paths intact unless the user explicitly revises this policy.
 
+## Numeric regression checks
+
+- When changing calculation, comparison, conversion or bit instructions, compare the simulator with compiled native ladder code. Cover mixed DINT and UDINT operands around −1, 0, 2,147,483,647, 2,147,483,648 and 4,294,967,295. Include bit 31 and fractional rounding when relevant. Check that an out-of-range result faults without changing its destination.
+- Keep integer comparisons and calculations exact across signed and unsigned inputs. Guard intermediate products before they overflow. Check both arithmetic versions and compile affected paths for AVR and ESP32. AVR floating point can lose integer precision above 2²⁴.
+- For clock changes, test a Stop/Run transition and the 32-bit millisecond rollover of `System.OnTime`. The clock wraps independently of the range checks on ladder math.
+
 ## Physical I/O assignments
 
 - Declare `Input.*` and `Output.*` only as global tags. Keep them at the top of Global Tags, with Input first and Output second. Private tags use the Internal namespace.

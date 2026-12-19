@@ -5,7 +5,8 @@ public enum OperandAccess { Read, Write, Instance }
 public sealed record ScalarType(Guid Id, string Name, ValueKind Kind, int Bits);
 public sealed record OperandDefinition(string Name, Guid TypeId, OperandAccess Access, bool Numeric = false,
     bool LiteralOnly = false, bool Optional = false, bool DirectTag = false, bool UnmappedTag = false,
-    Guid? AlternateTypeId = null, bool IntegerOnly = false, int MaxArrayLength = 0, bool DintLiteral = false)
+    Guid? AlternateTypeId = null, bool IntegerOnly = false, int MaxArrayLength = 0, bool DintLiteral = false,
+    bool AllowDirectBit = false)
 {
     public bool WholeArray => MaxArrayLength > 0;
     public bool AllowsLiteral => (Numeric || LiteralOnly || DintLiteral) && Access == OperandAccess.Read;
@@ -31,6 +32,7 @@ public static class Catalog
 
     public static Guid Bool => Id(1);
     public static Guid Dint => Id(4);
+    public static Guid Udint => Id(8);
     public static Guid Real => Id(10);
     public static Guid TimerId => Id(20);
     public static Guid TimerPresetId => Id(30);
@@ -44,6 +46,7 @@ public static class Catalog
     public static Guid OneSecondId => Id(37);
     public static Guid OneMinuteId => Id(38);
     public static Guid ScanTimeId => Id(39);
+    public static Guid OnTimeId => Id(84);
     public static Guid CounterId => Id(24);
     public static Guid CounterPresetId => Id(40);
     public static Guid CounterAccumulatedId => Id(41);
@@ -98,7 +101,7 @@ public static class Catalog
         new(Id(5), "LINT", ValueKind.SignedInteger, 64),
         new(Id(6), "USINT", ValueKind.UnsignedInteger, 8),
         new(Id(7), "UINT", ValueKind.UnsignedInteger, 16),
-        new(Id(8), "UDINT", ValueKind.UnsignedInteger, 32),
+        new(Udint, "UDINT", ValueKind.UnsignedInteger, 32),
         new(Id(9), "ULINT", ValueKind.UnsignedInteger, 64),
         new(Real, "REAL", ValueKind.Real, 32),
         new(Id(11), "LREAL", ValueKind.Real, 64)
@@ -202,7 +205,8 @@ public static class Catalog
             [
                 Member(35, "FirstScan", Bool, "First normal scan in Run"),
                 Member(36, "Timers", Id(22), "Elapsed-time pulses"),
-                Member(39, "ScanTime", Dint, "Last completed scan execution time in microseconds")
+                Member(39, "ScanTime", Dint, "Last completed scan execution time in microseconds"),
+                Member(84, "OnTime", Udint, "Milliseconds since startup, including Stop and Fault. Wraps every 49.7 days.")
             ]
         },
         new()
@@ -221,6 +225,12 @@ public static class Catalog
         Id = Id(23), Name = "System", Type = new(SystemId), Description = "Read-only controller and scan values"
     };
 
+    public static bool IsOnTime(OperandBinding binding) => binding.TagId == SystemTag.Id &&
+        binding.Steps is [MemberStep field, ..] && field.MemberId == OnTimeId;
+
+    internal static bool UsesOnTime(LadderProject project) => IoConfiguration.Instructions(project)
+        .Any(instruction => instruction.Operands.Values.Any(IsOnTime));
+
     public static IReadOnlyList<InstructionDefinition> Instructions { get; } =
     [
         new("XIC", "Examine if closed", false, new OperandDefinition("Tag", Bool, OperandAccess.Read)),
@@ -234,7 +244,7 @@ public static class Catalog
         new("OTU", "Output unlatch", true, new OperandDefinition("Tag", Bool, OperandAccess.Write)),
         new("TOG", "Toggle bit on a rising edge", true, new OperandDefinition("Tag", Bool, OperandAccess.Write)),
         new(MomentaryButton.Name, "Momentary button and normally open contact", false, LadderControlTag()),
-        new(MaintainedSwitch.Name, "Maintained switch and normally open contact", false, LadderControlTag()),
+        new(MaintainedSwitch.Name, "Maintained switch and normally open contact", false, LadderControlTag(allowDirectBit: true)),
         new("TON", "On-delay timer", true, new OperandDefinition("Timer", TimerId, OperandAccess.Instance)),
         new("TOFF", "Off-delay timer", true, new OperandDefinition("Timer", TimerId, OperandAccess.Instance)),
         new("RTO", "Retentive on-delay timer", true, new OperandDefinition("Timer", TimerId, OperandAccess.Instance)),
@@ -311,8 +321,8 @@ public static class Catalog
     private static OperandDefinition Destination() => new("Destination", Dint, OperandAccess.Write, Numeric: true);
     private static OperandDefinition Integer(string name, OperandAccess access = OperandAccess.Read) =>
         new(name, Dint, access, Numeric: true, IntegerOnly: true);
-    private static OperandDefinition LadderControlTag() =>
-        new(MomentaryButton.Tag, Bool, OperandAccess.Write, DirectTag: true, UnmappedTag: true);
+    private static OperandDefinition LadderControlTag(bool allowDirectBit = false) =>
+        new(MomentaryButton.Tag, Bool, OperandAccess.Write, DirectTag: true, UnmappedTag: true, AllowDirectBit: allowDirectBit);
     private static OperandDefinition ShiftSignal(string name, bool optional = false) =>
         new(name, Bool, OperandAccess.Write, Optional: optional, DirectTag: true);
 

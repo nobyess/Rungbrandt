@@ -221,8 +221,10 @@ footer a:last-child { margin-left:auto; text-align:right }
           <tr><td>System Tags</td><td>Read-only values. Right-click a System operand and choose <strong>Show In List</strong>.</td><td><code>System.FirstScan</code></td></tr>
         </tbody>
       </table>
+      <p><code>System.OnTime</code> counts milliseconds since the controller or simulator started. Every rung sees the same value during a scan. This read-only <code>UDINT</code> keeps counting in Stop and Fault, wraps to zero about every 49.7 days and resets on reboot.</p>
       <h2>Choose a type</h2>
-      <p>Use <code>BOOL</code> for on or off, <code>DINT</code> for a whole number and <code>REAL</code> for a value with a fractional part. These work in the simulator and on native boards.</p>
+      <p>Use <code>BOOL</code> for on or off, <code>DINT</code> for a signed whole number, <code>UDINT</code> for 0 through 4,294,967,295 and <code>REAL</code> for a value with a fractional part. These work in the simulator and on native boards.</p>
+      <p>To save a timestamp, use <code>MOV</code> to copy <code>System.OnTime</code> into a <code>UDINT</code> tag. The clock wraps, but ordinary math faults if the result falls outside the destination range.</p>
       <p>A structure groups values under one name. Expand a <code>TIMER</code> called <code>Delay</code> to see its preset <code>Delay.PRE</code> and elapsed time <code>Delay.ACC</code>. Use <strong>Data Types</strong> to inspect structures or define your own.</p>
       <div class="tip">Right-click an operand and choose <strong>Cross Reference</strong> to see which instructions read or change it. <strong>Show In List</strong> takes you to the tag.</div>
     </article>
@@ -429,11 +431,11 @@ footer a:last-child { margin-left:auto; text-align:right }
     "group": "Logic",
     "title": "Maintained switch",
     "summary": "Click the switch to change its bit between on and off. Like `XIC`, the contact passes the incoming condition while the bit is true.",
-    "operands": [["Tag","BOOL","Private or global tag with no I/O binding"]],
-    "args": ["TestMode"],
+    "operands": [["Tag","BOOL","A BOOL tag or one fixed bit of an integer tag. Use a private or global tag with no I/O binding."]],
+    "args": ["Controls.0"],
     "coil": "TestLamp",
-    "example": "Click `TestMode` to turn on `TestLamp`. Release the mouse and the lamp stays on. Click again to turn it off.",
-    "note": "Offline clicks change the initial value. Online clicks change the live value.",
+    "example": "Start with the DINT `Controls` at 2. Click `Controls.0` to turn on `TestLamp`. The value becomes 3. Click again to return to 2. Bit 1 stays on throughout.",
+    "note": "Offline clicks change the initial value. Online clicks change the live value. The simulator accepts all integer widths. On native hardware, use bits 0 through 31 of a DINT or UDINT.",
     "related": ["BTN","XIC","TOG"]
   },
   {

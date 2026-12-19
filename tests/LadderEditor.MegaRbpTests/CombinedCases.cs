@@ -457,6 +457,11 @@ internal static class CombinedCases
             using var tls = await RbpEditorMonitor.OpenAsync(build, project.Id,
                 (client, ct) => client.OpenAsync(paired, ct), token, usb.Peer.Device, usb: false, secure: true);
             Check(tls.CanWrite && tls.CanSetMode && tls.CanPress, "The paired editor could not control the board.");
+            var flags = build.Watches.Single(w => w.Name == "Global.Flags").Id;
+            Check(await tls.WriteAsync(flags, LiveScalar.FromUnsigned(0x80000000), false, null, token) == null,
+                "Secure TCP rejected a UDINT write.");
+            await usb.PollAsync([flags], false, token);
+            Check(usb.Value(flags) == LiveScalar.FromUnsigned(0x80000000), "USB lost bit 31 from the paired editor.");
             var manual = build.Watches.Single(w => w.Name == "Global.Manual").Id;
             var button = build.ButtonSlots.Values.Single();
             var seen = build.RbpEngineeringWatches.Single(w => w.Name == "Main.Seen").Id;
@@ -478,6 +483,10 @@ internal static class CombinedCases
                 (client, ct) => client.OpenAsync(endpoint, ct), token, usb.Peer.Device, usb: false);
             Check(!tcp.CanWrite && !tcp.CanSetMode && !tcp.CanPress && usb.CanWrite && usb.CanSetMode && usb.CanPress,
                 "Editor permissions did not follow the selected transport.");
+            var flags = build.Watches.Single(w => w.Name == "Global.Flags").Id;
+            await tcp.PollAsync([flags], false, token);
+            Check(tcp.Value(flags) == LiveScalar.FromUnsigned(uint.MaxValue) &&
+                await tcp.WriteAsync(flags, null, true, 31, token) != null, "Standard TCP UDINT access is read-only.");
             var manual = build.Watches.Single(w => w.Name == "Global.Manual").Id;
             var button = build.ButtonSlots.Values.Single();
             await tcp.PollAsync([manual, button], false, token);

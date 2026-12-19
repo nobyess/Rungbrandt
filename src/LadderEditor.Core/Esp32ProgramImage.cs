@@ -33,13 +33,17 @@ public static class Esp32ProgramImage
     private const ushort NumericNearestEven = 0x8000;
     private const byte WholeValue = byte.MaxValue;
 
-    public static string? CompatibilityError(LadderProject project, int bytecodeVersion) =>
-        IoConfiguration.Instructions(project).FirstOrDefault(instruction =>
+    public static string? CompatibilityError(LadderProject project, int bytecodeVersion)
+    {
+        if (IoConfiguration.Instructions(project).FirstOrDefault(instruction =>
             BitInstructions.IsInstruction(instruction.Definition) ||
             instruction.Definition is "OSF" or "MOD" or "ABS" or "SCP" or "MIN" or "MAX" or "CLAMP" or "HYS" or
-                Sequencer.Name or LeadLag.Name) is { } unsupported
-            ? $"{unsupported.Definition} requires the simulator or an ESP32 Native Code build."
-            : BytecodeVersionError(project, bytecodeVersion);
+                Sequencer.Name or LeadLag.Name) is { } unsupported)
+            return $"{unsupported.Definition} requires the simulator or an ESP32 Native Code build.";
+        if (UsesStorage(project, Catalog.Udint) || Catalog.UsesOnTime(project))
+            return "UDINT and System.OnTime require the simulator or an ESP32 Native Code build.";
+        return BytecodeVersionError(project, bytecodeVersion);
+    }
 
     private static string? BytecodeVersionError(LadderProject project, int bytecodeVersion) => RequiredBytecodeVersion(project) switch
     {
@@ -68,7 +72,7 @@ public static class Esp32ProgramImage
 
     public static int RequiredBytecodeVersion(LadderProject project)
     {
-        if (UsesRealStorage(project)) return PidBytecodeVersion;
+        if (UsesStorage(project, Catalog.Real)) return PidBytecodeVersion;
         var required = 1;
         foreach (var instruction in IoConfiguration.Instructions(project))
         {
@@ -93,7 +97,7 @@ public static class Esp32ProgramImage
         return required;
     }
 
-    private static bool UsesRealStorage(LadderProject project)
+    private static bool UsesStorage(LadderProject project, Guid type)
     {
         var tagTypes = project.GlobalTags.Concat(project.Routines.SelectMany(routine => routine.PrivateTags))
             .Select(tag => tag.Type.TypeId);
@@ -101,7 +105,7 @@ public static class Esp32ProgramImage
         var visited = new HashSet<Guid>();
         while (pending.TryPop(out var id))
         {
-            if (id == Catalog.Real) return true;
+            if (id == type) return true;
             if (!visited.Add(id) || Catalog.Structure(project, id) is not { } structure) continue;
             foreach (var member in structure.Members) pending.Push(member.Type.TypeId);
         }

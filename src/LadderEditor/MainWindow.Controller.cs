@@ -500,8 +500,8 @@ public sealed partial class MainWindow
 
     private ILiveValuesView? LiveView => _workspace.Content as ILiveValuesView;
 
-    internal string? WatchedValue(LiveReference reference) =>
-        _rbpSession is { } rbp ? rbp.Readout(reference) :
+    internal string? WatchedValue(LiveReference reference, bool forDisplay = false) =>
+        _rbpSession is { } rbp ? rbp.Readout(reference, forDisplay) :
         _watchedValues.TryGetValue(reference, out var sample) ? sample.Value?.ToString() : null;
 
     internal bool SupportsLiveReference(OperandBinding binding) => binding.TagId != Catalog.SystemTag.Id ||

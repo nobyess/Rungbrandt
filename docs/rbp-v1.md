@@ -292,7 +292,7 @@ Publish selected global scalar leaves, including fixed array elements and struct
 | type | Scalar type code from section 6. |
 | access | 1 read-only or 3 read/write. Use 3 only when `WRITE` is advertised and the effective role and live permissions allow it. Zero means unpublished and is never listed. |
 
-The draft calls for explicit publication with external access disabled by default. The preview publishes all supported global scalar leaves as read-only whenever an RBP monitor is selected. Keep routine-private tags, internal storage, dynamic indices, synthetic bit watches, secrets and project source out of the directory. Expose whole integers and let clients extract display bits. The public directory has no remote bit write or arbitrary memory address. Only a verified editor can change a writable DINT bit through [WRITE_ENGINEERING](#write_engineering). System diagnostics travel through `STATUS` and `DIAGNOSTICS`.
+The draft calls for explicit publication with external access disabled by default. The preview publishes all supported global scalar leaves as read-only whenever an RBP monitor is selected. Keep routine-private tags, internal storage, dynamic indices, synthetic bit watches, secrets and project source out of the directory. Expose whole integers and let clients extract display bits. The public directory has no remote bit write or arbitrary memory address. Only a verified editor can change a writable DINT or UDINT bit through [WRITE_ENGINEERING](#write_engineering). System diagnostics travel through `STATUS` and `DIAGNOSTICS`.
 
 Paths start with `Global.` for ordinary globals, `Input.` for physical inputs and `Output.` for physical outputs. Each identifier matches `[A-Za-z_][A-Za-z_0-9]*`. Append `.Member` or `[index]` as declared. An index is a zero-based decimal unsigned 32-bit integer with no leading zeros except `0`. No whitespace, variable subscripts or omitted namespaces. Compare by folding ASCII A–Z to a–z. `Global.Input.Ready` and `Input.Ready` are distinct.
 
@@ -342,7 +342,7 @@ A small board MAY omit discovery. In that case supply the commissioning client a
 | 9 | ULINT | Integer 0 through 2⁶⁴ − 1 |
 | 10 | LREAL | Finite IEEE 754 binary64, `FB` plus eight big-endian bytes |
 
-A controller publishes only supported types. The present native compiler accepts BOOL, DINT and REAL leaves. Nonnegative integers use CBOR major type 0 even for signed PLC types. Negative integers use major type 1. No text conversion, unchecked narrowing, saturation or implicit integer-to-float conversion. `1`, `true` and `1.0` are different wire values. Preserve 64-bit integers exactly.
+A controller publishes only supported types. The present native compiler accepts BOOL, DINT, UDINT and REAL leaves. Nonnegative integers use CBOR major type 0 even for signed PLC types. Negative integers use major type 1. No text conversion, unchecked narrowing, saturation or implicit integer-to-float conversion. `1`, `true` and `1.0` are different wire values. Preserve 64-bit integers exactly.
 
 Encode both floating types at their declared width, even when exactly representable in a shorter form. For example REAL 1.0 is `FA 3F 80 00 00`. Some CBOR libraries automatically shorten floating values. Check the encoded bytes. Preserve signed zero on the wire and compare both zeroes as equal when monitoring. Reject nonfinite writes. Report a nonfinite reading as unavailable.
 
@@ -366,9 +366,11 @@ Service 11 requires service 10 and either a directly attached USB editor connect
 
 1. Verify the build on the current session. Use the matching compiler's local engineering map for names, types and unsigned 16-bit native watch IDs. It covers routine-private scalar leaves, System fields and compiled variable-index projections. Read the parent integer to display a bit. Keep these IDs out of `BROWSE`, `RESOLVE`, public `READ` and `WATCH`.
 2. Send `[buildHash, [engineeringSlot, …]]` with 1 through `maxRead` distinct engineering IDs. Editor profiles allow 16 per request. The firmware checks the supplied hash on every request before looking up any ID. A different 32-byte hash gives `DENIED` with null detail. A malformed hash, empty list or duplicate ID gives `BAD_REQUEST`. Excess count gives `LIMIT`. An unknown ID, a global slot or a bit alias gives `NOT_FOUND` with the item index. Errors return no partial samples.
-3. Decode one coherent snapshot using the [READ quality rules](#read-and-data-quality). Samples follow request order and carry BOOL, DINT or REAL values. An out-of-bounds current array index or nonfinite REAL produces `[1, null]` for that sample. An identical retry replays the original snapshot. Public and engineering batches can come from different scans.
+3. Decode one coherent snapshot using the [READ quality rules](#read-and-data-quality). Samples follow request order and carry BOOL, DINT, UDINT or REAL values. An out-of-bounds current array index or nonfinite REAL produces `[1, null]` for that sample. An identical retry replays the original snapshot. Public and engineering batches can come from different scans.
 
 For example, if the compiled map identifies private BOOL 34 and System.ScanTime DINT 39, a successful read could return `[1, 140, [[0, true], [0, 17]]]`. The IDs in this example apply only to that build.
+
+Native builds that use UDINT or reference `System.OnTime` append a read-only UDINT slot for `System.OnTime`. For other builds, the editor reads the uptime in milliseconds from `STATUS` when that field is visible. This preserves existing slot numbers and build identities.
 
 <a id="usb-command-rules"></a>
 
@@ -396,12 +398,12 @@ Service 12 accepts `[buildHash, slot, kind, op, raw, bit]` for one writable, fix
 
 | op | Action | kind | raw | bit |
 | --- | --- | --- | --- | --- |
-| 0 | Set value | 0 BOOL, 1 DINT or 2 REAL | BOOL 0 or 1, DINT two's complement bits, or finite IEEE 754 binary32 bits | 0 |
+| 0 | Set value | 0 BOOL, 1 DINT, 2 REAL or 8 UDINT | BOOL 0 or 1, DINT two's complement bits, finite IEEE 754 binary32 bits or unsigned 32-bit value | 0 |
 | 1 | Toggle value | 0 BOOL | 0 | 0 |
-| 2 | Set bit | 1 DINT | 0 or 1 | 0–31 |
-| 3 | Toggle bit | 1 DINT | 0 | 0–31 |
+| 2 | Set bit | 1 DINT or 8 UDINT | 0 or 1 | 0–31 |
+| 3 | Toggle bit | 1 DINT or 8 UDINT | 0 | 0–31 |
 
-Bit operations use the parent DINT slot and bit 0 is least significant. Firmware computes the new value at commit time. It rejects bit alias IDs, variable-index projections, hardware inputs, System fields, BTN operands, protected SEQ and LLC members and instruction-owned physical signals. SRI/SRO DINT operands follow ordinary live permissions. Timer PRE and ACC must remain in 0 through 2147483647 ms after any operation. A successful ACC write replaces elapsed time for one scan.
+Bit operations use the parent DINT or UDINT slot and bit 0 is least significant. Firmware computes the new value at commit time. It rejects bit alias IDs, variable-index projections, hardware inputs, System fields, BTN operands, protected SEQ and LLC members and instruction-owned physical signals. SRI/SRO DINT operands follow ordinary live permissions. Timer PRE and ACC must remain in 0 through 2147483647 ms after any operation. A successful ACC write replaces elapsed time for one scan.
 
 Writes in Run and Stop use the existing native live-value setters. They cannot force a pin, change I/O assignments, alter a binding or instruction definition, or modify a rung draft. Cancelling a draft leaves the live change in place.
 

@@ -13,6 +13,7 @@ public static partial class NativeLadderCompiler
             Add("plcSystemOneSecond", Catalog.Bool, Catalog.SystemTimersId, Catalog.OneSecondId);
             Add("plcSystemOneMinute", Catalog.Bool, Catalog.SystemTimersId, Catalog.OneMinuteId);
             Add("plcScanTime", Catalog.Dint, Catalog.ScanTimeId);
+            if (UsesUdint) Add("plcOnTime", Catalog.Udint, Catalog.OnTimeId);
             _tagSlots.Add(Catalog.SystemTag.Id, slots);
 
             void Add(string variable, Guid type, params Guid[] path)

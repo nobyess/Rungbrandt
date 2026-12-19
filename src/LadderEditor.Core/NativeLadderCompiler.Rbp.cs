@@ -86,6 +86,7 @@ public static partial class NativeLadderCompiler
                 WriteFlashBytes(code, "rbpBuildId", Convert.FromHexString(buildId));
             }
             if (UsbEngineering) WriteRbpEngineering(code, tags.Count);
+            if (UsesUdint) code.AppendLine("#define RBP_UDINT 1");
             using var source = new StreamReader(typeof(NativeLadderCompiler).Assembly.GetManifestResourceStream("RbpSerial.h")!);
             code.AppendLine(source.ReadToEnd());
             if (Secure)
@@ -132,9 +133,9 @@ public static partial class NativeLadderCompiler
             foreach (var (watch, location) in _dynamicWatches)
             {
                 Emit(code, 2, $"case {watch.Id}: {{");
-                Emit(code, 3, $"const int32_t index = {location.Index.Variable};");
+                Emit(code, 3, $"const uint32_t index = static_cast<uint32_t>({location.Index.Variable});");
                 Emit(code, 3, $"type = {WireType(watch)};");
-                Emit(code, 3, $"source = index >= 0 && index < {location.Count} ? pgm_read_ptr(&{location.Projection.Table}[index]) : nullptr;");
+                Emit(code, 3, $"source = index < {location.Count} ? pgm_read_ptr(&{location.Projection.Table}[index]) : nullptr;");
                 Emit(code, 3, "return true;");
                 Emit(code, 2, "}");
             }
@@ -146,7 +147,11 @@ public static partial class NativeLadderCompiler
 
             static byte WireType(NativeWatchTag watch) => watch.Type.Kind switch
             {
-                ValueKind.Boolean => 0, ValueKind.Real => 2, _ => 1
+                ValueKind.Boolean => 0,
+                ValueKind.SignedInteger => 1,
+                ValueKind.Real => 2,
+                ValueKind.UnsignedInteger => 8,
+                _ => throw new InvalidDataException("Unsupported engineering slot type.")
             };
         }
 

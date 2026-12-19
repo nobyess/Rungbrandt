@@ -24,6 +24,7 @@ public sealed class SimulatorRuntime
 
     private const int MaximumPendingLiveWrites = 1024;
     private static readonly ReferenceStep[] ScanTimePath = [new MemberStep(Catalog.ScanTimeId)];
+    private static readonly ReferenceStep[] OnTimePath = [new MemberStep(Catalog.OnTimeId)];
     private static readonly Routine GlobalScope = new() { Id = Guid.Empty, Name = "Global" };
 
     private sealed record Watch(SimulatorTag Info, Tag Tag, IReadOnlyList<ReferenceStep> Path);
@@ -67,7 +68,8 @@ public sealed class SimulatorRuntime
     }
 
     private readonly object _gate = new();
-    private readonly long _started = Stopwatch.GetTimestamp();
+    private readonly TimeProvider _clock;
+    private readonly long _started;
     private uint _peakScanUs;
     private uint _scanOverruns;
     private volatile SimulatorProgram? _program;
@@ -90,8 +92,11 @@ public sealed class SimulatorRuntime
     private long _scans;
     private TimeSpan _runTime;
 
-    public SimulatorRuntime(LadderProject? project, Action<string>? persist = null, bool? enableOnlineProgramChanges = null)
+    public SimulatorRuntime(LadderProject? project, Action<string>? persist = null, bool? enableOnlineProgramChanges = null,
+        TimeProvider? clock = null)
     {
+        _clock = clock ?? TimeProvider.System;
+        _started = _clock.GetTimestamp();
         _program = project is null ? null : SimulatorProgram.Compile(project);
         _persist = persist;
         _onlineProgramChangesEnabled = enableOnlineProgramChanges ?? SupportsOnlineProgramChanges;
@@ -108,7 +113,7 @@ public sealed class SimulatorRuntime
     public ControllerTarget? Target => _program?.Project.Target;
     public IReadOnlyList<SimulatorTag> Tags => _tags;
     public static readonly TimeSpan ScanPeriod = TimeSpan.FromMilliseconds(20);
-    public uint UptimeMs => unchecked((uint)(Stopwatch.GetElapsedTime(_started).Ticks / TimeSpan.TicksPerMillisecond));
+    public uint UptimeMs => unchecked((uint)(_clock.GetElapsedTime(_started).Ticks / TimeSpan.TicksPerMillisecond));
 
     public (uint PeakScanUs, uint Overruns) ScanDiagnostics()
     {
@@ -386,7 +391,7 @@ public sealed class SimulatorRuntime
         {
             if (_program is not { } program || ValueScope(program.Project, request.RoutineId) is not { } scope ||
                 request.References is null) return null;
-            ExpireButtons(program);
+            PrepareRead(program);
             return request.References.Select(binding => TagReferences.ReadScalarValue(program.Project, scope, binding, _system)).ToArray();
         }
     }
@@ -401,7 +406,7 @@ public sealed class SimulatorRuntime
     {
         lock (_gate)
         {
-            if (_program is { } active) ExpireButtons(active);
+            if (_program is { } active) PrepareRead(active);
             var status = CurrentStatus();
             if (expectedRevision is Guid revision && revision != status.Revision) return (status, []);
             var values = new LiveScalar?[references.Count];
@@ -421,7 +426,7 @@ public sealed class SimulatorRuntime
     {
         lock (_gate)
         {
-            if (_program is { } active) ExpireButtons(active);
+            if (_program is { } active) PrepareRead(active);
             var status = CurrentStatus();
             if (expectedRevision is Guid revision && revision != status.Revision) return (status, []);
             var values = new LiveScalar?[references.Count];
@@ -709,6 +714,7 @@ public sealed class SimulatorRuntime
         {
             if (_mode != SimulatorMode.Run || _program is not { } program) return;
             var scanStartedAt = Stopwatch.GetTimestamp();
+            SampleOnTime();
             ExpireButtons(program);
             _writtenAccumulators.Clear();
             ApplyWrites();
@@ -823,7 +829,7 @@ public sealed class SimulatorRuntime
     {
         lock (_gate)
         {
-            if (_program is { } active) ExpireButtons(active);
+            if (_program is { } active) PrepareRead(active);
             var values = _watches.Select(watch =>
                 Catalog.ScalarValue(watch.Info.Type, watch.Tag.Value.AtPath(watch.Path))).ToArray();
             var program = _program;
@@ -1013,6 +1019,16 @@ public sealed class SimulatorRuntime
     {
         while (_pending.TryDequeue(out var write)) write();
         _pendingLiveWrites = 0;
+    }
+
+    private void SampleOnTime() =>
+        _system.Value.AtPath(OnTimePath, create: true)!.Scalar = UptimeMs.ToString(CultureInfo.InvariantCulture);
+
+    private void PrepareRead(SimulatorProgram program)
+    {
+        ExpireButtons(program);
+        // While running, all readers and rungs share the scan's sample. Stop and Fault have no scans.
+        if (_mode != SimulatorMode.Run) SampleOnTime();
     }
 
     private void UpdateSystem(TimeSpan elapsed, bool firstScan)

@@ -37,7 +37,7 @@ static bool sample(uint16_t slot, uint8_t& type, uint32_t& bits) {
 static int32_t read(uint16_t slot) {
     uint8_t type;
     uint32_t bits;
-    assert(sample(slot, type, bits) && type < 2);
+    assert(sample(slot, type, bits) && (type < 2 || type == 8));
     return static_cast<int32_t>(bits);
 }
 

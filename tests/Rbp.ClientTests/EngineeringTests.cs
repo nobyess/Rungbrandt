@@ -193,7 +193,9 @@ internal static partial class EngineeringTests
         // All eight IDs require three bytes each. A full-width transaction number
         // takes four more bytes than the small transaction numbers used here.
         var slots = Enumerable.Range(65528, 8).Select(id => new Tag((ushort)id, "", $"Main.Value{id}", Scalar.DINT, false)).ToArray();
-        byte[] values = [0x83, 1, 1, 0x88, .. slots.SelectMany(_ => new byte[] { 0x82, 0, 0x1a, 0x7f, 255, 255, 255 })];
+        slots[^1] = slots[^1] with { Type = Scalar.UDINT };
+        byte[] values = [0x83, 1, 1, 0x88, .. slots.Take(7).SelectMany(_ => new byte[] { 0x82, 0, 0x1a, 0x7f, 255, 255, 255 }),
+            0x82, 0, 0x1a, 255, 255, 255, 255];
         foreach (ushort services in new ushort[] { 0x3f1f, 0x071f }) // Normal boot and read-only epoch fallback.
         {
             using var wire = new ScriptedSerial((link, request) =>
@@ -220,10 +222,11 @@ internal static partial class EngineeringTests
             await c.VerifyBuildAsync(BuildId, token);
             await Reject<NotSupportedException>(() => c.WatchAsync(0, [], token));
             var batch = await c.ReadEngineeringAsync(slots, token);
-            Check(batch.Samples.Length == 8 && batch.Samples.All(s => s.Value is int.MaxValue), "Incomplete Lite read.");
+            Check(batch.Samples.Length == 8 && batch.Samples.Take(7).All(s => s.Value is int.MaxValue) &&
+                batch.Samples[^1].Value is uint.MaxValue, "Incomplete Lite read.");
             if (services == 0x3f1f)
             {
-                await c.WriteEngineeringAsync(65535, Scalar.DINT, 0, uint.MaxValue, 0, token);
+                await c.WriteEngineeringAsync(65535, Scalar.UDINT, 0, uint.MaxValue, 0, token);
                 await c.SetModeAsync(true, token);
                 await c.SetButtonLeaseAsync(65534, true, uint.MaxValue, token);
                 await c.SetButtonLeaseAsync(65534, false, uint.MaxValue, token);

@@ -31,8 +31,12 @@ public sealed partial class MainWindow
         public CancellationToken Token => _lifetime.Token;
         public ushort? Slot(LiveReference reference) => _slots.Slot(reference, out _);
         public ushort? Slot(LiveReference reference, out int? bit) => _slots.Slot(reference, out bit);
-        public string? Readout(LiveReference reference) => _slots.Slot(reference, out var bit) is ushort slot
-            ? NativeSlotMap.Format(Monitor?.Value(slot), bit) : null;
+        public string? Readout(LiveReference reference, bool forDisplay)
+        {
+            if (_slots.Slot(reference, out var bit) is ushort slot)
+                return NativeSlotMap.Format(Monitor?.Value(slot, forDisplay), bit);
+            return Catalog.IsOnTime(reference.Binding) ? NativeSlotMap.Format(Monitor?.StatusUptime, bit) : null;
+        }
 
         public async Task OpenAsync(CancellationToken token)
         {
@@ -267,8 +271,10 @@ public sealed partial class MainWindow
         session.Reading = true;
         try
         {
-            var visible = (LiveView?.VisibleLiveReferences() ?? []).Select(session.Slot).OfType<ushort>().Distinct().ToArray();
-            await monitor.PollAsync(visible, _workspace.Content is BuildCenterView, session.Token);
+            var references = LiveView?.VisibleLiveReferences() ?? [];
+            var visible = references.Select(session.Slot).OfType<ushort>().Distinct().ToArray();
+            var watchUptime = references.Any(r => Catalog.IsOnTime(r.Binding) && session.Slot(r) is null);
+            await monitor.PollAsync(visible, _workspace.Content is BuildCenterView, session.Token, watchUptime);
             if (_rbpSession != session || session.Monitor != monitor) return;
             PublishSimulation(RbpSnapshot(session), fromPoll: true);
             LiveView?.RefreshLiveValues();

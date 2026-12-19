@@ -106,10 +106,10 @@ public sealed partial class Connection
         if (tags.Length == 0 || tags.Length > _peer.Batch)
             throw new ArgumentException($"Choose 1 to {_peer.Batch} distinct engineering slots.", nameof(tags));
         var selection = tags.ToArray();
-        if (selection.Any(t => t == null || t.Type is not (Scalar.BOOL or Scalar.DINT or Scalar.REAL) ||
+        if (selection.Any(t => t == null || t.Type is not (Scalar.BOOL or Scalar.DINT or Scalar.UDINT or Scalar.REAL) ||
                 ReferenceEquals(t, _slots.GetValueOrDefault(t.Slot))) ||
             selection.DistinctBy(t => t.Slot).Count() != selection.Length)
-            throw new ArgumentException("Choose distinct locally compiled BOOL, DINT or REAL slots.", nameof(tags));
+            throw new ArgumentException("Choose distinct locally compiled BOOL, DINT, UDINT or REAL slots.", nameof(tags));
 
         try
         {

@@ -199,6 +199,9 @@ static void checkRunStop() {
 }
 
 static void checkSystem() {
+    assert(read(onTimeSlot) == 0 && read(observedOnTimeSlot) == 0);
+    assert(plcMonitorWriteValue(onTimeSlot, 0, 123, 0xff) == 1);
+    assert(plcMonitorWriteValue(onTimeSlot, 2, 1, 31) == 1);
     assert(read(firstScanSlot) == 1 && read(observedFirstScanSlot) == 1);
     assert(read(oneSecondSlot) == 0 && read(oneMinuteSlot) == 0);
     assert(read(scanTimeSlot) == 17 && read(observedScanTimeSlot) == 0);
@@ -209,6 +212,11 @@ static void checkSystem() {
 
     clockMs = 1000;
     scan();
+    assert(read(onTimeSlot) == 1000 && read(observedOnTimeSlot) == 1000);
+    clockMs = 1001;
+    loop();
+    assert(read(onTimeSlot) == 1000); // The next scan is not due yet.
+    clockMs = 1020;
     assert(read(firstScanSlot) == 0 && read(observedFirstScanSlot) == 0);
     assert(read(oneSecondSlot) == 1 && read(observedOneSecondSlot) == 1 && read(oneMinuteSlot) == 0);
     assert(read(observedScanTimeSlot) == 17 && read(observedScanTimeBitSlot) == 1);
@@ -222,16 +230,27 @@ static void checkSystem() {
     assert(read(oneSecondSlot) == 0 && read(oneMinuteSlot) == 0 && read(scanTimeSlot) == 17);
     clockMs += 65000;
     scan();
+    assert(read(onTimeSlot) == 125020 && read(observedOnTimeSlot) == 60000);
     setMode(1, 1, 0);
+    clockMs = UINT32_MAX;
     scanWorkUs = UINT32_C(0x80000000);
     scan();
+    uint8_t type;
+    uint32_t raw;
+    assert(sample(onTimeSlot, type, raw) && type == 8 && raw == UINT32_MAX);
+    assert(sample(observedOnTimeSlot, type, raw) && type == 8 && raw == UINT32_MAX);
+    assert(read(observedOnTimeBitSlot) == 1);
     assert(read(firstScanSlot) == 1 && read(oneSecondSlot) == 0 && read(oneMinuteSlot) == 0);
     assert(read(observedScanTimeSlot) == 17 && read(scanTimeSlot) == INT32_MAX);
+    scan();
+    assert(read(onTimeSlot) == 19 && read(observedOnTimeSlot) == 19 && read(observedOnTimeBitSlot) == 0);
     write(useBadIndexSlot, 1);
     scanWorkUs = 7;
     scan();
     assert(plcFaulted && read(firstScanSlot) == 0 && read(oneSecondSlot) == 0 && read(oneMinuteSlot) == 0);
     assert(read(scanTimeSlot) == INT32_MAX);
+    scan();
+    assert(read(onTimeSlot) == 59 && read(observedOnTimeSlot) == 19);
 }
 
 static void checkCounter() {
