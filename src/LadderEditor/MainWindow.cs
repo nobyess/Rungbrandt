@@ -38,6 +38,10 @@ public sealed partial class MainWindow : Window
         TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center
     };
     private readonly Border _workspaceHeader;
+    private readonly Button _backButton;
+    private readonly List<Page> _backHistory = [];
+    private readonly StackPanel _headerNavigation;
+    private readonly Border _headerRule;
     private readonly LadderZoomControls _ladderZoom;
     internal int? ZoomChoice { get; private set; }
     private readonly Button _showPrivateTags;
@@ -273,24 +277,28 @@ public sealed partial class MainWindow : Window
         var header = Ui.Grid("Auto,*,Auto", "*,Auto");
         header.MinHeight = 29;
         header.ColumnDefinitions[0].SharedSizeGroup = header.ColumnDefinitions[2].SharedSizeGroup = "HeaderSides";
-        _showLadder = Ui.Button("Ladder", () => SwitchRoutinePage(PageKind.Ladder));
-        ShellStyle.Command(_showLadder, "Ladder", ShellIcon.Back);
-        _showLadder.Margin = new Thickness(0, 0, 12, 0);
-        _showLadder.HorizontalAlignment = HorizontalAlignment.Left;
+        _backButton = Ui.Button("Back", GoBack);
+        ShellStyle.Command(_backButton, "Back", ShellIcon.Back);
+        ToolTip.SetShowOnDisabled(_backButton, true);
+        _headerRule = ShellStyle.VerticalRule();
+        _showLadder = Ui.Button("Ladder", () => SwitchRoutinePage(PageKind.Ladder), "Open this routine’s ladder");
+        ShellStyle.Command(_showLadder, "Ladder", ShellIcon.Routine);
         _showLadder.IsVisible = false;
         _ladderZoom = new LadderZoomControls(choice => ChangeZoom(choice), direction => StepZoom(direction))
         {
-            Margin = _showLadder.Margin, HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Center, IsVisible = false
         };
+        _headerNavigation = Ui.Row(_backButton, _headerRule, _ladderZoom, _showLadder);
+        _headerNavigation.Spacing = 8;
+        _headerNavigation.Margin = new Thickness(0, 0, 12, 0);
+        _headerNavigation.HorizontalAlignment = HorizontalAlignment.Left;
         _showPrivateTags = Ui.Button("Private Tags", () => SwitchRoutinePage(PageKind.PrivateTags));
         ShellStyle.Command(_showPrivateTags, "Private Tags", ShellIcon.Tag);
-        header.Place(_showLadder, 0);
-        header.Place(_ladderZoom, 0);
+        header.Place(_headerNavigation, 0);
         header.Place(_pageTitle, 1);
         header.Place(_workspaceHeaderAction, 2);
         _workspaceHeader = ShellStyle.Band(header, new Thickness(FrameInset), new Thickness(0));
-        _workspaceHeader.SizeChanged += (_, _) => ArrangeRoutineHeader();
+        _workspaceHeader.SizeChanged += (_, _) => ArrangeWorkspaceHeader();
         Grid.SetIsSharedSizeScope(_workspaceHeader, true);
         workspace.Place(_workspaceHeader, 0);
         workspace.Place(_workspace, 0, 1);
@@ -636,13 +644,17 @@ public sealed partial class MainWindow : Window
         AutomationProperties.SetHelpText(row, message ?? "");
     }
 
-    internal void OpenBuildTarget(Guid id)
+    private string? OpenTargetRestriction(Guid id) =>
+        IsBuildingTarget && _buildTargetView?.DisplayedTargetId != id
+            ? "Wait for the target build to finish before opening another target."
+            : TargetAccessMessage(id);
+
+    internal void OpenBuildTarget(Guid id) => Navigate(new(PageKind.BuildTarget, TargetId: id));
+
+    private void DisplayBuildTarget(Guid id, int backIndex)
     {
         if (Project.BuildTargets.FirstOrDefault(target => target.Id == id) is not { } target) return;
-        var restriction = TargetAccessMessage(id);
-        if (IsBuildingTarget && _buildTargetView?.DisplayedTargetId != id)
-            restriction = "Wait for the target build to finish before opening another target.";
-        if (restriction is not null)
+        if (OpenTargetRestriction(id) is { } restriction)
         {
             Status(restriction);
             if (_activePage is { } activePage) _navigation.SelectedItem = FindNavigationItem(activePage);
@@ -652,11 +664,12 @@ public sealed partial class MainWindow : Window
             EditBuildTargets(() => BuildCenter.Activate(Project, id), $"Selected {target.Name}.");
         var detail = _buildTargetView ??= new BuildCenterView(this);
         detail.ShowTarget(id);
-        DisplayPage(new(PageKind.BuildTarget, TargetId: id), detail, cached: false);
+        DisplayPage(new(PageKind.BuildTarget, TargetId: id), detail, cached: false, backIndex);
     }
 
     internal void RefreshBuildTargetsPage()
     {
+        UpdateBackButton();
         if (_workspace.Content is BuildTargetsView targets) targets.RefreshActions();
     }
 
@@ -681,11 +694,31 @@ public sealed partial class MainWindow : Window
         else _buildTargetView?.RefreshBuildTools();
     });
 
-    internal void OpenPage(Page page)
+    private int PreviousPageIndex() => _backHistory.FindLastIndex(page =>
+        page != _activePage && PageExists(page) &&
+        (page.Kind != PageKind.BuildTarget || OpenTargetRestriction(page.TargetId) is null));
+
+    private void GoBack()
+    {
+        var index = PreviousPageIndex();
+        if (index >= 0) Navigate(_backHistory[index], index);
+    }
+
+    private void UpdateBackButton()
+    {
+        var index = PreviousPageIndex();
+        _backButton.IsEnabled = index >= 0;
+        var tip = index >= 0 ? $"Back to {PageTitle(_backHistory[index])}" : "No previous page";
+        if (!Equals(ToolTip.GetTip(_backButton), tip)) ToolTip.SetTip(_backButton, tip);
+    }
+
+    internal void OpenPage(Page page) => Navigate(page);
+
+    private void Navigate(Page page, int backIndex = -1)
     {
         if (page.Kind == PageKind.BuildTarget)
         {
-            OpenBuildTarget(page.TargetId);
+            DisplayBuildTarget(page.TargetId, backIndex);
             return;
         }
         if (!PageExists(page)) return;
@@ -708,17 +741,23 @@ public sealed partial class MainWindow : Window
             };
             _pages.Add(page, content);
         }
-        DisplayPage(page, content, cached);
+        DisplayPage(page, content, cached, backIndex);
     }
 
     private bool PageExists(Page page) => page.Kind == PageKind.BuildTarget || page.TargetId != Guid.Empty
         ? Project.BuildTargets.Any(target => target.Id == page.TargetId)
         : page.RoutineId == Guid.Empty || Project.Routines.Any(routine => routine.Id == page.RoutineId);
 
-    private void DisplayPage(Page page, Control content, bool cached)
+    private void DisplayPage(Page page, Control content, bool cached, int backIndex)
     {
         if (_activePage != page)
         {
+            // Record successful page changes only. Going back also consumes any
+            // intervening pages that can no longer be opened.
+            if (backIndex >= 0)
+                _backHistory.RemoveRange(backIndex, _backHistory.Count - backIndex);
+            else if (_activePage is { } previous && PageExists(previous))
+                _backHistory.Add(previous);
             ReleaseMomentaryButtons();
             ShowRoutineTagsShortcut(_activePage, false);
             _activePage = page;
@@ -749,11 +788,11 @@ public sealed partial class MainWindow : Window
             ShellStyle.ShowSidebarShortcut(button, active);
     }
 
-    private void UpdateWorkspaceHeader()
+    private string? PageTitle(Page? page)
     {
-        var routine = _activePage is { Kind: PageKind.Ladder or PageKind.PrivateTags } scoped
+        var routine = page is { Kind: PageKind.Ladder or PageKind.PrivateTags } scoped
             ? Project.Routines.Find(item => item.Id == scoped.RoutineId) : null;
-        _pageTitle.Text = _activePage?.Kind switch
+        return page?.Kind switch
         {
             PageKind.Project => "Project",
             PageKind.Ladder => $"Routine · {routine?.Name}",
@@ -765,10 +804,16 @@ public sealed partial class MainWindow : Window
             PageKind.CrossReference => "Operand Cross Reference",
             PageKind.SystemTags => "System Tags",
             PageKind.BuildCenter => "Build and Connect",
-            PageKind.BuildTarget => Project.BuildTargets.FirstOrDefault(target => target.Id == _activePage.Value.TargetId)?.Name,
+            PageKind.BuildTarget => Project.BuildTargets.FirstOrDefault(target => target.Id == page.Value.TargetId)?.Name,
             PageKind.Diagnostics => "Project Diagnostics",
             _ => null
         };
+    }
+
+    private void UpdateWorkspaceHeader()
+    {
+        UpdateBackButton();
+        _pageTitle.Text = PageTitle(_activePage);
         var isTargetPage = _activePage?.Kind == PageKind.BuildTarget;
         _pageTitle.TextWrapping = isTargetPage ? TextWrapping.Wrap : TextWrapping.NoWrap;
         _pageTitle.TextTrimming = isTargetPage ? TextTrimming.None : TextTrimming.CharacterEllipsis;
@@ -786,22 +831,27 @@ public sealed partial class MainWindow : Window
         _workspaceHeaderAction.IsVisible = action is not null;
         _showLadder.IsVisible = _activePage?.Kind == PageKind.PrivateTags;
         _ladderZoom.IsVisible = _workspace.Content is LadderView;
-        ArrangeRoutineHeader();
+        _headerRule.IsVisible = _ladderZoom.IsVisible || _showLadder.IsVisible;
+        ArrangeWorkspaceHeader();
         if (_workspace.Content is LadderView ladder) ladder.UpdateZoom();
         UpdateWorkspaceHeaderDivider();
         _workspaceHeader.IsVisible = _pageTitle.Text is not null;
     }
 
-    private void ArrangeRoutineHeader()
+    private void ArrangeWorkspaceHeader()
     {
-        // A wide sidebar can leave too little room for the title between the two actions.
-        var stacked = _ladderZoom.IsVisible && _workspaceHeader.Bounds.Width is > 0 and < 480;
-        Grid.SetRow(_ladderZoom, stacked ? 1 : 0);
-        Grid.SetRow(_workspaceHeaderAction, stacked ? 1 : 0);
-        Grid.SetColumn(_workspaceHeaderAction, stacked ? 0 : 2);
-        Grid.SetColumnSpan(_workspaceHeaderAction, stacked ? 3 : 1);
-        Grid.SetColumnSpan(_ladderZoom, stacked ? 3 : 1);
-        _pageTitle.Margin = stacked ? new Thickness(0, 0, 0, 4) : default;
+        // Keep Back in the same corner even when a wide sidebar forces the title down.
+        var width = _workspaceHeader.Bounds.Width;
+        var stacked = width > 0 && width < (_ladderZoom.IsVisible ? 660 : _showLadder.IsVisible ? 500 : 400);
+        var splitActions = _ladderZoom.IsVisible && width is > 0 and < 420;
+        Grid.SetColumnSpan(_headerNavigation, stacked ? 3 : 1);
+        Grid.SetRow(_workspaceHeaderAction, splitActions ? 1 : 0);
+        Grid.SetColumn(_workspaceHeaderAction, stacked && !splitActions ? 0 : 2);
+        Grid.SetColumnSpan(_workspaceHeaderAction, stacked && !splitActions ? 3 : 1);
+        Grid.SetRow(_pageTitle, stacked ? 1 : 0);
+        Grid.SetColumn(_pageTitle, stacked ? 0 : 1);
+        Grid.SetColumnSpan(_pageTitle, splitActions ? 2 : stacked ? 3 : 1);
+        _pageTitle.Margin = stacked ? new Thickness(0, 4, 0, 0) : default;
     }
 
     private void UpdateWorkspaceHeaderDivider()
@@ -1054,6 +1104,7 @@ public sealed partial class MainWindow : Window
     {
         ReleaseMomentaryButtons();
         _activePage = null;
+        _backHistory.Clear();
         _workspace.Content = null;
         _buildTargetView = null;
         _pages.Clear();

@@ -1053,6 +1053,7 @@ public sealed partial class MainWindow
 
     private void UpdateControllerPanel()
     {
+        UpdateBackButton();
         var controller = Controller;
         var connecting = _controllerConnectCancellation is not null;
         var supported = SupportsControllerConnection;

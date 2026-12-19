@@ -528,6 +528,13 @@ internal static partial class ShellStyle
         return dot;
     }
 
+    public static Border VerticalRule()
+    {
+        var line = new Border { Width = 1, Height = 20, VerticalAlignment = VerticalAlignment.Center };
+        line.Bind(Border.BackgroundProperty, Resource(Outline));
+        return line;
+    }
+
     public static ListBoxItem SidebarDivider()
     {
         var line = new Border { Height = 1 };
