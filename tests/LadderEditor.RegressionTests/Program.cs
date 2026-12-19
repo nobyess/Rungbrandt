@@ -34,6 +34,8 @@ internal static class Program
             ("Controller upload preserves editor target settings", ProjectCases.ImportController),
             ("Traffic Light Sequencer cycles through three exclusive lights", ExampleCases.TrafficLight),
             ("Car Wash Sequencer steps, pauses and returns to Ready", ExampleCases.CarWash),
+            ("Lead Lag Pumps stages, replaces a failed pump and rotates the lead", ExampleCases.LeadLagPumps),
+            ("Room Controls compares temperatures, limits fan speed and holds cooling between thresholds", ExampleCases.RoomControls),
             ("Batch Counter counts switch edges and resets from its button", ExampleCases.BatchCounter),
             ("A bare path bypasses the Batch Counter switch without creating count edges", ExampleCases.BatchCounterBypass),
             ("Parallel wires preserve series conditions, sibling execution and rung diagnostics", EditingCases.BypassWires),
@@ -55,6 +57,9 @@ internal static class Program
             ("OSF pulses on release and preserves independent storage and output bits", InstructionCases.FallingEdge),
             ("OSF guards aliases and initializes new bindings on Apply", InstructionCases.FallingEdgeBindings),
             ("MOD, ABS and instance-free SCP preserve precision and live operands", InstructionCases.Arithmetic),
+            ("MIN, MAX and CLAMP select values and respect numeric limits", NumericSelectionCases.MinimumMaximumClamp),
+            ("HYS holds its output between thresholds and reverses direction", NumericSelectionCases.Hysteresis),
+            ("Range definitions validate bounds, operands and online edits", RangeDefinitionCases.Run),
             ("Math faults respect rung power and leave the destination unchanged", InstructionCases.Faults),
             ("Bit counts and logical shifts preserve integer widths and obey rung power", BitInstructionCases.IntegerWidths),
             ("Bitwise logic preserves raw integer patterns and obeys rung power", BitInstructionCases.IntegerLogic),
@@ -68,6 +73,8 @@ internal static class Program
             ("SEQ follows command edges, reset, enable and one-hot boundaries", SeqCases.StepAndReset),
             ("SEQ validates instance ownership, configuration and member access", SeqCases.Definition),
             ("SEQ protects status and retains its position across verified edits", SeqCases.OnlineSettings),
+            ("LLC validates arrays, ownership, demand, settings and protected status", LeadLagCases.Definition),
+            ("LLC stages units, rotates, verifies feedback and applies online settings", LeadLagScanCases.Run),
             ("SW uses maintained BOOL writes and ordinary contact code across runtimes", SwitchCases.MaintainedSwitch),
             ("Native Nano builds preserve typed watches and identify the exact generated project", NativeCases.CompileNano),
             ("Native ESP32 builds preserve profile identity, target mappings, and shared arithmetic", NativeCases.CompileEsp32),
@@ -76,7 +83,9 @@ internal static class Program
         if (args is ["--firmware"])
             cases = [.. cases, ("Host firmware decodes and scans .NET-generated images", FirmwareCases.RunHostDecoder),
                 ("Host native sketches handle variable indexes, faults, and Run/Stop", NativeDynamicCases.Run),
-                ("Host native sketches verify SEQ, OSF, MOD, ABS and SCP on Nano and ESP32", NativeInstructionCases.Run)];
+                ("Host native sketches verify SEQ, OSF, MOD, ABS and SCP on Nano and ESP32", NativeInstructionCases.Run),
+                ("Host native sketches verify LLC staging and failover", NativeLeadLagCases.Run),
+                ("Host native sketches verify MIN, MAX, CLAMP, and HYS against the simulator", NativeSelectionCases.Run)];
 
         var failures = 0;
         foreach (var (name, test) in cases)

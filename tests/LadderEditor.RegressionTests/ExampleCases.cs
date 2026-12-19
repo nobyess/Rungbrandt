@@ -58,6 +58,90 @@ internal static class ExampleCases
                 $"Only {stages[position - 1]} should be lit at position {position}.");
     }
 
+    internal static void LeadLagPumps()
+    {
+        var runtime = Start("Lead Lag Pumps", out var project);
+        var values = runtime.CreatePublication(_ => true).Tags.ToDictionary(t => t.Path, t => t.Reference);
+        string? Live(string name) => runtime.ReadLive([values["Global." + name]]).Values.Single()?.ToString();
+        var controls = project.Routines.Single().Rungs.SelectMany(rung => rung.Body.Elements).OfType<Instruction>()
+            .Where(i => i.Definition is "SW" or "BTN")
+            .ToDictionary(i => project.GlobalTags.Single(tag => tag.Id == i.Operands["Tag"].TagId).Name);
+        void Scan(int ms = 10) => runtime.Scan(TimeSpan.FromMilliseconds(ms));
+        void Toggle(string tag) => Check(runtime.TryToggle(controls[tag].Id, out var error), error);
+        var demand = runtime.Tags.Single(t => t.Name == "Group.Demand").Handle;
+        void Request(string count) => Check(runtime.TryWrite(demand, count, out var error), error);
+        void Press(string tag)
+        {
+            var lease = Guid.NewGuid();
+            foreach (var held in new[] { true, true, false, false })
+            {
+                Check(runtime.SetMomentaryButton(runtime.Revision, controls[tag].Id, lease, held) is null, tag);
+                Scan();
+            }
+        }
+        Check(Live("Pumps[0].Command") == "true", "Pump 0 should lead at startup.");
+        Request("2");
+        Scan(1000);
+        Scan();
+        Check(Live("Group.Satisfied") == "true" && Live("Group.Running") == "2", "Two pumps should run.");
+        Toggle("Proof_0");
+        Scan();
+        Scan();
+        Scan(2000);
+        Scan();
+        Check(Live("Pumps[0].Failed") == "true" && Live("Pumps[2].Command") == "true" &&
+              Live("Group.Satisfied") == "true", "Pump 2 should replace pump 0 on loss of proof.");
+        Toggle("Proof_0");
+        Press("Reset_Failures");
+        Check(Live("Group.Available") == "3" && Live("Group.LeadIndex") == "1",
+            "Clearing the fault should preserve the lead.");
+        Press("Advance");
+        Check(Live("Group.LeadIndex") == "2", "Advance should promote the running lag pump.");
+        Request("1");
+        Scan();
+        Check(Live("Pumps[1].Command") == "false" && Live("Pumps[2].Command") == "true",
+            "The oldest running pump should stop first.");
+        Request("2");
+        Scan(1000);
+        Scan();
+        Check(Live("Pumps[0].Command") == "true" && Live("Group.Satisfied") == "true",
+            "Pump 0 should rejoin after pump 2 without cycling Enable.");
+        Toggle("Enable");
+        Scan();
+        Check(Live("Group.LeadIndex") == "1", "The next cycle should start after the last pump started.");
+    }
+
+    internal static void RoomControls()
+    {
+        var runtime = Start("Room Controls", out _);
+        Check(Read(runtime, "Warmest") == "76" && Read(runtime, "Coolest") == "70" &&
+            Read(runtime, "Cooling") == "true", "Room B should call for cooling at startup.");
+
+        Set("RoomB", "74");
+        Check(Read(runtime, "Cooling") == "true", "Cooling should stay on as Room B falls to 74.");
+        Set("RoomB", "72");
+        Check(Read(runtime, "Cooling") == "false", "Cooling should turn off at 72.");
+        Set("RoomB", "74");
+        Check(Read(runtime, "Cooling") == "false", "Cooling should stay off as Room B rises to 74.");
+        Set("RoomB", "68");
+        Check(Read(runtime, "Coolest") == "68" && Read(runtime, "Warmest") == "70",
+            "MIN and MAX should follow the rooms when their temperatures cross.");
+        Set("RoomA", "75");
+        Check(Read(runtime, "Cooling") == "true", "Room A should also start cooling at 75.");
+
+        foreach (var (request, speed) in new[] { ("10", "20"), ("60", "60"), ("95", "80") })
+        {
+            Set("Request", request);
+            Check(Read(runtime, "FanSpeed") == speed, $"A request of {request} should give a fan speed of {speed}.");
+        }
+
+        void Set(string name, string value)
+        {
+            Check(runtime.TryWrite(runtime.Tags.Single(t => t.Name == name).Handle, value, out var error), error);
+            runtime.Scan(TimeSpan.FromMilliseconds(10));
+        }
+    }
+
     internal static void BatchCounter()
     {
         var runtime = Start("Batch Counter", out var project);

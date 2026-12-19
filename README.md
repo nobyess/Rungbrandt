@@ -40,7 +40,7 @@ dotnet run --project src/LadderEditor
 1. The editor starts with a blank project. Press **F1** for the [Quick Start guide](docs/quick-start.md) or choose **Help → Examples → Traffic Light Sequencer**.
 2. Open **Build and Connect → Simulator** and choose **Build & Download**. Choose **Download** and confirm replacing the simulator’s program and tag values.
 3. When the download finishes, choose **OK** to start the simulator. Open **Main** to watch green, amber and red repeat every ten seconds.
-4. Try **Car Wash Sequencer**, **Batch Counter**, or **Supply Fan** from **Help → Examples**. Choose **File → Save As** to keep an editable copy.
+4. Try **Room Controls**, **Lead Lag Pumps**, **Car Wash Sequencer**, **Batch Counter**, or **Supply Fan** from **Help → Examples**. Choose **File → Save As** to keep an editable copy.
 
 ### Explore live tags with RBP Explorer
 

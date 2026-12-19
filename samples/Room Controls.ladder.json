@@ -1,0 +1,232 @@
+{
+  "formatVersion": 2,
+  "id": "bb603223-c2f2-4bf5-8f65-c5662213dacc",
+  "revision": "332e0f2a-b0c8-43ca-af0c-0a6fe3d0e565",
+  "name": "Room Controls",
+  "description": "A two-room simulator example. Edit RoomB and Request in Run. Cooling turns on at 75 and off at 72. No physical I/O.",
+  "arithmetic": "nearestEven",
+  "customTypes": [],
+  "globalTags": [
+    {
+      "id": "640651c9-86f0-4419-8d52-d149bd71bcee",
+      "name": "RoomA",
+      "type": {
+        "typeId": "0000000a-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "70"
+      }
+    },
+    {
+      "id": "28d2b34d-149d-4d84-ac55-dcfe9d3a2a33",
+      "name": "RoomB",
+      "type": {
+        "typeId": "0000000a-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "76"
+      }
+    },
+    {
+      "id": "1be5b3b4-89cc-41e3-b456-e0e23c860eff",
+      "name": "Request",
+      "type": {
+        "typeId": "0000000a-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "90"
+      }
+    },
+    {
+      "id": "d560c905-302b-4e3c-b312-8446191e7824",
+      "name": "Coolest",
+      "type": {
+        "typeId": "0000000a-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "70"
+      }
+    },
+    {
+      "id": "e0e48423-25c0-48f3-aee4-9df6a5b5a938",
+      "name": "Warmest",
+      "type": {
+        "typeId": "0000000a-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "76"
+      }
+    },
+    {
+      "id": "cf85f2ea-8c56-4ee2-b094-78d31142e398",
+      "name": "FanSpeed",
+      "type": {
+        "typeId": "0000000a-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "80"
+      }
+    },
+    {
+      "id": "25cd5aec-c735-43db-965b-8d4f2ca098bc",
+      "name": "Cooling",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "",
+      "value": {
+        "scalar": "true"
+      }
+    }
+  ],
+  "routines": [
+    {
+      "id": "f5420bde-fe2c-4451-a7d2-75ad346c5335",
+      "name": "Main",
+      "privateTags": [],
+      "rungs": [
+        {
+          "id": "02fdd5aa-313a-417b-ba14-cc2501534579",
+          "comment": "MIN shows the cooler room. Try setting RoomB below RoomA.",
+          "body": {
+            "id": "1648e437-be9a-4fa9-bceb-2d5e63030832",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "MIN",
+                "operands": {
+                  "Source A": {
+                    "tagId": "640651c9-86f0-4419-8d52-d149bd71bcee",
+                    "steps": []
+                  },
+                  "Source B": {
+                    "tagId": "28d2b34d-149d-4d84-ac55-dcfe9d3a2a33",
+                    "steps": []
+                  },
+                  "Destination": {
+                    "tagId": "d560c905-302b-4e3c-b312-8446191e7824",
+                    "steps": []
+                  }
+                },
+                "id": "651c1ad8-bd23-436b-a15a-ba8b2dcdc344"
+              }
+            ]
+          }
+        },
+        {
+          "id": "485cfec2-3dee-4d67-86f4-c1150d97e7d1",
+          "comment": "MAX feeds the warmer reading to the thermostat on rung 4.",
+          "body": {
+            "id": "935fa690-601c-4184-a646-886fcb873aea",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "MAX",
+                "operands": {
+                  "Source A": {
+                    "tagId": "640651c9-86f0-4419-8d52-d149bd71bcee",
+                    "steps": []
+                  },
+                  "Source B": {
+                    "tagId": "28d2b34d-149d-4d84-ac55-dcfe9d3a2a33",
+                    "steps": []
+                  },
+                  "Destination": {
+                    "tagId": "e0e48423-25c0-48f3-aee4-9df6a5b5a938",
+                    "steps": []
+                  }
+                },
+                "id": "c7feddeb-c5c1-4498-bbaa-a51f59084579"
+              }
+            ]
+          }
+        },
+        {
+          "id": "79d3d313-1ec8-4325-90e1-0142b1d70e15",
+          "comment": "Set Request to 10, 60 and 95. Watch FanSpeed stay between 20 and 80.",
+          "body": {
+            "id": "8fe10731-ed62-43f2-b8ad-23b35c018ef1",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "CLAMP",
+                "operands": {
+                  "Input": {
+                    "tagId": "1be5b3b4-89cc-41e3-b456-e0e23c860eff",
+                    "steps": []
+                  },
+                  "Low Limit": {
+                    "tagId": "00000000-0000-0000-0000-000000000000",
+                    "steps": [],
+                    "literal": "20"
+                  },
+                  "High Limit": {
+                    "tagId": "00000000-0000-0000-0000-000000000000",
+                    "steps": [],
+                    "literal": "80"
+                  },
+                  "Destination": {
+                    "tagId": "cf85f2ea-8c56-4ee2-b094-78d31142e398",
+                    "steps": []
+                  }
+                },
+                "id": "c64a3600-308c-498d-9801-410e1a64b0d5"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cf7af93e-9b65-46d9-97e1-b4a240161d82",
+          "comment": "Set RoomB to 76, 74, 72 and 74. Cooling holds its previous state at 74.",
+          "body": {
+            "id": "5d0c3e85-3d64-4abf-aaba-3c87d0914b16",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "HYS",
+                "operands": {
+                  "Input": {
+                    "tagId": "e0e48423-25c0-48f3-aee4-9df6a5b5a938",
+                    "steps": []
+                  },
+                  "High": {
+                    "tagId": "00000000-0000-0000-0000-000000000000",
+                    "steps": [],
+                    "literal": "75"
+                  },
+                  "Low": {
+                    "tagId": "00000000-0000-0000-0000-000000000000",
+                    "steps": [],
+                    "literal": "72"
+                  },
+                  "Output": {
+                    "tagId": "25cd5aec-c735-43db-965b-8d4f2ca098bc",
+                    "steps": []
+                  }
+                },
+                "id": "dabb3abb-eb17-444e-b180-cf391a4112c7"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ioBindings": [],
+  "activeBuildTargetId": "ce678c27-d52d-4411-8456-a1829ec541fb",
+  "buildTargets": [
+    {
+      "id": "ce678c27-d52d-4411-8456-a1829ec541fb",
+      "name": "Simulator",
+      "description": "",
+      "system": "vmAdvanced",
+      "ioBindings": []
+    }
+  ]
+}

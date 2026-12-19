@@ -21,6 +21,8 @@ Open another project from **Help → Examples**, then follow the same simulator 
 | Example | What to try in Main | What to watch |
 | --- | --- | --- |
 | Car Wash Sequencer | Press **Next** twice for Foam. Try **Back**. Turn **Enable** off, then press **Next** and **Reset**. | The green dot on `SEQ` tracks the stage. Pausing holds the current stage. Reset always returns to Ready. |
+| Lead Lag Pumps | Double-click the **Demand** value on `LLC`. Try **1 → 2 → 1 → 2 → 1**, allowing a second between starts. | Each drop to 1 stops the pump that started first. Watch `LeadIndex` move from 0 to 1 to 2. |
+| Room Controls | Double-click the value under `RoomB` and try **74 → 72 → 74**. Then set `Request` to **10 → 60 → 95**. | `MIN` and `MAX` show the cooler and warmer rooms. `Cooling` stays on at the first 74 and off at the second. `CLAMP` limits `FanSpeed` to 20–80. |
 | Batch Counter | Switch `Part_Sensor` on and off three times. Then press and hold `Reset_Batch` briefly. | `Parts.ACC` counts each rising edge. `Batch_Complete` turns on at three. Reset clears both. |
 | Supply Fan | Right-click `Fan_Request` and choose **Toggle**. Wait five seconds, then toggle `Input.Fan_Proven`. | `Output.Fan_Command` turns on. Missing feedback raises `Fan_Proof_Alarm`. Feedback clears it. |
 

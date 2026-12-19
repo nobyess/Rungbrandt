@@ -48,8 +48,8 @@ try {
     $sampleFolder = Join-Path $package 'samples'
     New-Item -ItemType Directory -Path $sampleFolder | Out-Null
     foreach ($sample in @('Traffic Light Sequencer.ladder.json', 'Car Wash Sequencer.ladder.json',
-                          'Batch Counter.ladder.json', 'Supply Fan.ladder.json',
-                          'Nano Supply Fan.ladder.json', 'Air Handler Simulator.ladder.json')) {
+                          'Batch Counter.ladder.json', 'Supply Fan.ladder.json', 'Lead Lag Pumps.ladder.json',
+                          'Room Controls.ladder.json', 'Nano Supply Fan.ladder.json', 'Air Handler Simulator.ladder.json')) {
         Copy-Item -LiteralPath (Join-Path $root "samples/$sample") -Destination $sampleFolder
     }
     Copy-Item -LiteralPath (Join-Path $root 'docs/quick-start.md') -Destination $package

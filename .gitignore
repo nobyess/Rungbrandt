@@ -19,6 +19,8 @@
 !/samples/Batch Counter.ladder.json
 !/samples/Car Wash Sequencer.ladder.json
 !/samples/ESP32 Capacity Bench.ladder.json
+!/samples/Lead Lag Pumps.ladder.json
 !/samples/Nano Supply Fan.ladder.json
+!/samples/Room Controls.ladder.json
 !/samples/Supply Fan.ladder.json
 !/samples/Traffic Light Sequencer.ladder.json

@@ -1,0 +1,435 @@
+{
+  "formatVersion": 2,
+  "id": "be605b98-d4bb-456f-a36c-1f87c8b9c1d3",
+  "revision": "3d7e11ca-de58-4799-a8b5-3a5636227391",
+  "name": "Lead Lag Pumps",
+  "description": "Three simulated pumps. Change Group.Demand to request more pumps. Switch off a running pump\u0027s feedback to try failover. No physical I/O.",
+  "arithmetic": "nearestEven",
+  "customTypes": [],
+  "globalTags": [
+    {
+      "id": "c3e61db9-c177-43bb-af0d-6c96541db384",
+      "name": "Enable",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Turn off to stop all pumps.",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "1ae7284d-0f4c-49e2-8cab-20b21b0550c2",
+      "name": "Advance",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Choose the next lead.",
+      "value": {}
+    },
+    {
+      "id": "5bfdfd95-7c11-45ae-8c8a-6203c718212c",
+      "name": "Reset_Failures",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Clear latched failures.",
+      "value": {}
+    },
+    {
+      "id": "f7371967-7276-4786-87f9-b08b57ceade9",
+      "name": "Group",
+      "type": {
+        "typeId": "0000001b-0000-0000-0000-000000000000"
+      },
+      "description": "Request one to three pumps.",
+      "value": {
+        "members": {
+          "00000046-0000-0000-0000-000000000000": {
+            "scalar": "1"
+          }
+        }
+      }
+    },
+    {
+      "id": "d0d550ff-1545-4603-aaf7-1f56d760a7bb",
+      "name": "Pumps",
+      "type": {
+        "typeId": "0000001c-0000-0000-0000-000000000000",
+        "length": 3
+      },
+      "description": "Three simulated pumps.",
+      "value": {
+        "elements": {
+          "0": {
+            "members": {
+              "0000004e-0000-0000-0000-000000000000": {
+                "scalar": "true"
+              }
+            }
+          },
+          "1": {
+            "members": {
+              "0000004e-0000-0000-0000-000000000000": {
+                "scalar": "true"
+              }
+            }
+          },
+          "2": {
+            "members": {
+              "0000004e-0000-0000-0000-000000000000": {
+                "scalar": "true"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "d319e241-ddd5-40dd-8d45-ef41ce5aeab2",
+      "name": "Proof_0",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Simulate feedback for pump 0.",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "8ca134c4-bd4e-4aa6-ba74-e6b08df04ffd",
+      "name": "Proof_1",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Simulate feedback for pump 1.",
+      "value": {
+        "scalar": "true"
+      }
+    },
+    {
+      "id": "74e2e4e0-9f7b-40fd-b20f-6f93983775d4",
+      "name": "Proof_2",
+      "type": {
+        "typeId": "00000001-0000-0000-0000-000000000000"
+      },
+      "description": "Simulate feedback for pump 2.",
+      "value": {
+        "scalar": "true"
+      }
+    }
+  ],
+  "routines": [
+    {
+      "id": "a550ed86-d4a5-46a0-89ae-f9af07b79b6f",
+      "name": "Main",
+      "privateTags": [],
+      "rungs": [
+        {
+          "id": "4e2ec8b0-e9ad-4dd7-a198-160c1248ef8d",
+          "comment": "Change Demand from 1 to 2 and back twice. Allow one second between starts. Watch LeadIndex move from 0 to 1 to 2.",
+          "body": {
+            "id": "b730921a-7cfc-454d-92c1-63fd8e7cc373",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "SW",
+                "operands": {
+                  "Tag": {
+                    "tagId": "c3e61db9-c177-43bb-af0d-6c96541db384",
+                    "steps": []
+                  }
+                },
+                "id": "d46ce777-bc5e-4706-a007-af3012ae3618"
+              },
+              {
+                "kind": "instruction",
+                "definition": "LLC",
+                "operands": {
+                  "Controller": {
+                    "tagId": "f7371967-7276-4786-87f9-b08b57ceade9",
+                    "steps": []
+                  },
+                  "Units": {
+                    "tagId": "d0d550ff-1545-4603-aaf7-1f56d760a7bb",
+                    "steps": []
+                  }
+                },
+                "leadLag": {
+                  "rotation": "cyclic",
+                  "startDelayMs": 1000,
+                  "stopDelayMs": 500,
+                  "proofTimeMs": 2000
+                },
+                "id": "312ae35b-15e4-4485-b0ca-ea8c112e1a77"
+              }
+            ]
+          }
+        },
+        {
+          "id": "5f697f25-790d-4308-9b04-bed5b1dde020",
+          "comment": "Press Advance to rotate while running.",
+          "body": {
+            "id": "1a5a20dc-60c4-44be-aa87-157fdf8b7d7c",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "BTN",
+                "operands": {
+                  "Tag": {
+                    "tagId": "1ae7284d-0f4c-49e2-8cab-20b21b0550c2",
+                    "steps": []
+                  }
+                },
+                "id": "4db3c6d5-616a-4e24-86d2-92be6bcf801a"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "f7371967-7276-4786-87f9-b08b57ceade9",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "0000004a-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "57327f52-c670-483d-bb55-790f7883a416"
+              }
+            ]
+          }
+        },
+        {
+          "id": "c5571476-4b5f-4cf0-b0f0-f528c4ae4a6e",
+          "comment": "Restore feedback before clearing a failure.",
+          "body": {
+            "id": "871e29fc-a5c5-48de-a9fb-d502cbaa209d",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "BTN",
+                "operands": {
+                  "Tag": {
+                    "tagId": "5bfdfd95-7c11-45ae-8c8a-6203c718212c",
+                    "steps": []
+                  }
+                },
+                "id": "34972591-1f78-42d0-a2d5-b5ca827be52d"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "f7371967-7276-4786-87f9-b08b57ceade9",
+                    "steps": [
+                      {
+                        "kind": "member",
+                        "memberId": "0000004b-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "8b1b2ce6-a2ea-47bf-9c9a-fe106c043178"
+              }
+            ]
+          }
+        },
+        {
+          "id": "7f48098f-0fdc-4d05-99c9-ae1e5ce038d4",
+          "comment": "Switch off Proof_0 while pump 0 runs. After two seconds, another pump takes over.",
+          "body": {
+            "id": "f2e39c29-e75e-4e5a-9f8d-aebe5ec50362",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "SW",
+                "operands": {
+                  "Tag": {
+                    "tagId": "d319e241-ddd5-40dd-8d45-ef41ce5aeab2",
+                    "steps": []
+                  }
+                },
+                "id": "0632152a-d719-41d8-93b0-e2d1c80a2fd4"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "d0d550ff-1545-4603-aaf7-1f56d760a7bb",
+                    "steps": [
+                      {
+                        "kind": "index",
+                        "index": 0
+                      },
+                      {
+                        "kind": "member",
+                        "memberId": "00000050-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "27f5ca02-41bd-4e9c-a168-bd61af720a91"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "d0d550ff-1545-4603-aaf7-1f56d760a7bb",
+                    "steps": [
+                      {
+                        "kind": "index",
+                        "index": 0
+                      },
+                      {
+                        "kind": "member",
+                        "memberId": "0000004f-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "c1e7ae13-aee2-4f3a-8b2a-498d8a223ee1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "507ee8bf-0490-43f2-a8af-3e0f36bd45f7",
+          "comment": "",
+          "body": {
+            "id": "527a2721-5c88-4310-a108-8d5f29d0269f",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "SW",
+                "operands": {
+                  "Tag": {
+                    "tagId": "8ca134c4-bd4e-4aa6-ba74-e6b08df04ffd",
+                    "steps": []
+                  }
+                },
+                "id": "33ab49e6-7ade-44a6-8906-3e7c40b048e1"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "d0d550ff-1545-4603-aaf7-1f56d760a7bb",
+                    "steps": [
+                      {
+                        "kind": "index",
+                        "index": 1
+                      },
+                      {
+                        "kind": "member",
+                        "memberId": "00000050-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "b27430b5-623c-47c9-92cc-9775cb302f21"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "d0d550ff-1545-4603-aaf7-1f56d760a7bb",
+                    "steps": [
+                      {
+                        "kind": "index",
+                        "index": 1
+                      },
+                      {
+                        "kind": "member",
+                        "memberId": "0000004f-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "bbf2be1e-2a04-4c9b-9309-4f4dcf9d9a83"
+              }
+            ]
+          }
+        },
+        {
+          "id": "f20cc6c7-4e22-42f8-bf89-8edb0431270a",
+          "comment": "",
+          "body": {
+            "id": "36fe959e-439f-4992-bc4f-6ce60bde7db4",
+            "elements": [
+              {
+                "kind": "instruction",
+                "definition": "SW",
+                "operands": {
+                  "Tag": {
+                    "tagId": "74e2e4e0-9f7b-40fd-b20f-6f93983775d4",
+                    "steps": []
+                  }
+                },
+                "id": "4f3525e5-87f4-4d01-b242-582e6361befc"
+              },
+              {
+                "kind": "instruction",
+                "definition": "XIC",
+                "operands": {
+                  "Tag": {
+                    "tagId": "d0d550ff-1545-4603-aaf7-1f56d760a7bb",
+                    "steps": [
+                      {
+                        "kind": "index",
+                        "index": 2
+                      },
+                      {
+                        "kind": "member",
+                        "memberId": "00000050-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "4204e1ab-5a98-45cc-94f5-3ed488deb755"
+              },
+              {
+                "kind": "instruction",
+                "definition": "OTE",
+                "operands": {
+                  "Tag": {
+                    "tagId": "d0d550ff-1545-4603-aaf7-1f56d760a7bb",
+                    "steps": [
+                      {
+                        "kind": "index",
+                        "index": 2
+                      },
+                      {
+                        "kind": "member",
+                        "memberId": "0000004f-0000-0000-0000-000000000000"
+                      }
+                    ]
+                  }
+                },
+                "id": "7307ccdc-687b-4bbf-816d-168253246210"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ioBindings": [],
+  "activeBuildTargetId": "37f51e54-a1b8-4054-ba7e-db73d0ae9667",
+  "buildTargets": [
+    {
+      "id": "37f51e54-a1b8-4054-ba7e-db73d0ae9667",
+      "name": "Simulator",
+      "description": "",
+      "system": "vmAdvanced",
+      "ioBindings": []
+    }
+  ]
+}

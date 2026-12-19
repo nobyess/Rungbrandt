@@ -4,7 +4,9 @@ Choose **Help → Manual** to open the [offline manual](manual.html) in your bro
 
 ## Edit the ladder
 
-The editor opens a blank project unless you supply a project file at launch. **Help → Examples** opens an editable copy of Traffic Light Sequencer, Car Wash Sequencer, Batch Counter, or Supply Fan with Simulator selected. Use **File → New Project** to start fresh or **File → Save As** to save a copy. **File → Exit** prompts you to save if the project has changes. Project files use the `.ladder.json` extension.
+The editor opens a blank project unless you supply a project file at launch. **Help → Examples** opens an editable copy of Traffic Light Sequencer, Car Wash Sequencer, Lead Lag Pumps, Room Controls, Batch Counter, or Supply Fan with Simulator selected. Use **File → New Project** to start fresh or **File → Save As** to save a copy. **File → Exit** prompts you to save if the project has changes. Project files use the `.ladder.json` extension.
+
+Use **Back** in the upper left of the page header to return to the previous page. Hover over it to see where it will take you. For example, after opening a rung from Cross Reference, use **Back** to return to the results. Opening a project starts a new page history.
 
 Open **Project** in the sidebar to edit the project name, description, and arithmetic version while offline. Choose **Apply** to update the fields together or **Revert** to discard pending edits. Use **File → Save** to write applied changes to disk.
 
@@ -23,10 +25,14 @@ The zoom controls are at the upper left of the routine header. **Fit to Width** 
 - Under **Logic**, `OSF` pulses its **Output** for one scan when the incoming rung changes from true to false. Assign two distinct writable bits to **Storage** and **Output**. Storage tracks the incoming rung state. Both bits start cleared on entering Run. The rung continues with its incoming state, so use an `XIC` on the Output bit in a following rung to act on the pulse. For example, use it to count button releases. See [Rockwell’s OSF reference](https://www.rockwellautomation.com/en-us/docs/factorytalk-design-studio/current/contents-ditamap/instructions/instruction-set/bit-instructions/one-shot-falling--osf-.html).
 - Under **Math**, `MOD` writes the remainder after dividing Source A by Source B. The sign follows Source A, so `-17 MOD 5` gives `-2`. `ABS` writes the magnitude of its source, so `ABS(-17)` gives `17`.
 - **Math → SCP** scales a value directly, with no instance tag. Enter **Input**, **Input Min**, **Input Max**, **Scaled Min**, **Scaled Max**, and **Destination** in that order. The first five fields accept numeric tags or constants. The destination must be a writable numeric tag. For example, `SCP(Signal, 4, 20, 0, 100, Percent)` maps 12 to 50. Reversing either range reverses the scaling direction. Values beyond the input limits continue along the same line, so 24 gives 125 in this example. See the [SLC 500 instruction reference](https://literature.rockwellautomation.com/idc/groups/literature/documents/rm/1747-rm001_-en-p.pdf#page=617).
-- `MOD`, `ABS`, and `SCP` write only on a true rung. A zero divisor, equal SCP input limits, or an out-of-range result faults the instruction and leaves the destination unchanged. SCP applies the project rounding mode to the final integer result. These three instructions and `OSF` run on the simulator and Native Code targets. The legacy ESP32 VM lacks these instructions. Native floating-point calculations use the board’s precision, which can affect rounding near a boundary.
+- **Math → MIN** and **MAX** select the smaller or larger of two numbers. **CLAMP** limits a value to a range. For example, `CLAMP(Request, 20, 80, FanSpeed)` writes 20 for a request of 10, 60 for 60 and 80 for 95. Equal limits give a fixed result. Use **Compare → LIM** to test whether a value is in range.
+- Math instructions write only on a true rung. A zero divisor, equal SCP input limits, reversed CLAMP limits, or an out-of-range result faults the instruction and leaves the destination unchanged. SCP applies the project rounding mode to the final integer result.
+- **Process → HYS** switches a BOOL at two thresholds. With `HYS(Warmest, 75, 72, Cooling)`, cooling starts at 75 and stops at 72. Check **Reverse** for heating, which starts at 72 and stops at 75. Between the thresholds the output bit holds its value, so give it a dedicated tag. A false rung clears it in either mode. High must exceed Low. Use **Edit Rung → Verify → Apply** for online changes to Reverse or the operands on supported targets. Values of bound tags can still be adjusted through normal live writes.
+- `MOD`, `ABS`, `SCP`, `MIN`, `MAX`, `CLAMP`, `HYS` and `OSF` run on the simulator and Native Code targets. The legacy ESP32 VM lacks these instructions. Native floating-point calculations use the board’s precision, which can affect rounding near a boundary.
 - Search **Insert…** for `MOV`, `CLR`, `ADD`, `SUB`, `MUL`, `DIV`, `EQU`, `NEQ`, `GRT`, `LES`, `GEQ`, `LEQ`, or `LIM`. Double-click each operand to bind a numeric tag or enter a numeric constant for a source. `MOV` copies its source into the destination when the rung is true. `CLR` writes zero to its numeric destination while the rung is true. Comparisons pass continuity when their condition is true. `LIM` includes both bounds. If Low Limit exceeds High Limit, it passes values at or above Low Limit or at or below High Limit. Division by zero and results outside the destination range fault at the instruction.
 - The **Data** ribbon includes `POPCNT`, `SHL`, `SHR`, `AND`, `OR`, `XOR`, and `NOT`. These instructions write only when the rung is true. Source operands accept integer tags or signed DINT literals. `POPCNT` counts set bits. Shifts fill with zeros and yield zero at or beyond the source width. A negative shift count faults. `AND`, `OR`, and `XOR` combine the raw source bits, and `NOT` complements the source-width bits.
 - On the **Project** page, choose the **Version** under **Arithmetic** while offline. It applies to every build target. New projects use **Nearest even**. It evaluates decimal literals such as `0.1` as exact fractions for integer-destination math and rounds fractional results to the nearest integer, choosing the even integer on a tie. Integer division such as `7 ÷ 2` still stores `3` in a DINT. A decimal operand such as `2.0` makes `7 ÷ 2.0` store `4`. The reduced decimal numerator must fit a DINT and the denominator must be from 1 to 2,147,483,647. Existing projects use **Legacy (truncate)** until you change the setting offline. For **Nearest even** numeric instructions on a legacy ESP32 VM target, use firmware 0.10.0 or later.
+- For blocks with operand rows, hover over the instruction name in the bottom bar to see the full list. To change a binding or a constant, double-click its row on the block or select the block and press **F2** to choose an operand.
 - Math and comparison blocks show each referenced tag's value just below its name. Double-click the value to edit it inline with **Enter** or cancel with **Escape**. Online reads and writes use the displayed tag reference. Offline, the inline editor updates the tag's initial value.
 - Selecting a rung number, rung comment, left-rail insertion cursor, branch gap, or path junction opens the **Rung** tab. Selecting a wire or instruction keeps the current tab.
 - Select a rung cursor on the left rail and press **Enter** or choose **Add Rung**. You can also double-click the cursor. Paste at that cursor with **Ctrl+V** or right-click it for **Paste Here**. Select a rung number for **Delete Rung**, or right-click it for **Cut**, **Copy**, or **Remove**.
@@ -75,6 +81,37 @@ Open **Help → Examples → Car Wash Sequencer** to try it. In **Main**, the fi
 | `EN`, `Home`, `DN` | BOOL | Read-only indications for a powered rung, the first step and the last step, respectively. |
 
 Entering Run starts at position 1. A false rung pauses movement and retains the active bit. A command already held at startup, during Reset, or while paused needs a fresh rising edge to move. With Loop off, motion stops at either end until you reverse direction or reset. With Loop on, stepping beyond either end wraps to the opposite end.
+
+## Lead-lag controller
+
+Open **Help → Examples → Lead Lag Pumps** and run it on the Simulator. Pump 0 starts with **Demand** at 1. Double-click the value below `Group.Demand` on the `LLC` block and try **1 → 2 → 1 → 2 → 1**, allowing a second between starts. The first time demand drops, pump 0 stops and pump 1 takes the lead. The next time, pump 1 stops and pump 2 takes the lead. Watch `LeadIndex` move from 0 to 1 to 2.
+
+To try failover, switch off **Proof_2** while pump 2 runs. After two seconds pump 0 takes over. Restore **Proof_2** and press **Reset_Failures** to make pump 2 available again.
+
+To build your own group, choose **Process → LLC**. Assign a dedicated `LEADLAG` tag (for example, `Group`) and a dedicated array of 1–32 `LEADLAG_UNIT` elements (`Pumps`). You can create both from the operand picker. Use the array name without an index. Leave **Demand** empty to use `Group.Demand` or enter a DINT tag or whole number. Negative demand counts as zero.
+
+| Member | How to use it |
+| --- | --- |
+| `Pumps[0].Ready` | Set true when unit 0 is available to run. Losing Ready drops its command immediately. |
+| `Pumps[0].Feedback` | Supply the unit’s running indication. Runtime counts seconds with feedback. |
+| `Pumps[0].Command` | Read the run request in your output logic. The example simulates feedback on separate rungs. |
+| `Pumps[0].Failed` | Missing feedback for the proof time latches a failure. Pulse `Group.Reset` to clear failures and restart proof timing. Runtime is unchanged. |
+| `Group.LeadIndex` | Zero-based index of the unit with `Lead` set. If no unit is eligible, it reads −1. |
+| `Group.Available`, `Group.Running` | Available counts ready units without failures. Running counts all units reporting feedback. |
+| `Group.Insufficient`, `Group.Satisfied` | Insufficient means demand exceeds availability. Satisfied means commands and feedback agree and match demand. |
+
+On the `LLC` block, click **Rotation** to choose a mode. Double-click **Start delay**, **Stop delay** or **Proof time** to enter milliseconds. Press **Enter** to save or **Escape** to cancel.
+
+- **Cyclic** starts the next eligible unit after the last one commanded on, wrapping around the array. It remembers that place even when demand falls to zero. Units stop in the order they were commanded on. When the lead stops, `LeadIndex` moves to the unit that has been commanded on longest.
+- **Fixed** favors the lowest available index.
+- **Runtime** starts the available unit with the fewest running seconds and stops the commanded unit with the most, even if it is the lead.
+- **Manual** keeps the lead until a rising edge on `Group.Rotate` or loss of availability.
+
+Press **Advance** in the example to pulse `Group.Rotate`. In Cyclic, this can promote another running unit without changing the stop order. With only one unit running, rotating may stop it before its replacement starts.
+
+Start and stop delays space successive changes as demand rises and falls. The first start and first stop are immediate. A false rung drops all commands together. The defaults are 5000 ms between starts, 0 ms between stops and 10000 ms for proof. A proof time of 0 disables failure detection. Missing feedback can trigger a replacement even after a successful start.
+
+LLC runs on the Simulator and Native Code targets. Use **Edit Rung → Verify → Apply** for online binding and setting changes on supported targets. Live tag values such as `Group.Demand` remain separate. Map physical signals through global `Input.*` and `Output.*` tags in your own logic. Pin assignments require an offline edit and a download in Stop.
 
 ## Build and Connect
 

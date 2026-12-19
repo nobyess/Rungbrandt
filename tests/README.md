@@ -8,9 +8,11 @@ dotnet run --project tests/LadderEditor.RegressionTests
 
 The runner checks project and target round-trips, save and undo snapshots, legacy import, simulator online edits, operand picker rules, cross-routine diagnostics, integer analog mappings, build and download artifacts, and ESP32 preflight. It verifies current RBP archives against the running build ID and rejects a mismatch. It reports each check and exits with a failure status if any check fails.
 
-It also loads the same embedded projects as **Help → Examples** and runs them in the simulator. The checks exercise the traffic light cycle, Car Wash Sequencer controls, batch counting and reset, and the fan proof alarm.
+It also loads the same embedded projects as **Help → Examples** and runs them in the simulator. The checks exercise the traffic light cycle, car wash stages, pump rotation and failover, room temperature and fan speed limits, batch counting and reset, and the fan proof alarm.
 
 Instruction checks cover SEQ instance state, stepping, reset and loop behavior, plus OSF startup, release pulses, shared-word bits and online rebinding. MOD, ABS and SCP checks include signed results, reversed and extrapolated ranges, live limits, rounding, and fault handling.
+
+MIN, MAX and CLAMP checks cover mixed numeric types, exact integer comparisons, equal limits and invalid live limits. HYS checks cover both switching directions, holding the output between thresholds, false rungs, and applying Reverse while preserving live values.
 
 ## RBP simulator preview
 
@@ -131,4 +133,4 @@ Run the optional firmware checks with GCC or Clang on your path. Set `CC` and `C
 dotnet run --project tests/LadderEditor.RegressionTests -- --firmware
 ```
 
-This builds the portable ESP32 VM, image decoder, and package reader with the host C compiler in a temporary directory. It generates both a raw program and an archive from the .NET compiler, loads each with the C decoder, and exercises a scan using simulated pins. The host C++ checks run generated Nano and ESP32 RBP USB sketches to verify variable array reads and writes, timer and one-shot state, and fault outputs. They also exercise SEQ, OSF, MOD, ABS and SCP in both arithmetic modes.
+This builds the portable ESP32 VM, image decoder, and package reader with the host C compiler in a temporary directory. It generates both a raw program and an archive from the .NET compiler, loads each with the C decoder, and exercises a scan using simulated pins. The host C++ checks run generated Nano and ESP32 RBP USB sketches to verify variable array reads and writes, timer and one-shot state, and fault outputs. They also exercise SEQ, OSF, MOD, ABS and SCP in both arithmetic modes. The trace runner compares LLC, HYS, MIN, MAX and CLAMP against the simulator scan by scan.
