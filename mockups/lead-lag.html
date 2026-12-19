@@ -10,6 +10,7 @@
     --ribbon:light-dark(#f9fbfd,#24272e);
     --field:light-dark(white,#2c3037);
     --line:light-dark(#cbd0d8,#3a3e47);
+    --primary:light-dark(#246294,#205d89);
     --muted:light-dark(#526173,#b3bdcb);
     --blue:light-dark(#126896,#85ceff);
     --edge:light-dark(#146fa3,#43b5ff);
@@ -25,6 +26,13 @@
   * {box-sizing:border-box}
   body {margin:0;padding:12px}
   main {margin:auto;max-width:1056px;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bar);container-type:inline-size}
+  .menu {display:flex;align-items:center;gap:10px;min-height:33px;padding:4px 8px;border-bottom:1px solid var(--line)}
+  .theme {display:flex;margin-left:auto;border:1px solid var(--line);border-radius:4px;overflow:hidden;font-size:13px}
+  .theme label {position:relative;justify-content:center;width:48px;height:22px;cursor:pointer}
+  .theme input {position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}
+  .theme label:hover {background:light-dark(#e5e8ee,#333740)}
+  .theme label:has(:checked) {background:var(--primary);color:white}
+  .theme label:has(:focus-visible) {outline:1px solid currentColor;outline-offset:-3px}
   header,.tabs,.tools,.row,label,.box {display:flex;align-items:center;gap:6px}
   header {display:grid;grid-template-columns:1fr auto 1fr;padding:8px;row-gap:4px}
   header b {font-size:16px;font-weight:600}
@@ -47,7 +55,7 @@
   .tools svg {width:22px;height:22px;color:var(--blue)}
   .stage {height:359px;background:var(--canvas);overflow:auto;padding-top:12px}
   .rung {--baseline:64px;display:grid;grid-template-columns:62px 1fr 22px;min-width:520px;background:var(--current);height:calc(var(--baseline) + 205px)}
-  .number {background:light-dark(#246294,#205d89);color:white;font:600 11px var(--mono);margin:calc(var(--baseline) - 14px) auto auto;padding:8px 12px;border-radius:4px}
+  .number {background:var(--primary);color:white;font:600 11px var(--mono);margin:calc(var(--baseline) - 14px) auto auto;padding:8px 12px;border-radius:4px}
   .rails {position:relative;border-inline:1.5px solid var(--wire);text-align:center;padding-top:4px;font-size:12px;color:var(--blue)}
   .rails::before {content:"";position:absolute;inset:var(--baseline) 0 auto;height:1.5px;background:var(--wire)}
   .switch {position:absolute;top:calc(var(--baseline) - 42px);left:30px;width:134px;font-size:11px}
@@ -93,6 +101,14 @@
   }
 </style>
 <main>
+  <div class="menu">
+    <span>File</span><span>Edit</span><span>Help</span>
+    <div class="theme" role="radiogroup" aria-label="Theme">
+      <label title="Follow the system theme"><input type="radio" name="theme" value="auto" checked>Auto</label>
+      <label><input type="radio" name="theme" value="light">Light</label>
+      <label><input type="radio" name="theme" value="dark">Dark</label>
+    </div>
+  </div>
   <header>
     <div class="actions">
       <button type="button" class="box back" title="No previous page" disabled>
@@ -151,7 +167,13 @@
 </main>
 <script>
   const theme = new URLSearchParams(location.search).get('theme');
-  if (theme === 'light' || theme === 'dark') document.documentElement.style.colorScheme = theme;
+  for (const option of document.querySelectorAll('.theme input')) {
+    option.onchange = () => document.documentElement.style.colorScheme = option.value === 'auto' ? '' : option.value;
+    if (option.value === theme) {
+      option.checked = true;
+      option.onchange();
+    }
+  }
   const rotation = document.querySelector('.face select');
   rotation.closest('label').onclick = event => {
     if (event.target === rotation || !rotation.showPicker) return;

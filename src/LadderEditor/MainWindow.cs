@@ -118,18 +118,23 @@ public sealed partial class MainWindow : Window
         !BuildSummaryVersions().SequenceEqual(_savedBuildVersions) || _buildTargetView?.HasPendingWifiSettings == true;
 
     public MainWindow(string? path = null) : this(path, SimulatorStorage.DefaultPath, RibbonFavorites.DefaultPath,
-        RecentProjects.DefaultPath, ToolchainSettingsStore.DefaultPath, FirstRunNotice.DefaultPath, LadderZoomSettings.DefaultPath) { }
+        RecentProjects.DefaultPath, ToolchainSettingsStore.DefaultPath, FirstRunNotice.DefaultPath, LadderZoomSettings.DefaultPath,
+        ThemeSettings.DefaultPath) { }
 
     internal MainWindow(string? path, string simulatorStoragePath) : this(path, simulatorStoragePath,
         Path.Combine(Path.GetDirectoryName(Path.GetFullPath(simulatorStoragePath))!, "ribbon-favorites.json"),
         Path.Combine(Path.GetDirectoryName(Path.GetFullPath(simulatorStoragePath))!, "recent-projects.json"),
         Path.Combine(Path.GetDirectoryName(Path.GetFullPath(simulatorStoragePath))!, "build-tools.json"),
         Path.Combine(Path.GetDirectoryName(Path.GetFullPath(simulatorStoragePath))!, "first-run-notice.txt"),
-        Path.Combine(Path.GetDirectoryName(Path.GetFullPath(simulatorStoragePath))!, "ladder-zoom.json")) { }
+        Path.Combine(Path.GetDirectoryName(Path.GetFullPath(simulatorStoragePath))!, "ladder-zoom.json"),
+        Path.Combine(Path.GetDirectoryName(Path.GetFullPath(simulatorStoragePath))!, "theme.txt")) { }
 
     private MainWindow(string? path, string simulatorStoragePath, string ribbonFavoritesPath, string recentProjectsPath,
-        string toolchainSettingsPath, string noticePath, string zoomSettingsPath)
+        string toolchainSettingsPath, string noticePath, string zoomSettingsPath, string themeSettingsPath)
     {
+        var themeSettings = new ThemeSettings(themeSettingsPath);
+        var theme = themeSettings.Load();
+        ApplyTheme(theme);
         _simulatorStoragePath = simulatorStoragePath;
         Favorites = new(ribbonFavoritesPath);
         _recentProjects = new(recentProjectsPath);
@@ -321,7 +326,14 @@ public sealed partial class MainWindow : Window
         // Leave room for messages even when a target has a long custom name.
         status.SizeChanged += (_, args) => _controllerSummary.MaxWidth = args.NewSize.Width / 2;
         var root = Ui.Grid("*", "Auto,*,Auto");
-        root.Place(ShellStyle.Band(menu, new Thickness(4, 1), new Thickness(0, 0, 0, 1)), 0);
+        var menuRow = Ui.Grid("*,Auto");
+        menuRow.Place(menu, 0);
+        menuRow.Place(ShellStyle.ThemeSwitcher(theme, choice =>
+        {
+            ApplyTheme(choice);
+            themeSettings.Save(choice);
+        }), 1);
+        root.Place(ShellStyle.Band(menuRow, new Thickness(4, 1, FrameInset, 1), new Thickness(0, 0, 0, 1)), 0);
         root.Place(split, 0, 1);
         const double statusDivider = 1;
         var statusPadding = new Thickness(10, FrameInset - statusDivider, FrameInset, FrameInset);
@@ -385,6 +397,13 @@ public sealed partial class MainWindow : Window
             Status($"Could not open the project. {exception.Message}");
         }
     }
+
+    private static void ApplyTheme(EditorTheme theme) => Application.Current!.RequestedThemeVariant = theme switch
+    {
+        EditorTheme.Light => ThemeVariant.Light,
+        EditorTheme.Dark => ThemeVariant.Dark,
+        _ => ThemeVariant.Default
+    };
 
     private InstructionDefinition? SelectedInstruction => (_workspace.Content as LadderView)?.SelectedInstruction;
 

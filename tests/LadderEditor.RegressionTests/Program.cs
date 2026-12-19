@@ -16,6 +16,7 @@ internal static class Program
         [
             ("The manual covers every instruction and its operands", ManualCases.CatalogCoverage),
             ("The first-run notice requires explicit acknowledgment per user", FirstRunNoticeCases.Acknowledgment),
+            ("Editor themes default to Auto and persist per user", ThemeCases.Preferences),
             ("Ladder zoom fits the widest rung and respects manual limits", LadderZoomCases.ScaleAndStep),
             ("Ladder zoom keeps the user's choice across sessions", LadderZoomCases.Preferences),
             ("Target switching preserves per-target mappings and address", ProjectCases.SwitchTargets),

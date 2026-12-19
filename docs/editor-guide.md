@@ -2,6 +2,8 @@
 
 Choose **Help → Manual** to open the [offline manual](manual.html) in your browser. Select one ladder instruction and press **F1** to go straight to its page. Otherwise, **F1** opens the [Quick Start guide](quick-start.md), also available under **Help → Quick Start**.
 
+Choose **Auto**, **Light** or **Dark** at the right end of the menu bar. **Auto** follows your system theme. The editor remembers the choice on this computer across projects.
+
 ## Edit the ladder
 
 The editor opens a blank project unless you supply a project file at launch. **Help → Examples** opens an editable copy of Traffic Light Sequencer, Car Wash Sequencer, Lead Lag Pumps, Room Controls, Batch Counter, or Supply Fan with Simulator selected. Use **File → New Project** to start fresh or **File → Save As** to save a copy. **File → Exit** prompts you to save if the project has changes. Project files use the `.ladder.json` extension.
