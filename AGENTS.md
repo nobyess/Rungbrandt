@@ -15,3 +15,9 @@
 ## Desktop UI and mockups
 
 - Follow [the desktop UI style guide](docs/ui-style.md). Use the shared ShellStyle palette and controls, and check the same page in the mockup and app in light and dark themes.
+
+## Ladder UI standard
+
+- For every ladder change or new instruction, follow [Ladder and instructions](docs/ui-style.md#ladder-and-instructions). Reuse the existing ribbon, faceplates, inline editors, dropdowns, checkboxes and compact selection bar. Keep settings on the block and the blue bar brief.
+- **Flag exceptions before implementing them**, even when a later request appears to conflict with this standard. Remind the user of the current behavior, explain what would change and why, and offer a way to stay consistent when possible. Wait for the user's decision on the exception. Continue work that follows the standard.
+- Treat an approved exception as specific to that case unless the user explicitly changes the standard.
