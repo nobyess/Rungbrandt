@@ -5,9 +5,10 @@ public enum OperandAccess { Read, Write, Instance }
 public sealed record ScalarType(Guid Id, string Name, ValueKind Kind, int Bits);
 public sealed record OperandDefinition(string Name, Guid TypeId, OperandAccess Access, bool Numeric = false,
     bool LiteralOnly = false, bool Optional = false, bool DirectTag = false, bool UnmappedTag = false,
-    Guid? AlternateTypeId = null, bool IntegerOnly = false)
+    Guid? AlternateTypeId = null, bool IntegerOnly = false, int MaxArrayLength = 0, bool DintLiteral = false)
 {
-    public bool AllowsLiteral => (Numeric || LiteralOnly) && Access == OperandAccess.Read;
+    public bool WholeArray => MaxArrayLength > 0;
+    public bool AllowsLiteral => (Numeric || LiteralOnly || DintLiteral) && Access == OperandAccess.Read;
 }
 public sealed record InstructionDefinition(string Name, string Description, bool Output, params OperandDefinition[] Operands)
 {
@@ -71,6 +72,22 @@ public static class Catalog
     public static Guid SeqEnabledId => Id(65);
     public static Guid SeqDoneId => Id(66);
     public static Guid SeqHomeId => Id(67);
+    public static Guid LeadLagId => Id(27);
+    public static Guid LeadLagUnitId => Id(28);
+    public static Guid LlDemandId => Id(70);
+    public static Guid LlRunningId => Id(71);
+    public static Guid LlAvailableId => Id(72);
+    public static Guid LlLeadIndexId => Id(73);
+    public static Guid LlRotateId => Id(74);
+    public static Guid LlResetId => Id(75);
+    public static Guid LlInsufficientId => Id(76);
+    public static Guid LlSatisfiedId => Id(77);
+    public static Guid LlReadyId => Id(78);
+    public static Guid LlFeedbackId => Id(79);
+    public static Guid LlCommandId => Id(80);
+    public static Guid LlLeadId => Id(81);
+    public static Guid LlFailedId => Id(82);
+    public static Guid LlRuntimeId => Id(83);
 
     public static IReadOnlyList<ScalarType> Scalars { get; } =
     [
@@ -152,6 +169,34 @@ public static class Catalog
         },
         new()
         {
+            Id = LeadLagId, Name = LeadLag.TypeName,
+            Members =
+            [
+                new() { Id = LlDemandId, Name = "Demand", Type = new(Dint), Description = "Units requested when the Demand operand is empty" },
+                Member(71, "Running", Dint, "Units reporting run feedback"),
+                Member(72, "Available", Dint, "Ready units without a latched failure"),
+                Member(73, "LeadIndex", Dint, "Zero-based index of the lead unit, or -1 if none is available"),
+                new() { Id = LlRotateId, Name = "Rotate", Type = new(Bool), Description = "Advance the lead on a rising edge in Cyclic or Manual mode" },
+                new() { Id = LlResetId, Name = "Reset", Type = new(Bool), Description = "Clear unit failures on a rising edge" },
+                Member(76, "Insufficient", Bool, "Demand exceeds available units"),
+                Member(77, "Satisfied", Bool, "Commands and feedback match demand")
+            ]
+        },
+        new()
+        {
+            Id = LeadLagUnitId, Name = LeadLag.UnitTypeName,
+            Members =
+            [
+                new() { Id = LlReadyId, Name = "Ready", Type = new(Bool), Description = "Unit is permitted to run" },
+                new() { Id = LlFeedbackId, Name = "Feedback", Type = new(Bool), Description = "Unit reports that it is running" },
+                Member(80, "Command", Bool, "Run request from the controller"),
+                Member(81, "Lead", Bool, "This unit is the current lead"),
+                Member(82, "Failed", Bool, "Run feedback timed out. Latched until reset"),
+                Member(83, "Runtime", Dint, "Seconds of run feedback")
+            ]
+        },
+        new()
+        {
             Id = SystemId, Name = "SYSTEM",
             Members =
             [
@@ -199,6 +244,12 @@ public static class Catalog
             new OperandDefinition("Instance", TimerId, OperandAccess.Instance, AlternateTypeId: CounterId)),
         new(Sequencer.Name, "Step sequencer with one active output bit", true,
             new OperandDefinition(Sequencer.Instance, SequencerId, OperandAccess.Instance, DirectTag: true)),
+        new(LeadLag.Name, "Lead-lag controller", true,
+            new OperandDefinition(LeadLag.Controller, LeadLagId, OperandAccess.Instance, DirectTag: true),
+            new OperandDefinition(LeadLag.Units, LeadLagUnitId, OperandAccess.Instance, DirectTag: true, MaxArrayLength: LeadLag.MaximumUnits),
+            new OperandDefinition(LeadLag.Demand, Dint, OperandAccess.Read, Optional: true, DintLiteral: true)),
+        new("HYS", "Switch at two thresholds and hold the output between them", true,
+            Number("Input"), Number("High"), Number("Low"), new OperandDefinition("Output", Bool, OperandAccess.Write)),
         new(PidLoop.Name, "Sampled PID control on a rising rung edge", true,
             new OperandDefinition(PidLoop.Loop, PidLoopId, OperandAccess.Instance, DirectTag: true),
             new OperandDefinition(PidLoop.PV, Real, OperandAccess.Read),
@@ -232,6 +283,10 @@ public static class Catalog
         Math("DIV", "Divide"),
         Math("MOD", "Modulo (remainder after division)"),
         new("ABS", "Absolute value", true, Number("Source"), Destination()),
+        Math("MIN", "Select the smaller value"),
+        Math("MAX", "Select the larger value"),
+        new("CLAMP", "Keep a value within an inclusive range", true,
+            Number("Input"), Number("Low Limit"), Number("High Limit"), Destination()),
         new("SCP", "Scale with parameters", true, Number("Input"), Number("Input Min"), Number("Input Max"),
             Number("Scaled Min"), Number("Scaled Max"), Destination()),
         Compare("EQU", "Equal"),
@@ -274,6 +329,9 @@ public static class Catalog
         else if (type.TypeId != PidLoopId && name.Equals(PidLoop.TypeName, StringComparison.OrdinalIgnoreCase))
             name += " (Custom)";
         else if (type.TypeId != SequencerId && name.Equals(Sequencer.TypeName, StringComparison.OrdinalIgnoreCase))
+            name += " (Custom)";
+        else if (type.TypeId != LeadLagId && name.Equals(LeadLag.TypeName, StringComparison.OrdinalIgnoreCase) ||
+                 type.TypeId != LeadLagUnitId && name.Equals(LeadLag.UnitTypeName, StringComparison.OrdinalIgnoreCase))
             name += " (Custom)";
         return type.Length is int length ? $"{name}[{length}]" : name;
     }

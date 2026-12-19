@@ -26,23 +26,23 @@ internal sealed class LadderLiveValues
             }
             if (definition is { HasOperandRows: true })
             {
-                var pid = definition.Name == PidLoop.Name;
-                var indices = Enumerable.Repeat(-1, definition.Operands.Length + (pid ? PidLoop.TuningMemberIds.Count : 0)).ToArray();
+                var rows = InstanceRows.For(definition.Name);
+                var indices = Enumerable.Repeat(-1, definition.Operands.Length + (rows?.Members.Count ?? 0)).ToArray();
                 for (var index = 0; index < definition.Operands.Length; index++)
                 {
                     var field = definition.Operands[index];
-                    if (pid && field.Name == PidLoop.Loop) continue;
+                    if (field.Name == rows?.Header || field.WholeArray) continue;
                     if (definition.Name == ShiftRegisterOutput.Name && field.Name != ShiftRegisterOutput.Data) continue;
                     if (definition.Name == ShiftRegisterInput.Name && field.Name != ShiftRegisterInput.Destination) continue;
-                    if (instruction.Operands.GetValueOrDefault(field.Name) is not { Literal: null } address) continue;
+                    if (OperandReadout.Binding(instruction, field.Name) is not { Literal: null } address) continue;
                     indices[index] = references.Count;
                     Add(address);
                 }
-                if (pid && instruction.Operands.GetValueOrDefault(PidLoop.Loop) is { } loop)
-                    foreach (var (member, index) in PidLoop.TuningMemberIds.Select((id, index) => (id, index)))
+                if (rows is not null && instruction.Operands.GetValueOrDefault(rows.Header) is { } instance)
+                    foreach (var (member, index) in rows.Members.Select((id, index) => (id, index)))
                     {
                         indices[definition.Operands.Length + index] = references.Count;
-                        Add(loop.WithMember(member));
+                        Add(instance.WithMember(member));
                     }
                 _numericFields.Add((instruction.Id, indices));
                 continue;

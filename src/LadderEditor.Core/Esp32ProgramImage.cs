@@ -35,7 +35,9 @@ public static class Esp32ProgramImage
 
     public static string? CompatibilityError(LadderProject project, int bytecodeVersion) =>
         IoConfiguration.Instructions(project).FirstOrDefault(instruction =>
-            BitInstructions.IsInstruction(instruction.Definition) || instruction.Definition is "OSF" or "MOD" or "ABS" or "SCP" or Sequencer.Name) is { } unsupported
+            BitInstructions.IsInstruction(instruction.Definition) ||
+            instruction.Definition is "OSF" or "MOD" or "ABS" or "SCP" or "MIN" or "MAX" or "CLAMP" or "HYS" or
+                Sequencer.Name or LeadLag.Name) is { } unsupported
             ? $"{unsupported.Definition} requires the simulator or an ESP32 Native Code build."
             : BytecodeVersionError(project, bytecodeVersion);
 

@@ -216,6 +216,8 @@ internal sealed partial class TagsView
             var chosen = type.Read();
             var scalar = chosen is { IsArray: false } ? Catalog.Scalar(chosen.TypeId) : null;
             var hardware = HardwareInput(project, SelectedNamespace());
+            // Edit Tag checks one existing BOOL. The tag list checks the same owners
+            // in bulk with InstructionOwnedTags. A new tag has no instruction bindings yet.
             var managed = !creating && scalar?.Id == Catalog.Bool && TagReferences.ValueWriteError(project, new(tag.Id, [])) is not null;
             suppliedValue.IsVisible = scalar is not null && (hardware || managed);
             suppliedValue.Text = hardware ? InputValueHelp : ManagedValueHelp;

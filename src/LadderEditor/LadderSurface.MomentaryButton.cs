@@ -128,19 +128,9 @@ internal sealed partial class LadderSurface
     private void OnMomentaryWindowDeactivated(object? sender, EventArgs e) => EndMomentaryButtonPress();
 
     private void DrawLadderControl(DrawingContext context, InstructionShape shape, SimulatorInstructionState? live,
-        IBrush background, IBrush foreground, IBrush subdued, IBrush accent, IBrush active, Pen outline, Pen wire, bool selected)
+        IBrush foreground, IBrush subdued, IBrush accent, IBrush active, Pen outline)
     {
-        var bounds = shape.Bounds;
-        var y = shape.Baseline;
         var maintained = shape.Instruction.Definition == MaintainedSwitch.Name;
-        if (!selected)
-        {
-            var frame = bounds.Deflate(new Thickness(2, 3, 2, 2));
-            context.DrawLine(wire, new(bounds.Left, y), new(frame.Left, y));
-            context.DrawLine(wire, new(frame.Right, y), new(bounds.Right, y));
-            context.DrawRectangle(background, outline, frame, 3, 3);
-        }
-        DrawText(context, shape.Instruction.Definition, 11, accent, new(bounds.Left + 8, y - 18), OperandTypeface);
         var (label, origin, _) = FormatOperand(shape, foreground);
         context.DrawText(label, origin);
 

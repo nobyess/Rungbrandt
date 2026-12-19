@@ -26,13 +26,11 @@ internal sealed partial class LadderSurface
         var border = new Pen(Dim(foreground, 0.48), 1);
         var left = shape.Bounds.Left + 10;
         DrawText(context, "Length", 11, subdued, new(left, OperandLineTop(shape, 0)), OperandTypeface);
-        DrawText(context, "Loop", 11, subdued, new(left, OperandLineTop(shape, 1)), OperandTypeface);
+        DrawCheckboxRow(context, shape, 1, "Loop", settings.Loop, subdued, border, accent, glyph);
         DrawText(context, "Position", 11, subdued, new(left, OperandLineTop(shape, 2)), OperandTypeface);
 
         if (_editingValueField != (shape.Instruction.Id, new InstructionEditField(InstructionField.SequencerLength)))
             DrawValue(settings.Length.ToString(CultureInfo.InvariantCulture), 0);
-        var box = new Rect(shape.Bounds.Right - 21, OperandLineTop(shape, 1) + 1.5, 11, 11);
-        DrawCheckbox(context, box, settings.Loop, border, accent, glyph);
 
         var current = live?.NumericValues?.FirstOrDefault();
         var position = int.TryParse(current, NumberStyles.Integer, CultureInfo.InvariantCulture, out var step) && step > 0;

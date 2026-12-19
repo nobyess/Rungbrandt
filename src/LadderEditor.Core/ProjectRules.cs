@@ -30,7 +30,7 @@ public static class ProjectRules
     private static IEnumerable<Diagnostic> Diagnostics(LadderProject project, IEnumerable<Routine> routines)
     {
         Dictionary<Guid, (int Total, int Unlatches)>? tagWriters = null;
-        HashSet<(string Definition, Guid TagId)>? sharedInstances = null;
+        HashSet<Guid>? sharedInstances = null;
         foreach (var routine in routines)
         foreach (var rung in routine.Rungs)
         {
@@ -47,6 +47,7 @@ public static class ProjectRules
                     yield return new(routine, rung, instruction, $"Unknown instruction {instruction.Definition}.");
                     continue;
                 }
+                var operandsValid = true;
                 foreach (var operand in definition.Operands)
                 {
                     if ((definition.Name == ShiftRegisterOutput.Name || definition.Name == ShiftRegisterInput.Name) &&
@@ -60,8 +61,17 @@ public static class ProjectRules
                     var message = instruction.Operands.TryGetValue(operand.Name, out var binding)
                         ? TagReferences.Validate(project, routine, binding, operand)
                         : $"{definition.Name} needs a {operand.Name.ToLowerInvariant()}.";
-                    if (message is not null) yield return new(routine, rung, instruction, message);
+                    if (message is not null)
+                    {
+                        operandsValid = false;
+                        yield return new(routine, rung, instruction, message);
+                    }
                 }
+                if (definition.Name != "HYS" && instruction.Hysteresis is not null)
+                    yield return new(routine, rung, instruction, "Only HYS can have hysteresis settings.");
+                if (operandsValid && definition.Name is ("CLAMP" or "HYS") &&
+                    LiteralRangeError(instruction, project.Arithmetic) is { } rangeError)
+                    yield return new(routine, rung, instruction, rangeError);
                 if (instruction.Definition == "OSF" &&
                     instruction.Operands.TryGetValue("Storage", out var storage) &&
                     instruction.Operands.TryGetValue("Output", out var output) &&
@@ -69,16 +79,24 @@ public static class ProjectRules
                     yield return new(routine, rung, instruction, "OSF requires distinct storage and output bits.");
                 if (definition.Name == Sequencer.Name && Sequencer.Settings(instruction).Length is < 1 or > Sequencer.MaximumLength)
                     yield return new(routine, rung, instruction, $"SEQ Length must be between 1 and {Sequencer.MaximumLength}.");
-                if (ExclusiveInstance(instruction) is { } instance)
+                if (definition.Name == LeadLag.Name)
                 {
-                    sharedInstances ??= IoConfiguration.Instructions(project).Select(ExclusiveInstance)
-                        .OfType<(string, Guid)>().GroupBy(key => key).Where(group => group.Count() > 1)
+                    var settings = LeadLag.Settings(instruction);
+                    if (!Enum.IsDefined(settings.Rotation))
+                        yield return new(routine, rung, instruction, "Select a valid LLC rotation mode.");
+                    if (settings.StartDelayMs < 0 || settings.StopDelayMs < 0 || settings.ProofTimeMs < 0)
+                        yield return new(routine, rung, instruction, "LLC delays and proof time must be zero or more milliseconds.");
+                }
+                else if (instruction.LeadLag is not null)
+                    yield return new(routine, rung, instruction, "Only an LLC instruction can have lead-lag settings.");
+                foreach (var (operand, tagId) in ExclusiveInstances(instruction))
+                {
+                    sharedInstances ??= IoConfiguration.Instructions(project).SelectMany(ExclusiveInstances)
+                        .GroupBy(instance => instance.TagId).Where(group => group.Count() > 1)
                         .Select(group => group.Key).ToHashSet();
-                    if (sharedInstances.Contains(instance))
-                    {
-                        var type = definition.Name == Sequencer.Name ? Sequencer.TypeName : PidLoop.TypeName;
-                        yield return new(routine, rung, instruction, $"Each {definition.Name} instruction requires its own {type} tag.");
-                    }
+                    if (sharedInstances.Contains(tagId))
+                        yield return new(routine, rung, instruction,
+                            $"Each {definition.Name} instruction requires its own {Catalog.TypeName(project, new(operand.TypeId))} {(operand.WholeArray ? "array" : "tag")}.");
                 }
                 if (definition.Name is ShiftRegisterOutput.Name or ShiftRegisterInput.Name)
                 {
@@ -111,16 +129,23 @@ public static class ProjectRules
         }
     }
 
-    private static (string Definition, Guid TagId)? ExclusiveInstance(Instruction instruction)
+    private static string? LiteralRangeError(Instruction instruction, ArithmeticVersion arithmetic)
     {
-        var operand = instruction.Definition switch
-        {
-            PidLoop.Name => PidLoop.Loop,
-            Sequencer.Name => Sequencer.Instance,
-            _ => null
-        };
-        return operand is not null && instruction.Operands.GetValueOrDefault(operand) is { Literal: null, Steps.Count: 0 } binding &&
-            binding.TagId != Guid.Empty ? (instruction.Definition, binding.TagId) : null;
+        // Dynamic bounds use the same check when the instruction is powered.
+        var hys = instruction.Definition == "HYS";
+        if (instruction.Operands[hys ? "Low" : "Low Limit"].Literal is not { } low ||
+            instruction.Operands[hys ? "High" : "High Limit"].Literal is not { } high) return null;
+        return NumericInstructions.BoundsError(hys, NumericValue.FromLiteral(low, arithmetic),
+            NumericValue.FromLiteral(high, arithmetic));
+    }
+
+    private static IEnumerable<(OperandDefinition Operand, Guid TagId)> ExclusiveInstances(Instruction instruction)
+    {
+        foreach (var operand in Catalog.Instruction(instruction.Definition)?.Operands ?? [])
+            if (operand is { Access: OperandAccess.Instance, DirectTag: true } &&
+                instruction.Operands.GetValueOrDefault(operand.Name) is { Literal: null, Steps.Count: 0 } binding &&
+                binding.TagId != Guid.Empty)
+                yield return (operand, binding.TagId);
     }
 
     private static Dictionary<Guid, (int Total, int Unlatches)> CountTagWriters(LadderProject project)
@@ -143,7 +168,7 @@ public static class ProjectRules
     public static bool CanDeclare(LadderProject project, TypeUse type) =>
         (type.Length is null or > 0) && (Catalog.Scalar(type.TypeId) is not null ||
             type.TypeId == Catalog.TimerId || type.TypeId == Catalog.CounterId || type.TypeId == Catalog.PidLoopId ||
-            type.TypeId == Catalog.SequencerId ||
+            type.TypeId == Catalog.SequencerId || type.TypeId == Catalog.LeadLagId || type.TypeId == Catalog.LeadLagUnitId ||
             project.CustomTypes.Any(custom => custom.Id == type.TypeId));
 
     public static string? TypeError(LadderProject project)
@@ -151,7 +176,7 @@ public static class ProjectRules
         // Older projects may already use these names for custom types.
         var names = new HashSet<string>(Catalog.Scalars.Select(type => type.Name)
             .Concat(Catalog.BuiltInStructures.Where(type => type.Id != Catalog.CounterId && type.Id != Catalog.PidLoopId &&
-                    type.Id != Catalog.SequencerId)
+                    type.Id != Catalog.SequencerId && type.Id != Catalog.LeadLagId && type.Id != Catalog.LeadLagUnitId)
                 .Select(type => type.Name)),
             StringComparer.OrdinalIgnoreCase);
         var finished = new HashSet<Guid>();

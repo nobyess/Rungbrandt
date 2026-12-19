@@ -153,13 +153,14 @@ footer a:last-child { margin-left:auto; text-align:right }
   #basics li { margin:5px 0 }
   #basics .drawing svg { max-width:530px }
   #paths .drawing svg { max-width:530px }
-  .ref[data-section="Interface"] :is(th,td) { padding:4px 8px }
-  .ref[data-section="Interface"] .drawing svg { max-width:474px }
-  .ref[data-section="Interface"] .drawing { padding:4px 12px }
-  .ref[data-section="Interface"] :is(h2,.lead,.tip,.related,figure) { margin:10px 0 }
-  .ref[data-section="Interface"] .tip { padding:7px 12px }
+  .ref:is([data-section="Interface"],#LLC) :is(th,td) { padding:4px 8px }
+  .ref:is([data-section="Interface"],#LLC) .drawing svg { max-width:474px }
+  .ref:is([data-section="Interface"],#LLC) .drawing { padding:4px 12px }
+  .ref:is([data-section="Interface"],#LLC) :is(h2,.lead,.tip,.related,figure) { margin:10px 0 }
+  .ref:is([data-section="Interface"],#LLC) .tip { padding:7px 12px }
+  #LLC table { line-height:1.23 }
   .index { column-gap:20px }
-  .index a { padding:6px 0; font-size:13px; line-height:1.31; gap:5px }
+  .index a { padding:5px 0; font-size:13px; line-height:1.31; gap:5px }
   .index code { min-width:51px }
 }
 </style>
@@ -639,7 +640,7 @@ footer a:last-child { margin-left:auto; text-align:right }
     "coil": "NearZero",
     "example": "With limits of 350 and 10 degrees, `Angle` values of 355, 0 and 10 turn `NearZero` on. At 180, it turns off.",
     "note": "When the limits are equal, only that exact value passes.",
-    "related": ["GEQ","LEQ","EQU"]
+    "related": ["GEQ","LEQ","CLAMP","HYS"]
   },
   {
     "op": "ADD",
@@ -719,6 +720,46 @@ footer a:last-child { margin-left:auto; text-align:right }
     "related": ["SUB","LES","LIM"]
   },
   {
+    "op": "MIN",
+    "group": "Math",
+    "title": "Minimum",
+    "summary": "On a true rung, writes the smaller of two numbers to Destination. A false rung leaves Destination unchanged.",
+    "operands": [["Source A","Number","First tag or constant"],
+                 ["Source B","Number","Second tag or constant"],
+                 ["Destination","Number","Writable tag for the smaller value"]],
+    "args": ["RoomA","RoomB","Coolest"],
+    "example": "With `RoomA` at 72 and `RoomB` at 76, MIN writes 72 to `Coolest`.",
+    "note": "To put an upper limit on a request, use the limit as Source B. MIN with a limit of 80 lets 65 through and reduces 95 to 80.",
+    "related": ["MAX","CLAMP","LES"]
+  },
+  {
+    "op": "MAX",
+    "group": "Math",
+    "title": "Maximum",
+    "summary": "On a true rung, writes the larger of two numbers to Destination. A false rung leaves Destination unchanged.",
+    "operands": [["Source A","Number","First tag or constant"],
+                 ["Source B","Number","Second tag or constant"],
+                 ["Destination","Number","Writable tag for the larger value"]],
+    "args": ["RoomA","RoomB","Warmest"],
+    "example": "With `RoomA` at 72 and `RoomB` at 76, MAX writes 76 to `Warmest`.",
+    "note": "To keep a request above a minimum, use the minimum as Source B. MAX with a minimum of 20 raises 5 to 20 and lets 65 through.",
+    "related": ["MIN","CLAMP","GRT","HYS"]
+  },
+  {
+    "op": "CLAMP",
+    "group": "Math",
+    "title": "Clamp to a range",
+    "summary": "On a true rung, copies Input to Destination, limiting the result to the nearest endpoint if it falls outside the range. A false rung leaves Destination unchanged.",
+    "operands": [["Input","Number","Value to limit"],
+                 ["Low Limit","Number","Smallest allowed value"],
+                 ["High Limit","Number","Largest allowed value"],
+                 ["Destination","Number","Writable tag for the result"]],
+    "args": ["Request","20","80","FanSpeed"],
+    "example": "A `Request` of 10 gives a `FanSpeed` of 20. A request of 60 gives 60, and 95 gives 80.",
+    "note": "Equal limits give a fixed result. If Low Limit rises above High Limit at run time, the instruction faults and leaves Destination unchanged.",
+    "related": ["MIN","MAX","LIM","SCP"]
+  },
+  {
     "op": "SCP",
     "group": "Math",
     "title": "Scale with parameters",
@@ -732,7 +773,7 @@ footer a:last-child { margin-left:auto; text-align:right }
     "args": ["Signal","4","20","0","100","Percent"],
     "example": "`Signal` at 12 is halfway from 4 to 20. SCP writes 50 to `Percent` on a scale of 0 to 100.",
     "note": "SCP extends the line beyond the endpoints. Equal input endpoints cause a fault.",
-    "related": ["LIM","MUL","DIV"]
+    "related": ["CLAMP","LIM","MUL","DIV"]
   },
   {
     "op": "TON",
@@ -822,6 +863,22 @@ footer a:last-child { margin-left:auto; text-align:right }
     "related": ["TON","SCP","LIM"]
   },
   {
+    "op": "HYS",
+    "group": "Process",
+    "title": "Hysteresis",
+    "summary": "On a true rung, turns Output on at or above High and off at or below Low. Between the thresholds, Output keeps its current value. A false rung turns it off in either mode.",
+    "operands": [["Input","Number","Value to watch"],
+                 ["High","Number","Upper threshold"],
+                 ["Low","Number","Lower threshold"],
+                 ["Output","BOOL","Writable bit that remembers the state"],
+                 ["Reverse","Checkbox","Turn on at Low and off at High. Off by default"]],
+    "when": "Enable",
+    "args": ["Warmest","75","72","Cooling"],
+    "example": "At 75, `Cooling` turns on. It stays on as `Warmest` drops to 74, turns off at 72 and stays off as the temperature climbs back to 74.",
+    "note": "High must exceed Low. Give HYS its own output bit. If the first reading is between the thresholds, the bit’s initial value determines the starting state.",
+    "related": ["MAX","LIM","GEQ","LEQ"]
+  },
+  {
     "op": "SEQ",
     "group": "Process",
     "title": "Step sequencer",
@@ -834,6 +891,24 @@ footer a:last-child { margin-left:auto; text-align:right }
     "example": "In Car Wash Sequencer, leave `Enable` on and press Next twice from Ready. Each press pulses `Wash.Step`. `Wash.POS` reaches 3, `Wash.Output` is 4 and bit 2 selects Foam.",
     "note": "Disabling the rung holds position. Reset returns to 1 even while disabled. Simultaneous Step and Back edges cancel, and DN is true at the last position.",
     "related": ["BTN","CTU","EQU"]
+  },
+  {
+    "op": "LLC",
+    "group": "Process",
+    "title": "Lead-lag controller",
+    "summary": "Runs ready units to meet demand. On the block, click Rotation to pick a mode. Double-click a time and press Enter to save.",
+    "operands": [["Controller","LEADLAG","One dedicated controller tag"],
+                 ["Units","LEADLAG_UNIT[]","Whole array of 1–32 units, dedicated to this group."],
+                 ["Demand","DINT","Count or tag. Blank uses the controller’s Demand."],
+                 ["Rotation","Setting","Cyclic starts units in turn and stops them in start order. Fixed favors low indexes. Runtime starts the least-used and stops the most-used. Manual holds the lead until Rotate or loss of availability."],
+                 ["Start delay","ms","Time between starts. Defaults to 5000."],
+                 ["Stop delay","ms","Time between stops. Defaults to 0."],
+                 ["Proof time","ms","Missing feedback latches Failed after 10000 ms by default. Zero disables this check."]],
+    "when": "Enable",
+    "args": ["Group","Pumps","Group.Demand"],
+    "example": "In Lead Lag Pumps, change `Group.Demand` from 1 → 2 → 1 → 2 → 1. Wait a second between starts. Watch `LeadIndex` move from 0 to 1 to 2.",
+    "note": "Supply Ready and Feedback for each unit. Command requests a run. A false rung drops all commands. LeadIndex reads −1 when no unit is available. Insufficient means demand exceeds Available. Pulse Reset to clear failures.",
+    "related": ["SW","BTN","OTE"]
   },
   {
     "op": "SRO",
@@ -920,6 +995,8 @@ function example(entry) {
   const preset={TON:"2000 ms",TOFF:"3000 ms",RTO:"5000 ms",CTU:"3",CTD:"5"}[op];
   if(preset) rows.push(["PRE",preset]);
   if(op==="SEQ") rows.push(["Length","6"],["Loop","Off"]);
+  if(op==="HYS") rows.splice(3,0,["Reverse","Off"]);
+  if(op==="LLC") rows.push(["Rotation","Cyclic"],["Start delay","1000 ms"],["Stop delay","500 ms"],["Proof time","2000 ms"]);
   if(op==="SRO" || op==="SRI") rows.push(["Active Low",op==="SRI"?"On":"Off"]);
   const h=plain ? 92 : Math.max(96,60+rows.length*22), y=h/2;
   let drawing=line(9,y,591,y);

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rungbrandt — Timer and counter edit bars</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --band: light-dark(#f1f2f5,#1b1d22);
+    --field: light-dark(white,#2c3037);
+    --line: light-dark(#cbd0d8,#3a3e47);
+    --muted: light-dark(#526173,#b3bdcb);
+    --edit: light-dark(#dcecfb,#203e59);
+    --edge: light-dark(#3784bd,#63b5ef);
+    --canvas: light-dark(white,black);
+    --wire: light-dark(#64707b,#969ca1);
+    --mono: Consolas,'Lucida Console',monospace;
+    color: light-dark(#171921,#f4f6fb);
+    background: light-dark(#fafbfd,#23262b);
+    font: 14px/1.3 'Segoe UI',system-ui,sans-serif;
+  }
+  * { box-sizing:border-box }
+  body { max-width:960px; margin:auto; padding:12px }
+  header,.row,label,output { display:flex; align-items:center; gap:6px }
+  header,.row { flex-wrap:wrap; row-gap:4px }
+  h1 { font-size:17px; margin:0 auto 0 0 }
+  h1,b,h2 { font-weight:600 }
+  p { color:var(--muted); margin:8px 0 12px }
+  select,output { color:inherit; background:var(--field); font:inherit; padding:4px 7px; min-height:29px; border:1px solid var(--line); border-radius:4px }
+  select,button { cursor:pointer }
+  :focus-visible { outline:2px solid var(--edge); outline-offset:2px }
+  main { border-radius:5px; overflow:hidden; border:1px solid var(--line); background:var(--band) }
+  .ladder { padding:12px 0; background:var(--canvas) }
+  .rung { padding-left:62px; padding-right:22px; position:relative; font:12px var(--mono) }
+  .number { position:absolute; left:8px; top:32px; width:43px; text-align:center; border-radius:4px; font:11px/28px var(--mono); color:var(--muted) }
+  .rails { border-inline:1px solid var(--wire); padding:21px 28px 18px; background:linear-gradient(var(--wire),var(--wire)) 0 45px / 100% 1.5px no-repeat }
+  .contact { position:absolute; top:23px; left:90px; text-align:center }
+  .contact::after { content:""; display:block; margin:2px auto; background:var(--canvas); width:17px; height:14px; border-inline:1.5px solid var(--wire) }
+  .face { display:block; margin-left:auto; padding:4px 9px; width:156px; height:61px; background:var(--canvas); border:1px solid var(--line); border-radius:4px; color:var(--muted); font:11px/16px var(--mono) }
+  .face span { display:flex; justify-content:space-between }
+  .face strong { font:12px/16px var(--mono); color:light-dark(black,white) }
+  .face .name { padding-bottom:2px; margin-bottom:1px; border-bottom:1px solid var(--line); color:light-dark(#005eb6,#168be2) }
+  .rung:has([aria-pressed=true]) { background:light-dark(#e9f4fe,#000e18) }
+  .rung:has([aria-pressed=true]) .number { color:white; background:light-dark(#246294,#205d89) }
+  .face[aria-pressed=true] { background:light-dark(#d0e9fa,#00192b); border-color:#0078d4 }
+  h2 { font-size:14px; margin:10px }
+  .bar { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; padding:7px 10px; border-top:2px solid var(--edge); background:var(--edit) }
+  .hint { color:var(--muted) }
+  .delete { color:light-dark(#a92b42,#f49b9b) }
+  .values,.buttons { margin-top:5px; column-gap:10px }
+  .values output { width:110px; background:var(--band) }
+  [data-state=online] :is(.delete,.values),[data-state=offline] .buttons { display:none }
+  [data-state=online] .rails { border-color:light-dark(#228b22,#3cb371) }
+  @media (max-width:445px) {
+    .contact { display:none }
+    .rails { padding-inline:12px }
+    .values { flex-direction:column; align-items:start }
+  }
+  @media (max-width:340px) {
+    .bar { grid-template-columns:1fr; row-gap:6px }
+    .delete { justify-self:end }
+  }
+</style>
+<header>
+  <h1>Timer and counter edit bars</h1>
+  <select id="state" aria-label="Connection"><option value="offline">Offline</option><option value="online">Online</option></select>
+  <select id="theme" aria-label="Theme"><option value="light dark">System theme</option><option value="light">Light</option><option value="dark">Dark</option></select>
+</header>
+<p>Select a block to compare the two layouts. Both previews use the same sample values.</p>
+<main>
+  <div class="ladder"></div>
+  <h2>Current · Edit PRE and ACC on the block</h2>
+  <section class="bar" id="current"></section>
+  <h2>Previous · Extra controls in the edit bar</h2>
+  <section class="bar" id="previous"></section>
+</main>
+<template id="inspector">
+  <div>
+    <div class="row"><b></b><span class="tag"></span><span class="hint"></span></div>
+  </div>
+  <output class="delete">
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M1 4h14M6 1h4M3 4l1 11h8l1-11M6 7v5m4-5v5"/></svg>
+    Delete
+  </output>
+</template>
+<script>
+  const state = document.querySelector('#state');
+  const theme = document.querySelector('#theme');
+  const examples = [
+    {op:'TON', tag:'ProofTimer', contact:'Fan_Request', pre:5000, acc:1250, units:' ms'},
+    {op:'CTU', tag:'Parts', contact:'Part_Sensor', pre:3, acc:2, units:''}
+  ];
+  const faces = examples.map(({op,tag,contact},i) => {
+    const rung = document.createElement('div');
+    rung.className = 'rung';
+    rung.innerHTML = `<span class="number">00${i+1}</span><div class="rails">
+      <span class="contact">${contact}</span><button class="face">
+        <span class="name">${op}<strong>${tag}</strong></span>
+        <span>PRE<strong></strong></span><span>ACC<strong></strong></span>
+      </button></div>`;
+    document.querySelector('.ladder').append(rung);
+    const button = rung.querySelector('button');
+    button.onclick = () => show(i);
+    return button;
+  });
+  for (const bar of document.querySelectorAll('.bar'))
+    bar.append(document.querySelector('#inspector').content.cloneNode(true));
+  const previous = document.querySelector('#previous > div');
+  previous.insertAdjacentHTML('beforeend', `<div class="row values"><b>Values</b>
+    <label><span></span><output></output></label><label><span></span><output>0</output></label>
+    </div><div class="row buttons"><output>Edit Live PRE</output><output>Edit Live ACC</output></div>`);
+
+  let selection = 0;
+  function show(index) {
+    selection = index;
+    document.body.dataset.state = state.value;
+    const live = state.value === 'online';
+    faces.forEach((button,i) => {
+      const example = examples[i];
+      button.setAttribute('aria-pressed', i === index);
+      const [,pre,acc] = button.querySelectorAll('strong');
+      pre.textContent = example.pre + example.units;
+      acc.textContent = (live ? example.acc : 0) + example.units;
+    });
+    const {op,tag,pre,units} = examples[index];
+    for (const bar of document.querySelectorAll('.bar')) {
+      bar.querySelector('b').textContent = op;
+      bar.querySelector('.tag').textContent = tag;
+    }
+    document.querySelector('#current .hint').textContent = live
+      ? 'Double-click PRE or ACC to edit the live value.' : 'Double-click the tag, PRE or ACC to edit.';
+    document.querySelector('#previous .hint').textContent = live
+      ? 'Double-click a writable value to edit it.' : 'Double-click an operand or writable value to edit it.';
+    document.querySelectorAll('.values span').forEach((label,i) => {
+      label.textContent = (i ? 'ACC' : 'PRE') + (units ? ' (ms)' : '');
+    });
+    document.querySelector('.values output').textContent = pre;
+  }
+  theme.onchange = () => document.documentElement.style.colorScheme = theme.value;
+  state.onchange = () => show(selection);
+  show(selection);
+</script>
+</html>

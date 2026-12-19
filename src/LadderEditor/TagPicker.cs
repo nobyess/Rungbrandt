@@ -39,7 +39,7 @@ internal sealed class TagPicker : PickerPopup
         _apply = apply;
         _createTag = createTag;
         var reference = current is null ? "" : TagReferences.Display(project, routine, current);
-        var prompt = (operand.AllowsLiteral, operand.IntegerOnly) switch
+        var prompt = (operand.AllowsLiteral, operand.IntegerOnly || operand.DintLiteral) switch
         {
             (true, true) => "Search tags or enter a whole number",
             (true, false) => "Search tags or enter a number",
@@ -73,23 +73,27 @@ internal sealed class TagPicker : PickerPopup
         _newTag = Ui.Grid("*,Auto");
         _newTag.ColumnSpacing = 8;
         var types = TagReferences.TagCreationTypes(project, operand);
-        _defaultTagType = types.FirstOrDefault(type => type.TypeId == operand.TypeId) ?? types.FirstOrDefault();
+        _defaultTagType = operand.MaxArrayLength >= 2 ? types[1] :
+            types.FirstOrDefault(type => type.TypeId == operand.TypeId) ?? types.FirstOrDefault();
         if (types.Count > 1)
         {
-            var options = types.Select(type => new TypeChoice(type, Catalog.TypeName(project, type))).ToArray();
+            var options = types.Select(type => new TypeChoice(type, operand.WholeArray
+                ? $"{type.Length}" : Catalog.TypeName(project, type))).ToArray();
             _newTagType = new ComboBox
             {
                 ItemsSource = options, SelectedItem = options.First(option => option.Type == _defaultTagType), MinWidth = 88
             };
-            AutomationProperties.SetName(_newTagType, "New tag data type");
-            _newTag.Place(Ui.Row(Ui.Text("Data type", true), _newTagType), 0);
+            var label = operand.WholeArray ? "Array length" : "Data type";
+            AutomationProperties.SetName(_newTagType, $"New tag {label.ToLowerInvariant()}");
+            _newTag.Place(Ui.Row(Ui.Text(label, true), _newTagType), 0);
         }
         else if (_defaultTagType is { } fixedType)
             _newTag.Place(Ui.Text($"New {Catalog.TypeName(project, fixedType)} tag", true), 0);
         _newTag.Place(Ui.Row(
             Ui.Button("Create Global", () => CreateTag(global: true)),
             Ui.Button("Create Private", () => CreateTag(global: false))), 1);
-        var clear = Ui.Button("Clear operand", () => Complete(() => _apply(null)));
+        var clear = Ui.Button(operand.Name == LeadLag.Demand && operand.Optional ? "Use controller demand" : "Clear operand",
+            () => Complete(() => _apply(null)));
         clear.IsVisible = current is not null;
         var actions = Ui.Grid("*,Auto");
         actions.Place(clear, 0);
@@ -139,7 +143,8 @@ internal sealed class TagPicker : PickerPopup
         _select.IsEnabled = canBind || options.Count > 0;
         _empty.IsVisible = options.Count == 0;
         _empty.Text = canBind ? "Press Enter or choose Select to use this reference." :
-            text.IndexOfAny(['.', '[', ']']) >= 0 ? error : "No matching tags.";
+            text.IndexOfAny(['.', '[', ']']) >= 0 || _operand.DintLiteral && text.Length > 0 && !TagReferences.IsTagName(text)
+                ? error : "No matching tags.";
     }
 
     private TypeUse? TagTypeToCreate(string name) => TagReferences.IsTagName(name) &&

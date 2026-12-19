@@ -35,10 +35,11 @@ public static partial class NativeLadderCompiler
     public static IReadOnlyList<string> SupportedInstructions { get; } = Array.AsReadOnly(new[]
     {
         "XIC", "XIO", "OTE", "OTL", "OTU", "ONS", "OSF", "TOG", MomentaryButton.Name, MaintainedSwitch.Name, "TON", "TOFF", "RTO",
-        "CTU", "CTD", "RES", PidLoop.Name, Sequencer.Name, ShiftRegisterOutput.Name, ShiftRegisterInput.Name,
+        "CTU", "CTD", "RES", PidLoop.Name, Sequencer.Name, LeadLag.Name, ShiftRegisterOutput.Name, ShiftRegisterInput.Name,
         "MOV", "CLR", BitInstructions.PopCount, BitInstructions.ShiftLeft, BitInstructions.ShiftRight,
         BitInstructions.And, BitInstructions.Or, BitInstructions.Xor, BitInstructions.Not,
-        "ADD", "SUB", "MUL", "DIV", "MOD", "ABS", "SCP", "EQU", "NEQ", "GRT", "LES", "GEQ", "LEQ", "LIM"
+        "ADD", "SUB", "MUL", "DIV", "MOD", "ABS", "MIN", "MAX", "CLAMP", "SCP",
+        "EQU", "NEQ", "GRT", "LES", "GEQ", "LEQ", "LIM", "HYS"
     });
 
     public static bool SupportsTarget(ControllerTarget? target) =>
@@ -238,6 +239,7 @@ public static partial class NativeLadderCompiler
             WriteTimerAndCounterHelpers(code);
             WritePidHelpers(code);
             if (_usesSequencer) code.AppendLine().AppendLine(SequencerHelper);
+            WriteLeadLagHelpers(code);
             WriteAccumulatorFlags(code);
             if (_shiftInputs.Count > 0) code.AppendLine().AppendLine(ShiftInputDriver);
             WritePins(code, pins.Where(pin => !IsShiftRegisterPin(pin)).ToArray());
@@ -469,6 +471,11 @@ public static partial class NativeLadderCompiler
                 EmitSequencer(instruction, depth);
                 return;
             }
+            if (definition.Name == LeadLag.Name)
+            {
+                EmitLeadLag(instruction, routine, depth);
+                return;
+            }
             if (definition.Name == "OSF")
             {
                 EmitFallingOneShot(instruction, depth);
@@ -592,6 +599,7 @@ public static partial class NativeLadderCompiler
         private void WritePins(StringBuilder code, IReadOnlyList<Pin> pins)
         {
             code.AppendLine().AppendLine("static void plcConfigurePins() {");
+            if (HasLeadLag) Emit(code, 1, "plcClearLeadLag();");
             InitializeShiftInputPins(code);
             foreach (var pin in pins)
             {
@@ -627,12 +635,14 @@ public static partial class NativeLadderCompiler
             code.AppendLine("}");
 
             code.AppendLine().AppendLine("static void plcApplyFaultOutputs() {");
+            if (HasLeadLag) Emit(code, 1, "plcClearLeadLag();");
             foreach (var pin in pins.Where(pin => pin.Function == IoPinFunction.DigitalOutput && !pin.Settings.Fault.HoldLast))
                 Emit(code, 1, $"digitalWrite({pin.Number}, {pin.Level(Flag(pin.Settings.Fault.Value != 0))});");
             code.AppendLine("}");
 
             if (!UsbEngineering) return;
             code.AppendLine().AppendLine("static void plcApplyStopOutputs() {");
+            if (HasLeadLag) Emit(code, 1, "plcClearLeadLag();");
             foreach (var pin in pins.Where(pin => pin.Function == IoPinFunction.DigitalOutput && !pin.Settings.Stop.HoldLast))
                 Emit(code, 1, $"digitalWrite({pin.Number}, {pin.Level(Flag(pin.Settings.Stop.Value != 0))});");
             code.AppendLine("}");

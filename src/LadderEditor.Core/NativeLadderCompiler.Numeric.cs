@@ -15,6 +15,7 @@ public static partial class NativeLadderCompiler
         private bool _usesWideDivision;
         private bool _usesRoundedDivision;
         private bool _usesShiftWord;
+        private bool _usesDintRealComparison;
 
         private void EmitBitOperation(Instruction instruction, InstructionDefinition definition, int depth)
         {
@@ -59,7 +60,12 @@ public static partial class NativeLadderCompiler
 
         private void EmitNumeric(Instruction instruction, InstructionDefinition definition, int depth)
         {
-            if (definition.Name is "ABS" or "MOD" or "SCP")
+            if (definition.Name == "HYS")
+            {
+                EmitHysteresis(instruction, depth);
+                return;
+            }
+            if (definition.Name is "ABS" or "MOD" or "SCP" or "MIN" or "MAX" or "CLAMP")
             {
                 EmitMath(instruction, definition, depth);
                 return;
@@ -156,14 +162,42 @@ public static partial class NativeLadderCompiler
             ? new(null, NumericValue.FromLiteral(literal, project.Arithmetic))
             : new(BindDintLocation(binding, depth), default);
 
-        private static string NumericComparison(string operation, NumericOperand left, NumericOperand right)
+        private string NumericComparison(string operation, NumericOperand left, NumericOperand right)
         {
             if (left.Variable is null && right.Variable is null)
                 return ConstantComparison(operation, left.Literal.CompareTo(right.Literal)) ? "true" : "false";
             if (left.Variable is { } first && right.Variable is { } second)
+            {
+                if (first == second) return ConstantComparison(operation, 0) ? "true" : "false";
+                if (left.IsReal != right.IsReal)
+                {
+                    _usesDintRealComparison = true;
+                    return left.IsReal
+                        ? $"plcCompareDintReal({second}, {first}) {ComparisonOperator(ReverseComparison(operation))} 0"
+                        : $"plcCompareDintReal({first}, {second}) {ComparisonOperator(operation)} 0";
+                }
                 return $"{first} {ComparisonOperator(operation)} {second}";
-            return left.Variable is { } variable ? CompareDintToLiteral(operation, variable, right.Literal) :
-                CompareDintToLiteral(ReverseComparison(operation), right.Variable!, left.Literal);
+            }
+            if (left.Variable is null) return NumericComparison(ReverseComparison(operation), right, left);
+            return left.IsReal ? CompareRealToLiteral(operation, left.Variable, right.Literal) :
+                CompareDintToLiteral(operation, left.Variable, right.Literal);
+        }
+
+        private static string CompareRealToLiteral(string operation, string variable, NumericValue literal)
+        {
+            // Compare against the precise threshold even if it falls between two REALs.
+            // Decide at compile time whether the nearest float is inside the comparison.
+            var rounded = (float)literal.AsReal;
+            if (!float.IsFinite(rounded)) return ConstantComparison(operation, -Math.Sign(rounded)) ? "true" : "false";
+            var order = new NumericValue(default, rounded).CompareTo(literal);
+            if (order == 0) return $"{variable} {ComparisonOperator(operation)} {RealLiteral(rounded)}";
+            return operation switch
+            {
+                "EQU" => "false",
+                "NEQ" => "true",
+                "GRT" or "GEQ" => $"{variable} {(order < 0 ? ">" : ">=")} {RealLiteral(rounded)}",
+                _ => $"{variable} {(order < 0 ? "<=" : "<")} {RealLiteral(rounded)}"
+            };
         }
 
         private static string CompareDintToLiteral(string operation, string variable, NumericValue literal)
@@ -330,6 +364,18 @@ public static partial class NativeLadderCompiler
 
         private void WriteNumericHelpers(StringBuilder code)
         {
+            if (_usesDintRealComparison)
+                code.AppendLine().AppendLine("""
+                    // An AVR double is a float. Compare whole parts before converting
+                    // the DINT to avoid losing low bits above 2^24.
+                    static int8_t plcCompareDintReal(int32_t integer, float real) {
+                        if (real >= 2147483648.0f) return -1;
+                        if (real < -2147483648.0f) return 1;
+                        const int32_t whole = static_cast<int32_t>(real);
+                        if (integer != whole) return integer < whole ? -1 : 1;
+                        return (real < whole) - (real > whole);
+                    }
+                    """);
             if (_usesShiftWord)
                 code.AppendLine().AppendLine("""
                     static inline bool plcShiftWord(int32_t& destination, uint32_t bits, int32_t count, bool shiftLeft) {

@@ -264,12 +264,22 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
         var field = target.Field;
         if (definition.Name == Sequencer.Name && field is InstructionField.SequencerLength or InstructionField.SequencerLoop)
             EditSequencerField(hit, instruction, field);
+        else if (definition.Name == LeadLag.Name && field is InstructionField.LeadLagRotation or InstructionField.LeadLagTime)
+            EditLeadLagField(hit, instruction, target);
+        else if (definition.Name == "HYS" && field == InstructionField.HysteresisReverse)
+        {
+            if (!IsCurrentPath(hit.Rung, hit.Path) || !hit.Path.Elements.Contains(instruction)) return;
+            var reverse = instruction.Hysteresis?.Reverse != true;
+            _host.EditRung(_routineId, hit.Rung.Id, () => instruction.Hysteresis = new HysteresisSettings(reverse),
+                "Updated HYS Reverse.");
+        }
         else if (field is InstructionField.ActiveLow or InstructionField.HoldLast)
             ToggleShiftRegisterOption(hit, instruction, field);
         else if (field == InstructionField.Operand && definition.Operands.ElementAtOrDefault(target.OperandIndex) is { } operand)
-            OpenPicker(instruction, operand, target.OperandIndex, hit.Area);
+            OpenPicker(instruction, operand, target.OperandIndex, definition.HasOperandRows
+                ? _canvas.OperandRowBounds(instruction.Id, target.OperandIndex) ?? hit.Area : hit.Area);
         else if (field == InstructionField.Value && definition.Operands.ElementAtOrDefault(target.OperandIndex) is { } scalarOperand &&
-            instruction.Operands.GetValueOrDefault(scalarOperand.Name) is { Literal: null } scalarTag)
+            OperandReadout.Binding(instruction, scalarOperand.Name) is { Literal: null } scalarTag)
             OpenScalarValueEditor(instruction, scalarTag, target);
         else if (field == InstructionField.InstanceMember && definition.Name == PidLoop.Name &&
             instruction.Operands.GetValueOrDefault(PidLoop.Loop) is { Literal: null } loop)
@@ -339,42 +349,28 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
             SelectedInstruction = definition;
             deleteTip = $"Delete the selected {definition.Name} instruction";
             var row = new WrapPanel { ItemSpacing = 6, LineSpacing = 4 };
-            row.Children.Add(Ui.Text(definition.Name, true));
-            foreach (var (operand, operandIndex) in definition.Operands.Select((item, operandIndex) => (item, operandIndex)))
+            var name = Ui.Text(definition.Name, true);
+            row.Children.Add(name);
+            if (definition.HasOperandRows)
             {
-                var reference = instruction.Operands.TryGetValue(operand.Name, out var binding)
-                    ? TagReferences.Display(Document, Routine, binding)
-                    : LadderLayout.DefaultOperandText(instruction, operand) ?? "Unassigned";
-                var label = definition.HasOperandRows ? $"{operand.Name} · {reference}" : reference;
-                var labelText = Ui.Text(label);
-                labelText.MaxWidth = 350;
-                if (definition.HasOperandRows && editable)
-                {
-                    var editOperand = Ui.Button(label, () =>
-                    {
-                        if (_canvas.OperandRowBounds(instruction.Id, operandIndex) is { } bounds)
-                            OpenPicker(instruction, operand, operandIndex, bounds);
-                    }, label);
-                    editOperand.Content = labelText;
-                    AutomationProperties.SetName(editOperand, label);
-                    row.Children.Add(editOperand);
-                    continue;
-                }
-                ToolTip.SetTip(labelText, label);
-                row.Children.Add(labelText);
+                var details = string.Join(Environment.NewLine, definition.Operands.Select(operand =>
+                    $"{operand.Name} · {OperandText(instruction, operand)}"));
+                ToolTip.SetTip(name, editable ? $"{details}{Environment.NewLine}F2 to choose an operand." : details);
+            }
+            // Match the timer bar. Keep one identifying tag and leave the fields on the block.
+            var primary = definition.Operands.Length == 1 ? definition.Operands[0] :
+                definition.Operands.FirstOrDefault(operand => operand.Access == OperandAccess.Instance) ??
+                definition.Operands.FirstOrDefault(operand => operand.Name is "Destination" or "Output");
+            if (primary is not null)
+            {
+                var tag = Ui.Text(OperandText(instruction, primary));
+                tag.MaxWidth = 350;
+                ToolTip.SetTip(tag, tag.Text);
+                row.Children.Add(tag);
             }
             if (definition.IsMomentaryButton)
                 row.Children.Add(Ui.Text("Hold the ladder button in Run. Rung power passes while its tag is true."));
-            var fields = InstanceValueFields.For(definition);
-            canEditDisplayedValue = HasEditableDisplayedValue(instruction, definition, fields);
-            var editHint = (editable, canEditDisplayedValue) switch
-            {
-                (true, _) when definition.Name == Sequencer.Name => "Double-click the tag or Length to edit. Click Loop to toggle.",
-                (true, true) => "Double-click an operand or writable value to edit it.",
-                (true, false) => "Double-click an operand to edit it.",
-                (false, true) => "Double-click a writable value to edit it.",
-                _ => null
-            };
+            var editHint = InstructionEditHint(instruction, definition, editable, out canEditDisplayedValue);
             if (editHint is not null)
             {
                 var hint = Ui.Text(editHint);
@@ -382,8 +378,7 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
                 ShellStyle.Muted(hint);
                 row.Children.Add(hint);
             }
-            content = fields is not null && instruction.Operands.ContainsKey(fields.Operand.Name)
-                ? new StackPanel { Spacing = 5, Children = { row, InstanceValueInspector(instruction, fields) } } : row;
+            content = row;
         }
         else if (selected.Count == 1 && selected[0] is Branch)
         {
@@ -417,16 +412,53 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
             : ShellStyle.Band(content, new Thickness(10, 6), new Thickness(0, 1, 0, 0));
     }
 
-    private bool HasEditableDisplayedValue(Instruction instruction, InstructionDefinition definition, InstanceValueFields? fields)
+    private string OperandText(Instruction instruction, OperandDefinition operand) =>
+        OperandReadout.Binding(instruction, operand.Name) is { } binding
+            ? TagReferences.Display(Document, Routine, binding)
+            : LadderLayout.DefaultOperandText(instruction, operand) ?? "Unassigned";
+
+    private string? InstructionEditHint(Instruction instruction, InstructionDefinition definition, bool editable,
+        out bool canEditDisplayedValue)
     {
-        if (fields is not null && instruction.Operands.TryGetValue(fields.Operand.Name, out var instance))
-            return fields.Resolve(Document, Routine, instruction) is not null &&
-                CanEditValue(fields.Member(instance, InstructionField.Preset), reportError: false);
+        if (InstanceValueFields.For(definition) is { } fields &&
+            instruction.Operands.TryGetValue(fields.Operand.Name, out var instance))
+        {
+            canEditDisplayedValue = false;
+            if (fields.Resolve(Document, Routine, instruction) is not { } values)
+                return "PRE and ACC are unavailable for this reference.";
+            var preset = fields.Member(instance, InstructionField.Preset);
+            if (!CanEditValue(preset, reportError: false))
+            {
+                if (_host.IsControllerConnected) return _host.LiveValueWriteError(Document, preset);
+                return Draft is not null ? "Reconnect to edit live values." : null;
+            }
+            canEditDisplayedValue = true;
+            if (!editable) return "Double-click PRE or ACC to edit the live value.";
+            const string hint = "Double-click the tag, PRE or ACC to edit.";
+            return !_host.IsControllerConnected && instance.Steps.OfType<IndexStep>().Any(step => step.IndexTagId.HasValue)
+                ? $"{TagReferences.Display(Document, Routine, values.Reference)} · {hint}" : hint;
+        }
+
+        canEditDisplayedValue = HasEditableDisplayedValue(instruction, definition);
+        return (editable, canEditDisplayedValue) switch
+        {
+            (true, _) when definition.Name == Sequencer.Name => "Double-click the tag or Length to edit. Click Loop to toggle.",
+            (true, _) when definition.Name == LeadLag.Name => "Click Rotation or double-click a time to edit.",
+            (true, _) when definition.Name == "HYS" => "Double-click to edit. Click Reverse to toggle.",
+            (true, true) => "Double-click an operand or writable value to edit.",
+            (true, false) => "Double-click an operand to edit it.",
+            (false, true) => "Double-click a writable value to edit it.",
+            _ => null
+        };
+    }
+
+    private bool HasEditableDisplayedValue(Instruction instruction, InstructionDefinition definition)
+    {
         if (!definition.HasOperandRows) return false;
 
         for (var index = 0; index < definition.Operands.Length; index++)
         {
-            var binding = instruction.Operands.GetValueOrDefault(definition.Operands[index].Name);
+            var binding = OperandReadout.Binding(instruction, definition.Operands[index].Name);
             if (binding is { Literal: null } && HasEditableValue(binding, index)) return true;
         }
         return definition.Name == PidLoop.Name && instruction.Operands.GetValueOrDefault(PidLoop.Loop) is { Literal: null } loop &&
@@ -473,60 +505,6 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
             default:
                 if (Catalog.Instruction(command) is { } definition) Insert(definition);
                 break;
-        }
-    }
-
-    private Control InstanceValueInspector(Instruction instruction, InstanceValueFields fields)
-    {
-        if (_host.IsControllerConnected)
-        {
-            if (instruction.Operands.TryGetValue(fields.Operand.Name, out var binding) &&
-                _host.LiveValueWriteError(Document, binding) is { } restriction)
-                return Ui.Text(restriction);
-            return Ui.Row(
-                Ui.Button("Edit Live PRE", () => OpenInstanceValueEditor(instruction, fields, InstructionField.Preset)),
-                Ui.Button("Edit Live ACC", () => OpenInstanceValueEditor(instruction, fields, InstructionField.Accumulated)));
-        }
-        if (Draft is not null)
-            return Ui.Text("Reconnect to edit live values.");
-
-        var routine = Routine;
-        if (fields.Resolve(Document, routine, instruction) is not { } values)
-            return Ui.Text("PRE and ACC are unavailable for this reference.");
-
-        var preset = Ui.Field(values.Read(InstructionField.Preset));
-        var accumulated = Ui.Field(values.Read(InstructionField.Accumulated));
-        preset.Width = accumulated.Width = 110;
-        var suffix = fields.UsesMilliseconds ? " (ms)" : "";
-        var presetLabel = $"PRE{suffix}";
-        var accumulatedLabel = $"ACC{suffix}";
-        AutomationProperties.SetName(preset, $"{fields.Operand.Name} {presetLabel}");
-        AutomationProperties.SetName(accumulated, $"{fields.Operand.Name} {accumulatedLabel}");
-
-        var path = TagReferences.Display(Document, routine, values.Reference);
-        var dynamicIndex = instruction.Operands[fields.Operand.Name].Steps.OfType<IndexStep>().Any(step => step.IndexTagId.HasValue);
-        var title = Ui.Text(dynamicIndex ? $"Values · {path}" : "Values", true);
-        title.MaxWidth = 340;
-        ToolTip.SetTip(title, path);
-        var panel = new WrapPanel { ItemSpacing = 10, LineSpacing = 4 };
-        panel.Children.AddRange(new Control[] { title, Ui.Row(Ui.Text(presetLabel), preset),
-            Ui.Row(Ui.Text(accumulatedLabel), accumulated) });
-        preset.KeyDown += EditKeyDown;
-        accumulated.KeyDown += EditKeyDown;
-        return panel;
-
-        void EditKeyDown(object? sender, KeyEventArgs args)
-        {
-            if (args.Key is not (Key.Enter or Key.Escape) || sender is not TextBox input) return;
-            args.Handled = true;
-            var field = input == preset ? InstructionField.Preset : InstructionField.Accumulated;
-            if (args.Key == Key.Enter)
-            {
-                if (_host.OnlineEditingLocked || NormalizeInstanceValue(input.Text, fields.UsesMilliseconds) is not { } value) return;
-                SaveInstanceValue(values, path, field, value);
-            }
-            input.Text = values.Read(field);
-            _canvas.Focus();
         }
     }
 
@@ -611,7 +589,8 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
 
     private bool CanEditValue(OperandBinding binding, bool reportError = true)
     {
-        if (!_host.IsControllerConnected) return !_host.OnlineEditingLocked && !Sequencer.IsStatus(binding);
+        if (!_host.IsControllerConnected) return !_host.OnlineEditingLocked &&
+            !Sequencer.IsStatus(binding) && !LeadLag.IsStatus(binding);
         if (_host.LiveValueWriteError(Document, binding) is { } restriction)
         {
             if (reportError) _host.Status(restriction);
@@ -907,11 +886,40 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.Handled || e.Key != Key.Escape || (_branchTarget is null && !_rungSlot.HasValue)) return;
+        if (e.Handled) return;
+        if (e.Source == _canvas && e.Key == Key.F2 && e.KeyModifiers == KeyModifiers.None)
+        {
+            e.Handled = TryOpenOperandMenu();
+            return;
+        }
+        if (e.Key != Key.Escape || (_branchTarget is null && !_rungSlot.HasValue)) return;
         _branchTarget = null;
         _rungSlot = null;
         RefreshSelection();
         e.Handled = true;
+    }
+
+    private bool TryOpenOperandMenu()
+    {
+        var (rung, path) = Location();
+        if (SelectedInstruction is not { HasOperandRows: true } definition ||
+            rung is null || path is null || !_host.CanEditRung(_routineId, rung.Id)) return false;
+        var instruction = path.Elements.OfType<Instruction>().FirstOrDefault(item => _selected.Contains(item.Id));
+        if (instruction is null || _canvas.InstructionBounds(instruction.Id) is not { } bounds) return false;
+
+        var version = _selectionVersion;
+        var items = definition.Operands.Select((operand, index) =>
+        {
+            var item = new MenuItem { Header = $"{operand.Name} · {OperandText(instruction, operand)}" };
+            item.Click += (_, _) =>
+            {
+                if (version == _selectionVersion && _canvas.OperandRowBounds(instruction.Id, index) is { } anchor)
+                    OpenPicker(instruction, operand, index, anchor);
+            };
+            return item;
+        });
+        OpenCanvasMenu(bounds.TopLeft, Ui.ContextMenuItems(items));
+        return true;
     }
 
     private void ApplyBranchTarget(BranchTarget target)
@@ -1105,15 +1113,16 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
         var actions = new List<MenuItem>();
         var definition = Catalog.Instruction(instruction.Definition);
         var toggleOperand = definition?.BooleanOperand;
-        if (definition?.Name == "OSF" && field is { Field: InstructionField.Operand or InstructionField.Value } row)
-            toggleOperand = definition.Operands.ElementAtOrDefault(row.OperandIndex);
+        if (definition?.Name is "OSF" or "HYS" && field is { Field: InstructionField.Operand or InstructionField.Value } row &&
+            definition.Operands.ElementAtOrDefault(row.OperandIndex) is { } fieldOperand && fieldOperand.TypeId == Catalog.Bool)
+            toggleOperand = fieldOperand;
         if (count == 1 && definition is { IsMomentaryButton: false } && toggleOperand is { } operand)
         {
             var connection = _host.LiveConnection;
             var binding = instruction.Operands.GetValueOrDefault(operand.Name);
             var restriction = binding is null ? null : connection is not null
                 ? _host.LiveValueWriteError(Document, binding)
-                : Sequencer.IsStatus(binding) || MomentaryButton.OwnsTag(Document, binding.TagId)
+                : Sequencer.IsStatus(binding) || LeadLag.IsStatus(binding) || MomentaryButton.OwnsTag(Document, binding.TagId)
                     ? TagReferences.ValueWriteError(Document, binding) : null;
             var toggle = new MenuItem
             {
@@ -1128,7 +1137,7 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
         }
         if (field is { Field: InstructionField.Operand } label &&
             definition?.Operands.ElementAtOrDefault(label.OperandIndex) is { } clickedOperand &&
-            instruction.Operands.GetValueOrDefault(clickedOperand.Name) is { Literal: null } tag && tag.TagId != Guid.Empty)
+            OperandReadout.Binding(instruction, clickedOperand.Name) is { Literal: null } tag && tag.TagId != Guid.Empty)
         {
             AddReferenceAction("Cross Reference", _host.OpenOperandCrossReference);
             var editTag = new MenuItem { Header = "Edit Tag…", IsEnabled = _host.CanEditOperandTag(_routineId, tag) };
@@ -1140,7 +1149,8 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
             AddReferenceAction("Show In List", _host.ShowOperandInList);
 
             bool IsCurrentOperand() => IsCurrentPath(hit.Rung, hit.Path) && hit.Path.Elements.Contains(instruction) &&
-                instruction.Operands.GetValueOrDefault(clickedOperand.Name) == tag;
+                OperandReadout.Binding(instruction, clickedOperand.Name) is { } current &&
+                current.TagId == tag.TagId && current.Steps.SequenceEqual(tag.Steps);
 
             void AddReferenceAction(string header, Action<Guid, OperandBinding> open)
             {
@@ -1173,7 +1183,8 @@ internal sealed partial class LadderView : UserControl, IProjectView, ILiveValue
     }
 
     private BooleanOperandValue? SavedToggleValue(OperandDefinition operand, OperandBinding? binding) =>
-        binding is not null && !Sequencer.IsStatus(binding) && TagReferences.Validate(Document, Routine, binding, operand) is null
+        binding is not null && !Sequencer.IsStatus(binding) && !LeadLag.IsStatus(binding) &&
+        TagReferences.Validate(Document, Routine, binding, operand) is null
             ? BooleanOperandValue.For(Document, Routine, binding) : null;
 
     private async Task ToggleInstructionAsync(LadderHit hit, Instruction instruction, OperandDefinition operand,

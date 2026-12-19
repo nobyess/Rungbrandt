@@ -32,6 +32,10 @@ public static partial class NativeLadderCompiler
             {
                 EmitConstantMath(operation, inputs, destination, real, depth + 1);
             }
+            else if (operation is "MIN" or "MAX" or "CLAMP")
+            {
+                EmitSelection(operation, inputs, destination, real, depth + 1);
+            }
             else if (operation == "ABS" && !inputs[0].IsReal)
             {
                 // Widen before negating so INT32_MIN can still be stored into a REAL.
@@ -66,6 +70,62 @@ public static partial class NativeLadderCompiler
             return new(slot.Variable, default, slot.Watch.Type.Id == Catalog.Real);
         }
 
+        private void EmitHysteresis(Instruction instruction, int depth)
+        {
+            var output = BindBoolean(instruction.Operands["Output"], _scan, depth);
+            var reverse = instruction.Hysteresis?.Reverse == true;
+            Emit(_scan, depth, "if (!power) {");
+            Emit(_scan, depth + 1, output.Write("false"));
+            Emit(_scan, depth, "} else {");
+            var input = ReadMathOperand(instruction.Operands["Input"], depth + 1);
+            var high = ReadMathOperand(instruction.Operands["High"], depth + 1);
+            var low = ReadMathOperand(instruction.Operands["Low"], depth + 1);
+            Emit(_scan, depth + 1, $"if ({NumericComparison("LEQ", high, low)}) {{ {NumericFault} }}");
+            // Inside the band leave the output alone, including changes from a live write.
+            Emit(_scan, depth + 1, $"if ({NumericComparison("GEQ", input, high)}) {{");
+            Emit(_scan, depth + 2, output.Write(reverse ? "false" : "true"));
+            Emit(_scan, depth + 1, $"}} else if ({NumericComparison("LEQ", input, low)}) {{");
+            Emit(_scan, depth + 2, output.Write(reverse ? "true" : "false"));
+            Emit(_scan, depth + 1, "}");
+            Emit(_scan, depth, "}");
+        }
+
+        private void EmitSelection(string operation, NumericOperand[] inputs, string destination, bool real, int depth)
+        {
+            var first = inputs[0];
+            var second = inputs[1];
+            if (operation == "CLAMP")
+            {
+                var high = inputs[2];
+                Emit(_scan, depth, $"if ({NumericComparison("GRT", second, high)}) {{ {NumericFault} }}");
+                Emit(_scan, depth, $"if ({NumericComparison("LES", first, second)}) {{");
+                Store(second);
+                Emit(_scan, depth, $"}} else if ({NumericComparison("GRT", first, high)}) {{");
+                Store(high);
+            }
+            else
+            {
+                var chooseSecond = operation == "MIN" ? "GRT" : "LES";
+                Emit(_scan, depth, $"if ({NumericComparison(chooseSecond, first, second)}) {{");
+                Store(second);
+            }
+            Emit(_scan, depth, "} else {");
+            Store(first);
+            Emit(_scan, depth, "}");
+
+            // Convert only the selected value. A conditional expression in C++ would
+            // promote a DINT to float if the other operand happened to be a REAL.
+            void Store(NumericOperand value)
+            {
+                if (value.Variable is null)
+                    EmitConstantStore(value.Literal, destination, real, depth + 1);
+                else if (value.IsReal && !real)
+                    EmitFloatingDintStore(destination, value.Variable, depth + 1);
+                else
+                    Emit(_scan, depth + 1, $"{destination} = {value.Variable};");
+            }
+        }
+
         private void EmitConstantMath(string operation, NumericOperand[] inputs, string destination, bool real, int depth)
         {
             var type = Catalog.Scalar(real ? Catalog.Real : Catalog.Dint)!;
@@ -73,9 +133,18 @@ public static partial class NativeLadderCompiler
             {
                 "ABS" => NumericInstructions.Calculate(ScanOp.Absolute, inputs[0].Literal, default, type),
                 "MOD" => NumericInstructions.Calculate(ScanOp.Modulo, inputs[0].Literal, inputs[1].Literal, type),
+                "MIN" => NumericInstructions.Calculate(ScanOp.Minimum, inputs[0].Literal, inputs[1].Literal, type),
+                "MAX" => NumericInstructions.Calculate(ScanOp.Maximum, inputs[0].Literal, inputs[1].Literal, type),
+                "CLAMP" => NumericInstructions.Clamp(inputs[0].Literal, inputs[1].Literal, inputs[2].Literal),
                 _ => NumericInstructions.Scale(inputs[0].Literal, inputs[1].Literal, inputs[2].Literal,
                     inputs[3].Literal, inputs[4].Literal)
             };
+            EmitConstantStore(result, destination, real, depth);
+        }
+
+        private void EmitConstantStore(NumericValue result, string destination, bool real, int depth)
+        {
+            var type = Catalog.Scalar(real ? Catalog.Real : Catalog.Dint)!;
             var formatted = result.FormatFor(type, project.Arithmetic);
             if (real && float.TryParse(formatted, NumberStyles.Float, CultureInfo.InvariantCulture, out var f) && float.IsFinite(f))
                 Emit(_scan, depth, $"{destination} = {RealLiteral(f)};");
@@ -204,11 +273,13 @@ public static partial class NativeLadderCompiler
                 Emit(_scan, depth, $"if (!(result >= -FLT_MAX && result <= FLT_MAX)) {{ {NumericFault} }}");
                 Emit(_scan, depth, $"{destination} = static_cast<float>(result);");
             }
-            else
-            {
-                _usesFloatingDintStore = _usesDintStore = true;
-                Emit(_scan, depth, $"if (!plcStoreFloatingDint({destination}, result)) {{ {NumericFault} }}");
-            }
+            else EmitFloatingDintStore(destination, "result", depth);
+        }
+
+        private void EmitFloatingDintStore(string destination, string value, int depth)
+        {
+            _usesFloatingDintStore = _usesDintStore = true;
+            Emit(_scan, depth, $"if (!plcStoreFloatingDint({destination}, {value})) {{ {NumericFault} }}");
         }
 
         private string DoubleExpression(NumericOperand operand)

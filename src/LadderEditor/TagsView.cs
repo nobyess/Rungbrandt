@@ -251,6 +251,8 @@ internal sealed partial class TagsView : UserControl, IProjectView, ILiveValuesV
         _refreshing = true;
         var scroll = (_list.Scroll as ScrollViewer)?.Offset;
         var rows = new List<Row>();
+        // Recompute ownership from the project when the list refreshes. Removing a BTN
+        // frees its tag on the next refresh, even while the editor is offline.
         var owned = SystemTags ? null : TagReferences.InstructionOwnedTags(_host.Project);
         // Stable grouping preserves the project's manual order within each namespace.
         var tags = PageTags.OrderBy(tag => tag.IoScope switch { IoDirection.Input => 0, IoDirection.Output => 1, _ => 2 });
@@ -505,8 +507,13 @@ internal sealed partial class TagsView : UserControl, IProjectView, ILiveValuesV
         var scalar = Catalog.Scalar(type.TypeId);
         var structure = !type.IsArray && scalar is null ? Catalog.Structure(_host.Project, type.TypeId) : null;
         var expandable = type.IsArray || Catalog.IsInteger(scalar) || structure is { Members.Count: > 0 };
+        // A null initial value tells InitialCell to show a dash for a scalar. A saved zero
+        // or false is still an editable value. This decision leaves the live reading alone.
+        // "managed" covers a whole tag (e.g. Advance). For a structure, check the member
+        // path so Group.Running and Pumps[0].Command have dashes while Group.Demand can be set.
         var value = type.IsArray || scalar is null || SystemTags || managed || HardwareInput(_host.Project, tag.IoScope) ||
-            steps.Any(step => step is MemberStep member && Sequencer.IsStatusMember(member.MemberId))
+            steps.Any(step => step is MemberStep member &&
+                (Sequencer.IsStatusMember(member.MemberId) || LeadLag.IsStatusMember(member.MemberId)))
             ? null : FormatTagValue(scalar, Catalog.ScalarValue(scalar, savedValue));
         rows.Add(new(tag, key, label, type, steps, description, depth, expandable, value));
         if (!expandable || !_expanded.Contains(key)) return;

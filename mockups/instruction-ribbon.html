@@ -443,12 +443,17 @@
     MUL: ['MUL', '×', 'Multiply'], DIV: ['DIV', '÷', 'Divide'],
     MOD: ['MOD', '%', 'Remainder after division'],
     ABS: ['ABS', 'absolute', 'Absolute value'],
+    MIN: ['MIN', 'minimum', 'Select the smaller value'],
+    MAX: ['MAX', 'maximum', 'Select the larger value'],
+    CLAMP: ['CLAMP', 'clamp', 'Keep a value within an inclusive range'],
     SCP: ['SCP', 'scale', 'Scale with parameters'],
     MOV: ['MOV', 'move-right', 'Move numeric value'],
     CLR: ['CLR', '0', 'Clear a numeric value'],
     TON: ['TON', 'timer', 'On-delay timer'], TOFF: ['TOFF', 'timer-off', 'Off-delay timer'],
     PID: ['PID', 'pid', 'Sampled PID control on a rising rung edge'],
     SEQ: ['SEQ', 'sequence', 'Step sequencer with one active output bit'],
+    LLC: ['LLC', 'leadlag', 'Lead-lag controller'],
+    HYS: ['HYS', 'hysteresis', 'Switch at two thresholds and hold the output between them'],
     SRO: ['SRO', 'cpu', 'Shift Register Output']
   };
   const categories = {
@@ -457,9 +462,9 @@
     'lr-logic': [['Contacts', ['XIC', 'XIO']], ['Coils', ['OTE', 'OTL', 'OTU', 'TOG']], ['Control', ['ONS', 'OSF', 'BTN', 'SW']]],
     'lr-data': [['Move', ['MOV', 'CLR']]],
     'lr-compare': [['Comparisons', ['EQU', 'NEQ', 'LES', 'LEQ', 'GRT', 'GEQ']]],
-    'lr-math': [['Arithmetic', ['ADD', 'SUB', 'MUL', 'DIV', 'MOD', 'ABS']], ['Scaling', ['SCP']]],
+    'lr-math': [['Arithmetic', ['ADD', 'SUB', 'MUL', 'DIV', 'MOD', 'ABS']], ['Limits', ['MIN', 'MAX', 'CLAMP']], ['Scaling', ['SCP']]],
     'lr-timers': [['Timing', ['TON', 'TOFF']]],
-    'lr-process': [['Control', ['PID', 'SEQ']]],
+    'lr-process': [['Control', ['PID', 'SEQ', 'LLC', 'HYS']]],
     'lr-interface': [['Shift register', ['SRO']]]
   };
   const design = { tileWidth: 65, alignment: 'center' };
@@ -473,6 +478,11 @@
     falling: 'M2 5 H10 V17 H20 M14 10 L17 13 L20 10 M17 4 V13',
     switch: 'M6 5.5 H16 A5.5 5.5 0 0 1 16 16.5 H6 A5.5 5.5 0 0 1 6 5.5 Z M15.5 8 A3 3 0 1 1 15.5 14 A3 3 0 1 1 15.5 8 Z',
     absolute: 'M3 3 V19 M19 3 V19 M7 7 L15 15 M15 7 L7 15',
+    minimum: 'M4 5 L11 14 L18 5 M4 18 H18',
+    maximum: 'M4 17 L11 8 L18 17 M4 4 H18',
+    clamp: 'M2 17 H7 L15 5 H20 M3 5 H9 M13 17 H19',
+    leadlag: 'M2 12 V18 H6 V12 Z M9 12 V18 H13 V12 Z M16 12 V18 H20 V12 Z M4 9 V7 Q4 4 7 4 H15 Q18 4 18 7 V9 M15 6 L18 9 L21 6',
+    hysteresis: 'M2 17 H16 V5 H6 V17 M16 5 H20 M3 10 L6 13 L9 10 M13 12 L16 9 L19 12',
     scale: 'M3 3 V19 H20 M6 15 L18 5 M3 5 H5 M18 17 V19'
   };
 
@@ -528,7 +538,7 @@
   }
 
   function showPreview() {
-    wash.hidden = category !== 'lr-process' || selected === 'PID';
+    wash.hidden = category !== 'lr-process' || ['PID', 'LLC', 'HYS'].includes(selected);
     root.querySelector('.ladder-context').hidden = !wash.hidden;
   }
 

@@ -401,7 +401,7 @@ Service 12 accepts `[buildHash, slot, kind, op, raw, bit]` for one writable, fix
 | 2 | Set bit | 1 DINT | 0 or 1 | 0–31 |
 | 3 | Toggle bit | 1 DINT | 0 | 0–31 |
 
-Bit operations use the parent DINT slot and bit 0 is least significant. Firmware computes the new value at commit time. It rejects bit alias IDs, variable-index projections, hardware inputs, System fields, BTN operands, protected SEQ members and instruction-owned physical signals. SRI/SRO DINT operands follow ordinary live permissions. Timer PRE and ACC must remain in 0 through 2147483647 ms after any operation. A successful ACC write replaces elapsed time for one scan.
+Bit operations use the parent DINT slot and bit 0 is least significant. Firmware computes the new value at commit time. It rejects bit alias IDs, variable-index projections, hardware inputs, System fields, BTN operands, protected SEQ and LLC members and instruction-owned physical signals. SRI/SRO DINT operands follow ordinary live permissions. Timer PRE and ACC must remain in 0 through 2147483647 ms after any operation. A successful ACC write replaces elapsed time for one scan.
 
 Writes in Run and Stop use the existing native live-value setters. They cannot force a pin, change I/O assignments, alter a binding or instruction definition, or modify a rung draft. Cancelling a draft leaves the live change in place.
 
@@ -431,7 +431,7 @@ Service 6 is a proposed public directory operation. The [editor commands](#edito
 Controller-side permission is the intersection of publication, authenticated or local role, and the existing live-value rules. Hiding the editor control is insufficient. Enforce the same checks on serial, TCP and local adapters.
 
 * Physical `Input.*` values on hardware are read-only. A simulator MAY separately authorize simulated inputs. `Output.*` remains subject to ownership and normal live-write rules. A live write never changes a pin assignment, forces a pin or suspends ladder evaluation.
-* Keep System, protected SEQ status, all BTN-owned operands even when released and instruction-owned physical signals protected. SRI/SRO DINT data operands retain ordinary live-value rules. Respect live timer PRE/ACC access, including the integer range 0 through 2147483647 ms. Ladder operand access alone does not determine live permissions.
+* Keep System, SEQ and LLC status, all BTN-owned operands even when released and instruction-owned physical signals protected. LLC controller Demand, Rotate and Reset and unit Ready and Feedback retain ordinary live permissions. SRI/SRO DINT data operands retain ordinary live-value rules. Respect live timer PRE/ACC access, including the integer range 0 through 2147483647 ms. Ladder operand access alone does not determine live permissions.
 * Only published fixed scalar leaves can be changed. A live write cannot create a tag, rebind an operand, edit a literal, change a faceplate option or replace a rung. It remains independent of an online draft and survives draft cancellation. Physical I/O changes still require offline configuration and Download in Stop.
 
 ## 7. Monitoring

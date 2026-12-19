@@ -29,6 +29,7 @@ public static partial class TagReferences
     public static string? ValueWriteError(OperandBinding binding) =>
         binding.TagId == Catalog.SystemTag.Id ? "System values are read-only." :
         Sequencer.IsStatus(binding) ? "SEQ status values are read-only." :
+        LeadLag.IsStatus(binding) ? "LLC status values are read-only." :
         binding.Steps.OfType<IndexStep>().Any(step => step.IndexTagId.HasValue) ?
             "Live writes require a fixed array index." : null;
 
@@ -38,13 +39,18 @@ public static partial class TagReferences
             ShiftRegisterOutput.SignalWriteError : MomentaryButton.OwnsTag(project, binding.TagId) ?
                 MomentaryButton.TagWriteError : null);
 
-    // Tag browsers need ownership for the whole table. Walk the ladder once, not once per BOOL.
+    // Collect the BOOLs whose startup state belongs to an instruction. One pass covers
+    // every routine and branch, so the tag browser can check each row by tag ID.
     public static IReadOnlySet<Guid> InstructionOwnedTags(LadderProject project)
     {
         var ids = new HashSet<Guid>();
         foreach (var instruction in IoConfiguration.Instructions(project))
         {
+            // BTN starts released. A maintained SW or a regular coil (OTE) still
+            // allows a saved initial value even though it can write the same kind of tag.
             if (MomentaryButton.Target(instruction) is Guid button) ids.Add(button);
+            // Only the signals driven by the shift register belong here. Its DINT
+            // data word and the SRI serial input keep their usual value rules.
             else if (instruction.Definition == ShiftRegisterOutput.Name) ids.UnionWith(ShiftRegisterOutput.SignalTags(instruction));
             else if (instruction.Definition == ShiftRegisterInput.Name) ids.UnionWith(ShiftRegisterInput.OutputTags(instruction));
         }
@@ -103,7 +109,7 @@ public static partial class TagReferences
                 return true;
             }
             if (operand.LiteralOnly) throw new FormatException($"{operand.Name} requires a whole number.");
-            if (operand.IntegerOnly && text.AsSpan().TrimStart() is [var first, ..] &&
+            if ((operand.IntegerOnly || operand.DintLiteral) && text.AsSpan().TrimStart() is [var first, ..] &&
                 (char.IsAsciiDigit(first) || first is '+' or '-' or '.'))
                 throw new FormatException(IntegerLiteralError(operand));
             var result = Parse(project, routine, text, out var resolved);
@@ -244,11 +250,13 @@ public static partial class TagReferences
         if (operand.IntegerOnly) return "Integer";
         if (operand.Numeric) return "Numeric";
         var name = Catalog.TypeName(project, new(operand.TypeId));
+        if (operand.WholeArray) return $"{name} array (1–{operand.MaxArrayLength})";
         return operand.AlternateTypeId is { } alternate ? $"{name} or {Catalog.TypeName(project, new(alternate))}" : name;
     }
 
     private static bool MatchesType(TypeUse type, OperandDefinition operand) =>
-        !type.IsArray && MatchesElementType(type.TypeId, operand);
+        (operand.WholeArray ? type.Length is > 0 && type.Length <= operand.MaxArrayLength : !type.IsArray) &&
+        MatchesElementType(type.TypeId, operand);
 
     private static bool MatchesElementType(Guid typeId, OperandDefinition operand)
     {
@@ -261,13 +269,16 @@ public static partial class TagReferences
     {
         normalized = "";
         if (!operand.AllowsLiteral) return false;
-        if (!operand.LiteralOnly && !operand.IntegerOnly) return NumericValue.TryLiteral(text, out normalized, arithmetic);
+        if (!operand.LiteralOnly && !operand.IntegerOnly && !operand.DintLiteral)
+            return NumericValue.TryLiteral(text, out normalized, arithmetic);
         if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var integer)) return false;
         normalized = integer.ToString(CultureInfo.InvariantCulture);
         return true;
     }
 
-    private static string IntegerLiteralError(OperandDefinition operand) => operand.AllowsLiteral
+    private static string IntegerLiteralError(OperandDefinition operand) => operand.DintLiteral
+        ? $"{operand.Name} requires a DINT tag or a whole number from -2147483648 to 2147483647."
+        : operand.AllowsLiteral
         ? $"{operand.Name} requires an integer scalar tag or a DINT literal."
         : $"{operand.Name} requires a writable integer scalar tag.";
 
@@ -281,7 +292,7 @@ public static partial class TagReferences
             if (binding.Literal is { } literal)
             {
                 if (binding.TagId != Guid.Empty || binding.Steps.Count != 0 || !TryNormalizeLiteral(operand, project.Arithmetic, literal, out _))
-                    return operand.IntegerOnly ? IntegerLiteralError(operand) : $"{operand.Name} requires a compatible tag or numeric value.";
+                    return operand.IntegerOnly || operand.DintLiteral ? IntegerLiteralError(operand) : $"{operand.Name} requires a compatible tag or numeric value.";
                 return ValidateNumericLiteral(operand, project.Arithmetic, literal);
             }
             if (operand.LiteralOnly) throw new FormatException($"{operand.Name} requires a whole number.");
@@ -442,6 +453,8 @@ public static partial class TagReferences
     public static IReadOnlyList<TypeUse> TagCreationTypes(LadderProject project, OperandDefinition operand)
     {
         if (operand.LiteralOnly) return [];
+        if (operand.WholeArray)
+            return Enumerable.Range(1, operand.MaxArrayLength).Select(length => new TypeUse(operand.TypeId, length)).ToArray();
         IEnumerable<TypeUse> types = operand.Numeric ? Catalog.Scalars.Select(type => new TypeUse(type.Id)) :
             operand.AlternateTypeId is { } alternate ? [new(operand.TypeId), new(alternate)] : [new(operand.TypeId)];
         return types.Where(type => MatchesType(type, operand) && ProjectRules.CanDeclare(project, type)).ToArray();

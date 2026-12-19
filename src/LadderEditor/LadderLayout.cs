@@ -10,9 +10,31 @@ internal sealed record RungSlot(int Index, Point Marker, Rect Area);
 internal sealed record Wire(Point Start, Point End);
 internal sealed record InstanceReadout(string? Preset, string? Accumulated, bool UsesMilliseconds);
 internal sealed record OperandReadout(string Name, string Text, int Line, bool ShowsValue, string? SavedValue,
-    TypeMember? InstanceMember = null)
+    TypeMember? InstanceMember = null, bool Invalid = false)
 {
     public InstructionField EditField => InstanceMember is null ? InstructionField.Operand : InstructionField.InstanceMember;
+
+    // The default demand is a displayed tag value, not an explicit rung binding.
+    public static OperandBinding? Binding(Instruction instruction, string operand) =>
+        instruction.Operands.GetValueOrDefault(operand) ??
+        (instruction.Definition == LeadLag.Name && operand == LeadLag.Demand &&
+            instruction.Operands.GetValueOrDefault(LeadLag.Controller) is { Literal: null, Steps.Count: 0 } controller
+            ? controller.WithMember(Catalog.LlDemandId) : null);
+}
+
+// Layout and live monitoring append the same instance members after the operand rows.
+internal sealed record InstanceRows(string Header, Guid TypeId, IReadOnlyList<Guid> Members)
+{
+    private static readonly InstanceRows Pid = new(PidLoop.Loop, Catalog.PidLoopId, PidLoop.TuningMemberIds);
+    private static readonly InstanceRows Llc = new(LeadLag.Controller, Catalog.LeadLagId,
+        [Catalog.LlRunningId, Catalog.LlAvailableId, Catalog.LlLeadIndexId, Catalog.LlInsufficientId]);
+
+    public static InstanceRows? For(string instruction) => instruction switch
+    {
+        PidLoop.Name => Pid,
+        LeadLag.Name => Llc,
+        _ => null
+    };
 }
 internal sealed record InstructionShape(Instruction Instruction, Guid RungId, Rect Bounds, double Baseline, string Operand, string? Error,
     InstanceReadout? InstanceValues, bool Active, IReadOnlyList<OperandReadout> Operands, string? TagComment, Rect? TagCommentArea);
@@ -48,11 +70,10 @@ internal sealed class LadderLayout
     private const double PathHitRadius = 8;
     private const double InstructionHeight = 45;
     private const double LadderControlExtraHeight = 4;
-    internal const double InstanceHeaderGap = 4;
     internal const double OperandNameWidth = 100;
     internal const double OperandLineHeight = 16;
     internal const int SequencerColumns = 16;
-    private const double InstanceExtraHeight = 12 + InstanceHeaderGap;
+    private const double InstanceExtraHeight = OperandLineHeight;
     private readonly record struct LayoutSize(double Width, double Height, double Headroom);
     private readonly Dictionary<Guid, LayoutSize> _paths = [];
     private readonly Dictionary<Guid, LayoutSize> _elements = [];
@@ -82,6 +103,7 @@ internal sealed class LadderLayout
                 ShiftRegisterOutput.DefaultBitCount.ToString(CultureInfo.InvariantCulture),
             (ShiftRegisterInput.Name, ShiftRegisterInput.BitCount) =>
                 ShiftRegisterInput.DefaultBitCount.ToString(CultureInfo.InvariantCulture),
+            (LeadLag.Name, LeadLag.Demand) => "Controller.Demand",
             _ => operand.Optional ? "Unassigned" : null
         };
 
@@ -153,33 +175,42 @@ internal sealed class LadderLayout
                     hasCoil |= definition?.IsCoil == true;
                     var display = new List<OperandReadout>();
                     var operandLine = 0;
-                    var pid = instruction.Definition == PidLoop.Name;
+                    var rows = InstanceRows.For(instruction.Definition);
                     string? error = definition is null ? "Unknown instruction" : null;
                     foreach (var operand in definition?.Operands ?? [])
                     {
-                        var binding = instruction.Operands.GetValueOrDefault(operand.Name);
+                        var binding = OperandReadout.Binding(instruction, operand.Name);
                         var isShiftData = (instruction.Definition, operand.Name) is
                             (ShiftRegisterOutput.Name, ShiftRegisterOutput.Data) or
                             (ShiftRegisterInput.Name, ShiftRegisterInput.Destination);
-                        var header = pid && operand.Name == PidLoop.Loop;
-                        var showsValue = (operand.Numeric || isShiftData || pid && !header || instruction.Definition == "OSF") &&
+                        var header = operand.Name == rows?.Header;
+                        var showsValue = (operand.Numeric || isShiftData || rows is not null && !header && !operand.WholeArray ||
+                            instruction.Definition is "OSF" or "HYS") &&
                             binding is { Literal: null };
                         var text = binding is not null ? TagReferences.Display(project, routine, binding) : DefaultOperandText(instruction, operand);
+                        var operandError = binding is not null ? TagReferences.Validate(project, routine, binding, operand) :
+                            text is null ? "Operand required" : null;
+                        error ??= operandError;
+                        // Leave room for Reverse above Output without shifting live readout indices.
+                        if (instruction.Definition == "HYS" && operand.Name == "Output") operandLine++;
                         display.Add(new(operand.Name, text ?? "Select operand", header ? -1 : operandLine,
-                            showsValue, showsValue ? TagReferences.ReadScalarValue(project, routine, binding!) : null));
+                            showsValue, showsValue ? TagReferences.ReadScalarValue(project, routine, binding!) : null,
+                            Invalid: operandError is not null));
                         if (!header) operandLine += showsValue ? 2 : 1;
                         if ((instruction.Definition, operand.Name) is (ShiftRegisterOutput.Name, ShiftRegisterOutput.BitCount) or
                             (ShiftRegisterInput.Name, ShiftRegisterInput.BitCount)) operandLine++;
-                        error ??= binding is not null ? TagReferences.Validate(project, routine, binding, operand) :
-                            text is null ? "Operand required" : null;
                     }
-                    if (pid && Catalog.Structure(project, Catalog.PidLoopId) is { } loopType)
+                    // Leave room for rotation and timing without adding slots to the live readout.
+                    if (instruction.Definition == LeadLag.Name) operandLine += 1 + LeadLagTime.Rows.Length;
+                    if (rows is not null && Catalog.Structure(project, rows.TypeId) is { } instanceType)
                     {
-                        var loop = instruction.Operands.GetValueOrDefault(PidLoop.Loop);
-                        foreach (var id in PidLoop.TuningMemberIds)
+                        var instance = instruction.Operands.GetValueOrDefault(rows.Header);
+                        foreach (var id in rows.Members)
                         {
-                            var member = loopType.Members.First(field => field.Id == id);
-                            var value = loop is null ? null : TagReferences.ReadScalarValue(project, routine, loop.WithMember(id));
+                            var member = instanceType.Members.First(field => field.Id == id);
+                            // LLC status is only meaningful after a scan. In particular, zero is a real lead index.
+                            var value = instance is null || instruction.Definition == LeadLag.Name ? null :
+                                TagReferences.ReadScalarValue(project, routine, instance.WithMember(id));
                             display.Add(new(member.Name, "", operandLine++, false, value, member));
                         }
                     }
@@ -204,6 +235,8 @@ internal sealed class LadderLayout
                     var headerSpace = usesOperandRows ? OperandNameWidth : definition?.HasInstance == true ? 56 : ladderControl ? 44 : 14;
                     var extraHeight = usesOperandRows ? (operandLine - 1) * OperandLineHeight + 8 :
                         readout is not null ? InstanceExtraHeight : ladderControl ? LadderControlExtraHeight : 0;
+                    // Allow for full time and tuning values alongside labels, and both SRO checkboxes.
+                    if (instruction.Definition is LeadLag.Name or PidLoop.Name or ShiftRegisterOutput.Name) minimum = 200;
                     if (instruction.Definition == Sequencer.Name)
                     {
                         minimum = 216;

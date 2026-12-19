@@ -30,13 +30,16 @@
 body {margin:0}
 #ladder-preview {padding:12px;max-width:990px;margin:0 auto;container-type:inline-size}
 *,*::before,*::after {box-sizing:border-box}
-[hidden] {display:none}
+[hidden] {display:none!important}
 button,select {font:inherit;color:inherit}
 button {padding:0;border:none;background:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 button:disabled {opacity:.42;cursor:default}
 .window {overflow:hidden;position:relative;background:var(--bar);border:1px solid var(--line);border-radius:7px}
-.head {display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;padding:8px}
+.head {display:grid;grid-template-columns:1fr auto 1fr;gap:4px 6px;align-items:center;padding:8px}
 h2 {font:600 15px/1.3 'Segoe UI',system-ui,sans-serif;margin:0;white-space:nowrap}
+.actions {display:flex;align-items:center;gap:8px}
+.actions .back {min-width:70px}
+.actions .divider {width:1px;height:20px;background:var(--line)}
 .zoom {display:flex;align-items:center;gap:4px}
 .head svg,.tabs svg {width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .head button,.combo {border-radius:4px;border:1px solid var(--line);background:var(--field);min-height:29px;padding:4px 7px}
@@ -54,10 +57,11 @@ h2 {font:600 15px/1.3 'Segoe UI',system-ui,sans-serif;margin:0;white-space:nowra
 .tabs button {padding:5px 8px 6px;border-radius:3px 3px 0 0;font-size:12.5px;gap:4px}
 .tabs svg {color:var(--blue);width:14px;height:14px}
 .tabs button[aria-pressed=true] {box-shadow:inset 0 -2px var(--edge);background:var(--ribbon);font-weight:600}
-.tools {display:flex;gap:0;justify-content:center;align-items:stretch;background:var(--ribbon);border-bottom:1px solid var(--line);padding:5px 2px;min-height:52px}
-.tools > span {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:61px;font:12px/1.1 var(--mono)}
-.tools svg {width:24px;height:19px;stroke:var(--blue);fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
-.tools i {width:1px;margin:0 5px;background:var(--line)}
+.tools,.tools > div {display:flex;justify-content:center;flex-wrap:wrap;row-gap:5px}
+.tools {background:var(--ribbon);border-bottom:1px solid var(--line);padding:5px 2px;min-height:65px}
+.tools span {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:68px;min-height:43px;font:12px/1.1 var(--mono)}
+.tools svg {width:24px;height:22px;stroke:var(--blue);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tools > div:not(:last-child) {border-right:1px solid var(--line);padding-right:5px;margin-right:5px}
 .stage {display:flex;flex-direction:column;height:350px;background:var(--canvas)}
 .view {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
 .view::-webkit-scrollbar {height:12px;width:12px;background:var(--ribbon)}
@@ -69,6 +73,31 @@ h2 {font:600 15px/1.3 'Segoe UI',system-ui,sans-serif;margin:0;white-space:nowra
 #wires .comment {fill:var(--comment);font:13px 'Segoe UI',system-ui,sans-serif}
 #wires .no {fill:var(--on);font:600 12px var(--mono)}
 #wires .timer {font:13px var(--mono)}
+.stage:has(#rooms:not([hidden])) {height:726px}
+#rooms {padding-block:12px;color:var(--text);font:12px/16px var(--mono)}
+.rung {display:grid;grid-template-columns:62px 1fr 22px;height:171px;position:relative}
+.rung + .rung::before {content:"";position:absolute;left:7px;top:0;width:46px;border-top:1px solid var(--line)}
+.rung:last-child {height:187px;background:var(--current)}
+.rung b {margin:32px auto auto;font-size:11px;font-weight:600;padding:6px 12px;border-radius:4px}
+.rung:last-child b {background:var(--sel);color:white}
+.rails {position:relative;border-inline:1.5px solid var(--wire)}
+.rails::after {content:"";position:absolute;top:-2px;left:-3px;background:var(--wire);width:4px;height:4px;border-radius:50%}
+.rails::before {content:"";position:absolute;inset:46px 0 auto;height:1.5px;background:var(--wire)}
+.face {position:absolute;top:25px;right:29px;width:176px;padding:3px 7px 8px;background:var(--canvas);border:1px solid var(--line);border-radius:3px}
+.rung:last-child .face {top:21px;right:27px;width:180px;padding:7px 9px 10px;border-color:#0078d4;background:light-dark(#d0e9fa,#00192b)}
+.face div,.face label {display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:11px}
+.face .name {color:light-dark(#005eb6,#168be2);padding-bottom:2px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.face span,.face output {color:var(--text);font-size:12px}
+.face output {display:block;color:var(--mute);text-align:right}
+.face input {width:11px;height:11px;margin:0;accent-color:#0078d4}
+.edit {padding:7px 10px;border-top:2px solid light-dark(#3784bd,#63b5ef);background:light-dark(#dcecfb,#203e59);display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}
+.edit > div {display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px}
+.edit .delete,.demo input {padding:4px 7px;min-height:29px;border:1px solid var(--line);border-radius:4px;background:var(--field)}
+.edit .delete {margin-left:auto;color:light-dark(#a92b42,#f49b9b);display:flex;gap:6px;align-items:center}
+.delete svg {width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.4}
+.edit small {font-size:inherit;color:var(--mute)}
+.demo input {width:68px;color:inherit;font:13px var(--mono);text-align:right}
+.demo label {margin-inline:5px}
 .hint {background:var(--bar);border-top:1px solid var(--line);padding:7px 10px;font-size:12px;color:var(--mute);display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
 .hint span:last-child {color:var(--blue);font-variant-numeric:tabular-nums}
 .demo,.demo > div {display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
@@ -76,15 +105,17 @@ h2 {font:600 15px/1.3 'Segoe UI',system-ui,sans-serif;margin:0;white-space:nowra
 .demo > div {gap:2px;padding:3px;background:var(--bar);border-radius:6px;border:1px solid var(--line)}
 .demo button {padding:5px 10px;border-radius:4px}
 .demo button[aria-pressed=true] {background:var(--sel);color:var(--on);font-weight:600}
+@container (width < 660px) {
+  .head {grid-template-columns:1fr auto}
+  .head h2 {grid-row:2;grid-column:1/-1;text-align:center}
+}
 @container (max-width:620px) {
   .tabs button {padding-inline:6px}
-  .tabs button:nth-child(n+7) {display:none}
-  .tools > span {width:53px}
 }
 @container (max-width:475px) {
-  .head {grid-template-columns:1fr auto;padding:7px}
-  .head h2 {grid-row:1;grid-column:1/-1;text-align:center}
-  .tabs button:nth-child(n+5),.tools > span:nth-of-type(n+6) {display:none}
+  .tools span {width:46px}
+  .edit {grid-template-columns:1fr}
+  .head {padding:7px}
   .head button {padding-inline:5px}
   #tags svg {display:none}
   .combo {min-width:88px}
@@ -94,37 +125,42 @@ h2 {font:600 15px/1.3 'Segoe UI',system-ui,sans-serif;margin:0;white-space:nowra
   .head button,.combo,.tabs button,.demo button {min-width:44px;min-height:44px}
   .combo {width:90px}
 }
-@container (max-width:303px) {
-  .head {grid-template-columns:1fr 1fr}
-  .head h2 {grid-column:1;justify-self:start}
-  .tag-wrap {grid-row:1;grid-column:2}
-  .zoom {grid-column:1/-1;justify-content:center}
+@container (width < 420px) {
+  .actions {grid-row:1;grid-column:1/-1;flex-wrap:wrap}
+  .tag-wrap {grid-row:2;grid-column:2}
+  .head h2 {grid-column:1}
 }
 </style>
 <div id="ladder-preview">
   <div class="window" aria-label="Rungbrandt ladder zoom preview">
     <div class="head">
-      <div class="zoom" role="group" aria-label="Ladder zoom">
-        <button type="button" data-step="-1" title="Zoom out" aria-label="Zoom out">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg>
+      <div class="actions">
+        <button type="button" class="back" title="No previous page" disabled>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H2 M7 3L2 8L7 13"/></svg>Back
         </button>
-        <div class="combo">
-          <span aria-hidden="true" id="readout">Fit · 100%</span>
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>
-          <select aria-label="Ladder zoom level" title="Choose a zoom level or Fit to Width. Ctrl+0 resets to 100%.">
-            <option value="fit">Fit to Width</option>
-            <option value="50">50%</option>
-            <option value="75">75%</option>
-            <option value="90">90%</option>
-            <option value="100">100%</option>
-            <option value="125">125%</option>
-            <option value="150">150%</option>
-            <option value="200">200%</option>
-          </select>
+        <span class="divider" aria-hidden="true"></span>
+        <div class="zoom" role="group" aria-label="Ladder zoom">
+          <button type="button" data-step="-1" title="Zoom out" aria-label="Zoom out">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg>
+          </button>
+          <div class="combo">
+            <span aria-hidden="true" id="readout">Fit · 100%</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>
+            <select aria-label="Ladder zoom level" title="Choose a zoom level or Fit to Width. Ctrl+0 resets to 100%.">
+              <option value="fit">Fit to Width</option>
+              <option value="50">50%</option>
+              <option value="75">75%</option>
+              <option value="90">90%</option>
+              <option value="100">100%</option>
+              <option value="125">125%</option>
+              <option value="150">150%</option>
+              <option value="200">200%</option>
+            </select>
+          </div>
+          <button type="button" data-step="1" title="Zoom in" aria-label="Zoom in">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg>
+          </button>
         </div>
-        <button type="button" data-step="1" title="Zoom in" aria-label="Zoom in">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg>
-        </button>
       </div>
       <h2>Routine · Main</h2>
       <div class="tag-wrap">
@@ -134,8 +170,9 @@ h2 {font:600 15px/1.3 'Segoe UI',system-ui,sans-serif;margin:0;white-space:nowra
         </button>
         <div id="private" hidden>
           <b>Private Tags · Main</b>
-          <div>ProofTimer <span>TIMER</span></div>
-          <div>Fan_Alarm <span>BOOL</span></div>
+          <div class="fan-tag">ProofTimer <span>TIMER</span></div>
+          <div class="fan-tag">Fan_Alarm <span>BOOL</span></div>
+          <div class="room-tag" hidden>No private tags.</div>
         </div>
       </div>
     </div>
@@ -146,22 +183,63 @@ h2 {font:600 15px/1.3 'Segoe UI',system-ui,sans-serif;margin:0;white-space:nowra
     <div class="stage">
       <div class="view" role="region" aria-label="Supply fan ladder diagram">
         <svg id="wires" role="img" aria-label="Three rungs with a fan command, a proof timer and a latched alarm"></svg>
+        <section id="rooms" hidden>
+          <div class="rung"><b>001</b><div class="rails"><div class="face">
+            <div class="name">MIN</div>
+            <div>Source A <span>RoomA</span></div><output data-tag="RoomA"></output>
+            <div>Source B <span>RoomB</span></div><output data-tag="RoomB"></output>
+            <div>Destination <span>Coolest</span></div><output data-tag="Coolest"></output>
+          </div></div></div>
+          <div class="rung"><b>002</b><div class="rails"><div class="face">
+            <div class="name">MAX</div>
+            <div>Source A <span>RoomA</span></div><output data-tag="RoomA"></output>
+            <div>Source B <span>RoomB</span></div><output data-tag="RoomB"></output>
+            <div>Destination <span>Warmest</span></div><output data-tag="Warmest"></output>
+          </div></div></div>
+          <div class="rung"><b>003</b><div class="rails"><div class="face">
+            <div class="name">CLAMP</div>
+            <div>Input <span>Request</span></div><output data-tag="Request"></output>
+            <div>Low Limit <span>20</span></div><div>High Limit <span>80</span></div>
+            <div>Destination <span>FanSpeed</span></div><output data-tag="FanSpeed"></output>
+          </div></div></div>
+          <div class="rung"><b>004</b><div class="rails"><div class="face">
+            <div class="name">HYS</div>
+            <div>Input <span>Warmest</span></div><output data-tag="Warmest"></output>
+            <div>High <span>75</span></div><div>Low <span>72</span></div>
+            <label title="When reversed, Output turns on at or below Low and off at or above High.">Reverse <input type="checkbox" id="reverse"></label>
+            <div>Output <span>Cooling</span></div><output data-tag="Cooling"></output>
+          </div></div></div>
+        </section>
       </div>
     </div>
     <div class="hint" role="status" aria-live="polite"></div>
+    <div class="edit" hidden>
+      <div>
+        <b title="Input · Warmest&#10;High · 75&#10;Low · 72&#10;Output · Cooling">HYS</b><span>Cooling</span>
+        <small>Double-click to edit. Click Reverse to toggle.</small>
+      </div>
+      <span class="delete"><svg viewBox="0 0 16 16"><path d="M1 4h14M6 1h4M3 4l1 11h8l1-11M6 7v5m4-5v5"/></svg>Delete</span>
+    </div>
   </div>
-  <div class="demo" role="group" aria-label="Preview rung length">
-    <span>Rung length</span>
+  <div class="demo" role="group" aria-label="Ladder preview">
+    <span>Preview</span>
     <div>
       <button type="button" data-len="short">Short</button>
       <button type="button" data-len="normal" aria-pressed="true">Standard</button>
       <button type="button" data-len="long">Extra long</button>
+      <button type="button" data-len="rooms">Room controls</button>
+    </div>
+    <div id="inputs" hidden>
+      <label>RoomA <input type="number" id="RoomA" value="70"></label>
+      <label>RoomB <input type="number" id="RoomB" value="76"></label>
+      <label>Request <input type="number" id="Request" value="90"></label>
     </div>
   </div>
 </div>
 <script>
 (() => {
-  const theme = new URLSearchParams(location.search).get('theme');
+  const params = new URLSearchParams(location.search);
+  const theme = params.get('theme');
   if (theme === 'light' || theme === 'dark') document.documentElement.style.colorScheme = theme;
   const root = document.getElementById('ladder-preview');
   const find = s => root.querySelector(s);
@@ -179,10 +257,10 @@ h2 {font:600 15px/1.3 'Segoe UI',system-ui,sans-serif;margin:0;white-space:nowra
     Logic: 'XIC XIO | OTE OTL OTU | ONS OSF SW',
     Data: 'MOV | SRI SRO',
     Compare: 'EQU NEQ | LES LEQ GRT GEQ',
-    Math: 'ADD SUB MUL DIV | MOD ABS SCP',
+    Math: 'ADD SUB MUL DIV MOD ABS | MIN MAX CLAMP | SCP',
     Timers: 'TON TOF RTO | RES',
     Counters: 'CTU CTD | RES',
-    Process: 'PID SEQ',
+    Process: 'PID SEQ LLC HYS',
     Interface: 'BTN SW'
   };
   const iconPaths = {
@@ -199,6 +277,12 @@ h2 {font:600 15px/1.3 'Segoe UI',system-ui,sans-serif;margin:0;white-space:nowra
     Extend:'M2 4H14M5 4V11H15M10 16H22M19 13L22 16 19 19',
     Remove:'M5 10H19',ADD:'M5 10H19M12 3V17',SUB:'M5 10H19',
     MUL:'M6 4L18 16M18 4L6 16',DIV:'M5 10H19M12 5V5.5M12 15V15.5',
+    MOD:'M5 18 L17 4 M6 4 A2.5 2.5 0 1 1 6 9 A2.5 2.5 0 1 1 6 4 Z M16 13 A2.5 2.5 0 1 1 16 18 A2.5 2.5 0 1 1 16 13 Z',
+    ABS:'M3 3 V19 M19 3 V19 M7 7 L15 15 M15 7 L7 15',
+    MIN:'M4 5 L11 14 L18 5 M4 18 H18',
+    MAX:'M4 17 L11 8 L18 17 M4 4 H18',
+    CLAMP:'M2 17 H7 L15 5 H20 M3 5 H9 M13 17 H19',
+    SCP:'M3 3 V19 H20 M6 15 L18 5 M3 5 H5 M18 17 V19',
     EQU:'M5 7H19M5 13H19',NEQ:'M5 7H19M5 13H19M16 3L8 17',
     GRT:'M7 3L17 10 7 17',LES:'M17 3L7 10 17 17',
     GEQ:'M7 2L17 8 7 14M6 18H18',LEQ:'M17 2L7 8 17 14M6 18H18',
@@ -206,14 +290,32 @@ h2 {font:600 15px/1.3 'Segoe UI',system-ui,sans-serif;margin:0;white-space:nowra
     SW:'M7 5H17A5 5 0 0 1 17 15H7A5 5 0 0 1 7 5M10 10A3 3 0 1 1 4 10A3 3 0 1 1 10 10',
     RES:'M4 9A8 8 0 1 1 6 15M4 3V9H10',CTU:'M5 10L12 3 19 10M12 3V17',CTD:'M5 10L12 17 19 10M12 3V17',
     SRI:'M3 10H15M11 6L15 10 11 14M20 3V17',SRO:'M21 10H9M13 6L9 10 13 14M4 3V17',
-    SEQ:'M2 16H8V10H15V4H22',PID:'M2 16V4H7Q9 16 13 10T22 8'
+    PID:'M3 3 V18 H20 M6 15 H9 L12 8 L15 11 H20 M6 6 H20',
+    SEQ:'M2 13 H6 V17 H2 Z M9 13 H13 V17 H9 Z M16 13 H20 V17 H16 Z M3 7 H18 M15 4 L18 7 L15 10',
+    LLC:'M2 12 V18 H6 V12 Z M9 12 V18 H13 V12 Z M16 12 V18 H20 V12 Z M4 9 V7 Q4 4 7 4 H15 Q18 4 18 7 V9 M15 6 L18 9 L21 6',
+    HYS:'M2 17 H16 V5 H6 V17 M16 5 H20 M3 10 L6 13 L9 10 M13 12 L16 9 L19 12'
   };
   iconPaths.OTL = iconPaths.OTE+'M11 7V13H14';
   iconPaths.OTU = iconPaths.OTE+'M10 7V11A2 2 0 1 0 14 11V7';
   iconPaths.TOF = iconPaths.RTO = iconPaths.TON;
   const clamp = (x, lo, hi) => Math.min(hi,Math.max(lo,x));
   const tagBtn = find('#tags'), tagPanel = find('#private');
-  let mode = 'fit', sample = 'normal', category = 'Favorites', scale = 1;
+  let mode = 'fit', sample = params.get('sample')==='rooms'?'rooms':'normal', scale = 1;
+  let category = sample==='rooms'?'Process':'Favorites';
+  const rooms = find('#rooms');
+  let cooling = false;
+  function updateRooms() {
+    const RoomA = find('#RoomA').valueAsNumber, RoomB = find('#RoomB').valueAsNumber;
+    const Request = find('#Request').valueAsNumber;
+    if (![RoomA,RoomB,Request].every(Number.isFinite)) return;
+    const Warmest = Math.max(RoomA, RoomB);
+    if (Warmest >= 75) cooling = !find('#reverse').checked;
+    if (Warmest <= 72) cooling = find('#reverse').checked;
+    const values = {RoomA, RoomB, Request, Warmest, Coolest:Math.min(RoomA,RoomB), FanSpeed:clamp(Request,20,80), Cooling:Number(cooling)};
+    rooms.querySelectorAll('output').forEach(node=>node.value=values[node.dataset.tag]);
+  }
+  find('#inputs').addEventListener('change',updateRooms);
+  find('#reverse').addEventListener('change',updateRooms);
   let barWidth = 0, oldWidth = 0;
   const NS = 'http://www.w3.org/2000/svg';
   function svg(parent,name,attrs,label) {
@@ -227,13 +329,17 @@ h2 {font:600 15px/1.3 'Segoe UI',system-ui,sans-serif;margin:0;white-space:nowra
     const tools = find('.tools');
     tools.replaceChildren();
     for(const tab of find('.tabs').children)tab.setAttribute('aria-pressed',String(tab.dataset.tab === category));
-    for (const op of categories[category].split(' ')){
-      if(op==='|'){tools.append(document.createElement('i'));continue;}
-      const item=document.createElement('span');
-      const graphic=svg(item,'svg',{viewBox:'0 0 24 20','aria-hidden':'true'});
-      svg(graphic,'path',{d:iconPaths[op]||'M3 3H21V17H3ZM7 7H17M7 12H12'});
-      item.append(op);
-      tools.append(item);
+    for (const commands of categories[category].split(' | ')){
+      const group=document.createElement('div');
+      for (const op of commands.split(' ')){
+        const item=document.createElement('span');
+        const box=category==='Math'||category==='Process'?'0 0 22 22':'0 0 24 20';
+        const graphic=svg(item,'svg',{viewBox:box,'aria-hidden':'true'});
+        svg(graphic,'path',{d:iconPaths[op]||'M3 3H21V17H3ZM7 7H17M7 12H12'});
+        item.append(op);
+        group.append(item);
+      }
+      tools.append(group);
     }
   }
   for(const name of Object.keys(categories)){
@@ -332,7 +438,14 @@ h2 {font:600 15px/1.3 'Segoe UI',system-ui,sans-serif;margin:0;white-space:nowra
   }
   // Measure every rung in ladder units. The timer sets the lower bound for the short example.
   function render(anchor,reset=false) {
-    const natural = Math.max(570,244+119*samples[sample].length);
+    const roomPreview = sample==='rooms';
+    rooms.hidden = find('#inputs').hidden = find('.edit').hidden = !roomPreview;
+    tagPanel.querySelectorAll('.fan-tag').forEach(tag=>tag.hidden=roomPreview);
+    find('.room-tag').hidden = !roomPreview;
+    canvas.style.display = roomPreview?'none':'block';
+    find('.hint').hidden = roomPreview;
+    view.setAttribute('aria-label',roomPreview?'Room controls ladder diagram':'Supply fan ladder diagram');
+    const natural = roomPreview ? 328 : Math.max(570,244+119*samples[sample].length);
     const height = 332;
     const startWidth = view.clientWidth;
     if(!startWidth)return;
@@ -346,12 +459,17 @@ h2 {font:600 15px/1.3 'Segoe UI',system-ui,sans-serif;margin:0;white-space:nowra
       barWidth = view.clientWidth;
       scale=mode==='fit'?clamp(barWidth/natural,0.75,1):mode/100;
       const target = Math.max(barWidth,natural*scale);
-      canvas.style.width = target+'px';
-      canvas.style.height = (height*scale)+'px';
+      if (roomPreview) {
+        rooms.style.width = target/scale+'px';
+        rooms.style.zoom = scale;
+      } else {
+        canvas.style.width = target+'px';
+        canvas.style.height = (height*scale)+'px';
+      }
       if(barWidth===view.clientWidth)break;
     }
     const width=Math.max(natural,barWidth/scale);
-    diagram(width,height);
+    if (roomPreview) updateRooms(); else diagram(width,height);
     const x=nearOutput?width-oldWidth+focusX:focusX;
     view.scrollLeft=reset||(!anchor && atLeft)?0:x*scale-ax;
     view.scrollTop=reset?0:focusY*scale-ay;
@@ -367,7 +485,9 @@ h2 {font:600 15px/1.3 'Segoe UI',system-ui,sans-serif;margin:0;white-space:nowra
   stepButtons.forEach(b=>b.onclick=()=>step(Number(b.dataset.step)));
   zoom.onchange=()=>setMode(zoom.value==='fit'?'fit':Number(zoom.value));
   sampleButtons.forEach(b=>b.onclick=()=>{
-    sample=b.dataset.len;render(null,true);
+    sample=b.dataset.len;
+    if(sample==='rooms'){category='Process';palette();}
+    render(null,true);
   });
   view.addEventListener('wheel',e=>{
     if(!(e.ctrlKey||e.metaKey)||!e.deltaY)return;

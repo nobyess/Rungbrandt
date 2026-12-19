@@ -9,7 +9,11 @@ using LadderEditor.Core;
 
 namespace LadderEditor;
 
-internal enum InstructionField { Operand, Preset, Accumulated, Value, InstanceMember, ActiveLow, HoldLast, SequencerLength, SequencerLoop }
+internal enum InstructionField
+{
+    Operand, Preset, Accumulated, Value, InstanceMember, ActiveLow, HoldLast, SequencerLength, SequencerLoop,
+    LeadLagRotation, LeadLagTime, HysteresisReverse
+}
 internal readonly record struct InstructionEditField(InstructionField Field, int OperandIndex = 0);
 
 internal sealed partial class LadderSurface : TemplatedControl, Avalonia.Rendering.ICustomHitTest
@@ -269,13 +273,15 @@ internal sealed partial class LadderSurface : TemplatedControl, Avalonia.Renderi
     {
         if (field.Field is InstructionField.Preset or InstructionField.Accumulated)
             return InstanceValueEditorBounds(instructionId, field.Field);
-        if (_layout?.Instructions.FirstOrDefault(shape => shape.Instruction.Id == instructionId) is not { } shape ||
-            field.OperandIndex < 0 || field.OperandIndex >= shape.Operands.Count) return null;
+        if (_layout?.Instructions.FirstOrDefault(shape => shape.Instruction.Id == instructionId) is not { } shape) return null;
         if (field.Field == InstructionField.SequencerLength)
             return SequencerLengthBounds(shape);
+        if (field.Field is InstructionField.LeadLagRotation or InstructionField.LeadLagTime)
+            return LeadLagSettingBounds(shape, field);
+        if (field.OperandIndex < 0 || field.OperandIndex >= shape.Operands.Count) return null;
         var row = shape.Operands[field.OperandIndex];
         if (field.Field == InstructionField.Value && !row.ShowsValue) return null;
-        var width = shape.Bounds.Width - LadderLayout.OperandNameWidth;
+        var width = OperandLineWidth(shape, row.Line, field.Field == InstructionField.Value);
         var line = field.Field == InstructionField.Value ? row.Line + 1 : row.Line;
         return new Rect(shape.Bounds.Right - 10 - width, OperandLineTop(shape, line) - 1, width, LabelHitHeight);
     }
@@ -293,6 +299,10 @@ internal sealed partial class LadderSurface : TemplatedControl, Avalonia.Renderi
         if (Catalog.Instruction(shape.Instruction.Definition)?.HasOperandRows == true)
         {
             if (ShiftRegisterFieldAt(shape, point) is { } option) return new(option);
+            if (shape.Instruction.Definition == LeadLag.Name && LeadLagSettingAt(shape, point) is { } setting)
+                return setting;
+            if (shape.Instruction.Definition == "HYS" && HitsHysteresisReverse(shape, point))
+                return new(InstructionField.HysteresisReverse);
             var liveReadout = LiveReadout(shape);
             for (var index = 0; index < shape.Operands.Count; index++)
             {
@@ -311,18 +321,19 @@ internal sealed partial class LadderSurface : TemplatedControl, Avalonia.Renderi
         if (HitsLabel(label, origin, alignment)) return new(InstructionField.Operand);
         if (shape.Instruction.Definition == Sequencer.Name)
             return SequencerFieldAt(shape, point) is { } field ? new(field) : null;
-        if (shape.InstanceValues is not { } values) return null;
+        if (shape.InstanceValues is not { } values ||
+            point.X < shape.Bounds.Left + 8 || point.X > shape.Bounds.Right - 8) return null;
         var live = LiveReadout(shape);
         var preset = live is null ? values.Preset : live.Preset;
         var accumulated = live is null ? values.Accumulated : live.Accumulated;
-        if (preset is not null && HitsInstanceValue(InstructionField.Preset, preset)) return new(InstructionField.Preset);
-        if (accumulated is not null && HitsInstanceValue(InstructionField.Accumulated, accumulated)) return new(InstructionField.Accumulated);
+        if (preset is not null && HitsInstanceRow(InstructionField.Preset)) return new(InstructionField.Preset);
+        if (accumulated is not null && HitsInstanceRow(InstructionField.Accumulated)) return new(InstructionField.Accumulated);
         return null;
 
-        bool HitsInstanceValue(InstructionField field, string value)
+        bool HitsInstanceRow(InstructionField field)
         {
-            var (text, position) = FormatInstanceValue(shape, field, value, values.UsesMilliseconds, Brushes.Transparent);
-            return HitsLabel(text, position, TextAlignment.Right);
+            var top = InstanceRowTop(shape, field) - 1;
+            return point.Y >= top && point.Y < top + LadderLayout.OperandLineHeight;
         }
 
         bool HitsLabel(FormattedText text, Point position, TextAlignment textAlignment)
@@ -424,8 +435,9 @@ internal sealed partial class LadderSurface : TemplatedControl, Avalonia.Renderi
         (Guid Instruction, InstructionEditField Field)? clicked = !extend && hit?.Element is Guid id && FieldAt(id, point) is { } field
             ? (id, field) : null;
         var sameField = clicked == _lastClickedField;
-        var toggle = clicked?.Field.Field is InstructionField.ActiveLow or InstructionField.HoldLast or InstructionField.SequencerLoop;
-        var edit = toggle ? e.ClickCount == 1 || !sameField : e.ClickCount == 2 && sameField;
+        var singleClick = clicked?.Field.Field is InstructionField.ActiveLow or InstructionField.HoldLast or
+            InstructionField.SequencerLoop or InstructionField.LeadLagRotation or InstructionField.HysteresisReverse;
+        var edit = singleClick ? e.ClickCount == 1 || !sameField : e.ClickCount == 2 && sameField;
         _lastClickedField = clicked;
         if (hit is null) return;
         Focus();
@@ -813,20 +825,35 @@ internal sealed partial class LadderSurface : TemplatedControl, Avalonia.Renderi
             if (shape.TagComment is { } tagComment && shape.TagCommentArea is { } commentArea)
                 context.DrawText(LadderLayout.FormatTagComment(tagComment, commentArea.Width, subdued), commentArea.TopLeft);
 
+            var block = bounds.Deflate(new Thickness(2, 4, 2, 2));
+            if (definition is null or { IsLadderControl: true } or { HasOperandRows: true } or { HasInstance: true })
+            {
+                if (!selected)
+                {
+                    context.DrawLine(conductor, new(bounds.Left, y), new(block.Left, y));
+                    context.DrawLine(conductor, new(block.Right, y), new(bounds.Right, y));
+                    context.DrawRectangle(background, blockOutline, block, 3, 3);
+                }
+                DrawText(context, shape.Instruction.Definition, 11, accent, new(block.Left + 8, y - 18), OperandTypeface);
+                if (definition?.HasOperandRows == true || shape.InstanceValues is not null || shape.Instruction.Definition == Sequencer.Name)
+                    context.DrawLine(outline, new(block.Left + 8, y - 1), new(block.Right - 8, y - 1));
+            }
             if (definition?.IsLadderControl == true)
             {
-                DrawLadderControl(context, shape, live, background, textBrush, subdued, accent, active, blockOutline, pen, selected);
+                DrawLadderControl(context, shape, live, textBrush, subdued, accent, active, blockOutline);
                 continue;
             }
 
             if (definition?.HasOperandRows == true)
             {
-                var block = new Rect(bounds.Left + 2, y - 21, bounds.Width - 4, bounds.Height - 6);
-                if (!selected) context.DrawRectangle(background, blockOutline, block, 3, 3);
-                DrawText(context, shape.Instruction.Definition, 11, accent, new(block.Left + 8, y - 18), OperandTypeface);
-                context.DrawLine(outline, new(block.Left + 8, y - 1), new(block.Right - 8, y - 1));
                 if (shape.Instruction.Definition is ShiftRegisterOutput.Name or ShiftRegisterInput.Name)
                     DrawShiftRegisterOptions(context, shape, foreground, accent, cursor.SelectedGlyph);
+                if (shape.Instruction.Definition == LeadLag.Name)
+                    DrawLeadLagSettings(context, shape, foreground, subdued, outline);
+                if (shape.Instruction.Definition == "HYS")
+                    DrawCheckboxRow(context, shape, HysteresisReverseLine(shape), "Reverse",
+                        shape.Instruction.Hysteresis?.Reverse == true, subdued, new Pen(Dim(foreground, 0.48), 1),
+                        accent, cursor.SelectedGlyph);
                 if (shape.Operands.FirstOrDefault(row => row.InstanceMember is not null) is { } firstMember)
                 {
                     var dividerY = OperandLineTop(shape, firstMember.Line) - 2;
@@ -835,9 +862,11 @@ internal sealed partial class LadderSurface : TemplatedControl, Avalonia.Renderi
                 for (var index = 0; index < shape.Operands.Count; index++)
                 {
                     var row = shape.Operands[index];
-                    var (text, position) = FormatOperandRow(shape, index, live, row.InstanceMember is null ? textBrush : foreground);
+                    var insufficient = row.InstanceMember?.Id == Catalog.LlInsufficientId && OperandValue(shape, index, live) == "1";
+                    var ink = row.Invalid || insufficient ? error : foreground;
+                    var (text, position) = FormatOperandRow(shape, index, live, ink);
                     if (row.Line >= 0)
-                        DrawText(context, row.Name, 11, subdued, new(block.Left + 8, position.Y), OperandTypeface);
+                        DrawText(context, row.Name, 11, insufficient ? error : subdued, new(block.Left + 8, position.Y), OperandTypeface);
                     if (_editingValueField != (shape.Instruction.Id, new InstructionEditField(row.EditField, index)))
                         context.DrawText(text, position);
                     if (row.ShowsValue &&
@@ -853,19 +882,11 @@ internal sealed partial class LadderSurface : TemplatedControl, Avalonia.Renderi
             var (label, origin, alignment) = FormatOperand(shape, textBrush);
             if (alignment != TextAlignment.Center)
             {
-                var block = new Rect(bounds.Left + 2, y - 21, bounds.Width - 4, bounds.Height - 6);
-                if (!selected) context.DrawRectangle(background, blockOutline, block, 3, 3);
-                DrawText(context, shape.Instruction.Definition, 11, accent, new(block.Left + 8, y - 18), OperandTypeface);
                 context.DrawText(label, origin);
                 if (shape.Instruction.Definition == Sequencer.Name)
-                {
-                    context.DrawLine(outline, new(block.Left + 8, y - 1), new(block.Right - 8, y - 1));
                     DrawSequencer(context, shape, live, foreground, subdued, accent, runGreen, cursor.SelectedGlyph);
-                }
                 else if (shape.InstanceValues is { } values)
                 {
-                    var dividerY = InstanceRowTop(shape, InstructionField.Preset) - 2 - LadderLayout.InstanceHeaderGap / 2;
-                    context.DrawLine(outline, new(block.Left + 8, dividerY), new(block.Right - 8, dividerY));
                     DrawInstanceValue("PRE", InstructionField.Preset, live is null ? values.Preset : live.Preset, values.UsesMilliseconds);
                     DrawInstanceValue("ACC", InstructionField.Accumulated, live is null ? values.Accumulated : live.Accumulated, values.UsesMilliseconds);
                 }
@@ -1012,14 +1033,38 @@ internal sealed partial class LadderSurface : TemplatedControl, Avalonia.Renderi
         string? tip = null;
         if (id is Guid instructionId && _layout?.Instructions.FirstOrDefault(shape => shape.Instruction.Id == instructionId) is { } shape)
         {
-            tip = shape.Instruction.Definition == Sequencer.Name ? SequencerFieldAt(shape, point) switch
+            tip = shape.Instruction.Definition switch
             {
-                InstructionField.SequencerLength => $"Double-click to set the number of steps from 1 to {Sequencer.MaximumLength}.",
-                InstructionField.SequencerLoop => "Wrap between the last and first steps.",
-                _ => null
-            } : ShiftRegisterToolTip(shape, point);
+                LeadLag.Name => LeadLagToolTip(shape, point),
+                "HYS" when HitsHysteresisReverse(shape, point) =>
+                    "When reversed, Output turns on at or below Low and off at or above High.",
+                Sequencer.Name => SequencerFieldAt(shape, point) switch
+                {
+                    InstructionField.SequencerLength => $"Double-click to set the number of steps from 1 to {Sequencer.MaximumLength}.",
+                    InstructionField.SequencerLoop => "Wrap between the last and first steps.",
+                    _ => null
+                },
+                _ => ShiftRegisterToolTip(shape, point)
+            };
         }
         if (!Equals(ToolTip.GetTip(this), tip)) ToolTip.SetTip(this, tip);
+    }
+
+    private static int HysteresisReverseLine(InstructionShape shape) => shape.Operands[^1].Line - 1;
+
+    private static bool HitsHysteresisReverse(InstructionShape shape, Point point)
+    {
+        var top = OperandLineTop(shape, HysteresisReverseLine(shape)) - 1;
+        return point.X >= shape.Bounds.Left + 8 && point.X <= shape.Bounds.Right - 8 &&
+            point.Y >= top && point.Y < top + LadderLayout.OperandLineHeight;
+    }
+
+    private static void DrawCheckboxRow(DrawingContext context, InstructionShape shape, int line, string label,
+        bool value, IBrush subdued, Pen border, IBrush accent, Pen glyph)
+    {
+        var top = OperandLineTop(shape, line);
+        DrawText(context, label, 11, subdued, new(shape.Bounds.Left + 10, top), OperandTypeface);
+        DrawCheckbox(context, new Rect(shape.Bounds.Right - 21, top + 1.5, 11, 11), value, border, accent, glyph);
     }
 
     private static void DrawCheckbox(DrawingContext context, Rect box, bool? value, Pen border, IBrush accent, Pen glyph)
@@ -1080,15 +1125,10 @@ internal sealed partial class LadderSurface : TemplatedControl, Avalonia.Renderi
     private static (FormattedText Label, Point Origin, TextAlignment Alignment) FormatOperand(InstructionShape shape, IBrush brush)
     {
         var definition = Catalog.Instruction(shape.Instruction.Definition);
-        if (definition?.IsLadderControl == true)
-        {
-            var tag = FormatText(shape.Operand, 12, brush, OperandTypeface, shape.Bounds.Width - 44);
-            return (tag, new(shape.Bounds.Right - 8 - tag.Width, shape.Baseline - 19), TextAlignment.Right);
-        }
         var bounds = shape.Bounds;
-        if (definition is { HasInstance: true })
+        if (definition is { HasInstance: true } or { IsLadderControl: true })
         {
-            var tag = FormatText(shape.Operand, 12, brush, OperandTypeface, bounds.Width - 56);
+            var tag = FormatText(shape.Operand, 12, brush, OperandTypeface, bounds.Width - (definition.IsLadderControl ? 44 : 56));
             return (tag, new(bounds.Right - 10 - tag.Width, shape.Baseline - 18), TextAlignment.Right);
         }
         if (definition is not null)
@@ -1101,7 +1141,7 @@ internal sealed partial class LadderSurface : TemplatedControl, Avalonia.Renderi
     }
 
     private static double InstanceRowTop(InstructionShape shape, InstructionField field) =>
-        shape.Baseline + LadderLayout.InstanceHeaderGap + (field == InstructionField.Preset ? -2 : 14);
+        OperandLineTop(shape, field == InstructionField.Preset ? 0 : 1);
 
     private static (FormattedText Text, Point Origin) FormatOperandRow(InstructionShape shape, int index,
         SimulatorInstructionState? live, IBrush brush)
@@ -1120,11 +1160,15 @@ internal sealed partial class LadderSurface : TemplatedControl, Avalonia.Renderi
 
     private static (FormattedText Text, Point Origin) FormatOperandValue(InstructionShape shape, int index,
         SimulatorInstructionState? live, IBrush brush) =>
-        FormatOperandLine(shape, OperandValue(shape, index, live) ?? "—", shape.Operands[index].Line + 1, brush);
+        FormatOperandLine(shape, OperandValue(shape, index, live) ?? "—", shape.Operands[index].Line + 1, brush, valueOnly: true);
 
-    private static (FormattedText Text, Point Origin) FormatOperandLine(InstructionShape shape, string value, int line, IBrush brush)
+    private static double OperandLineWidth(InstructionShape shape, int line, bool valueOnly) =>
+        shape.Bounds.Width - (valueOnly ? 20 : line < 0 ? 56 : LadderLayout.OperandNameWidth);
+
+    private static (FormattedText Text, Point Origin) FormatOperandLine(InstructionShape shape, string value, int line,
+        IBrush brush, bool valueOnly = false)
     {
-        var text = FormatText(value, 12, brush, OperandTypeface, shape.Bounds.Width - (line < 0 ? 56 : LadderLayout.OperandNameWidth));
+        var text = FormatText(value, 12, brush, OperandTypeface, OperandLineWidth(shape, line, valueOnly));
         return (text, new(shape.Bounds.Right - 10 - text.Width, OperandLineTop(shape, line)));
     }
 

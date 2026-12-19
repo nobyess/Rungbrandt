@@ -110,7 +110,13 @@ public sealed class Instruction : LadderElement
     public ShiftRegisterInputSettings? ShiftRegisterInput { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public SequencerSettings? Sequencer { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LeadLagSettings? LeadLag { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public HysteresisSettings? Hysteresis { get; set; }
 }
+
+public sealed record HysteresisSettings(bool Reverse = false);
 
 public sealed class Branch : LadderElement
 {

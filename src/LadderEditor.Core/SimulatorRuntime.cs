@@ -17,7 +17,7 @@ public sealed record SimulatorSnapshot(Guid Revision, SimulatorMode Mode, long S
 public sealed class SimulatorRuntime
 {
     public const string RuntimeVersion = "0.8.0";
-    public const int BytecodeVersion = 9;
+    public const int BytecodeVersion = 10;
     public static bool SupportsOnlineProgramChanges { get; } = false;
     public const string OnlineProgramChangesDisabledMessage =
         "Online edits are disabled. Edit offline, then download while the simulator is in Stop.";
@@ -99,7 +99,7 @@ public sealed class SimulatorRuntime
         if (_program is not null)
         {
             ClearButtons(_program);
-            ApplyShiftSafety(_program);
+            ApplyStoppedOutputs(_program);
             AddWatches();
         }
     }
@@ -206,6 +206,14 @@ public sealed class SimulatorRuntime
             foreach (var (id, sequence) in candidate.Sequencers)
                 if (_program.Sequencers.TryGetValue(id, out var previous))
                     sequence.InheritState(previous);
+            // A running group belongs to one controller/array pair. Rebinding either side
+            // releases the old commands before another rung can observe them.
+            foreach (var (pair, previous) in _program.LeadLags)
+                if (candidate.LeadLags.TryGetValue(pair, out var controller))
+                    controller.InheritState(previous);
+                else previous.ClearOutputs();
+            foreach (var (pair, controller) in candidate.LeadLags)
+                if (!_program.LeadLags.ContainsKey(pair)) controller.ClearOutputs();
             var ownedTagsChanged = !_program.ShiftSignalTags.SetEquals(candidate.ShiftSignalTags) ||
                 !_program.ButtonTags.SetEquals(candidate.ButtonTags);
             _program = candidate;
@@ -213,7 +221,7 @@ public sealed class SimulatorRuntime
             {
                 foreach (var register in candidate.ShiftInputs) register.SetIdle();
             }
-            else ApplyShiftSafety(candidate);
+            else ApplyStoppedOutputs(candidate);
             if (change is OnlineTagCreation newTag) AddWatches(newTag.TagId);
             if (ownedTagsChanged) UpdateWatchPermissions(candidate);
             return null;
@@ -233,7 +241,7 @@ public sealed class SimulatorRuntime
         {
             if (_mode != SimulatorMode.Stop) return "Stop the controller before downloading.";
             if (Revision != expectedRevision) return "The loaded controller program changed. Review the current state and try again.";
-            ApplyShiftSafety(candidate);
+            ApplyStoppedOutputs(candidate);
             ClearButtons(candidate);
             Persist(candidate);
             _program = candidate;
@@ -273,16 +281,24 @@ public sealed class SimulatorRuntime
 
     private static string PersistedDocument(SimulatorProgram program, SimulatorProgram? previous = null)
     {
-        if (program.ButtonTags.Count == 0 && previous?.ButtonTags.Count is null or 0)
+        if (program.ButtonTags.Count == 0 && previous?.ButtonTags.Count is null or 0 &&
+            program.LeadLags.Count == 0 && previous?.LeadLags.Count is null or 0)
             return ProjectFile.Serialize(program.Project);
 
-        // The caller holds the scan lock, so a persisted copy can mask the held values
-        // without changing the live tag state seen by the logic, watches, or button lease.
+        // Mask transient commands under the scan lock, including an owner removed by
+        // this edit. Restore live values even if persisting the new program fails.
         var changed = ProgramTags(program.Project).Where(tag => tag.Value.Scalar != "false" &&
             (program.ButtonTags.Contains(tag.Id) || previous?.ButtonTags.Contains(tag.Id) == true))
-            .Select(tag => (Value: tag.Value, Before: tag.Value.Scalar)).ToArray();
-        foreach (var (value, _) in changed) value.Scalar = "false";
-        try { return ProjectFile.Serialize(program.Project); }
+            .Select(tag => (Value: tag.Value, Before: tag.Value.Scalar)).ToList();
+        try
+        {
+            foreach (var (value, _) in changed) value.Scalar = "false";
+            foreach (var controller in program.LeadLags.Values) controller.ClearOutputs(changed);
+            if (previous is not null)
+                foreach (var (pair, controller) in previous.LeadLags)
+                    if (!program.LeadLags.ContainsKey(pair)) controller.ClearOutputs(changed);
+            return ProjectFile.Serialize(program.Project);
+        }
         finally
         {
             foreach (var (value, before) in changed) value.Scalar = before;
@@ -327,7 +343,7 @@ public sealed class SimulatorRuntime
             if (_program is { } program)
             {
                 ClearButtons(program);
-                ApplyShiftSafety(program);
+                ApplyStoppedOutputs(program);
             }
             _activity.Clear();
         }
@@ -343,7 +359,7 @@ public sealed class SimulatorRuntime
             if (_program is { } program)
             {
                 ClearButtons(program);
-                ApplyShiftSafety(program);
+                ApplyStoppedOutputs(program);
             }
             _activity.Clear();
             return true;
@@ -799,7 +815,7 @@ public sealed class SimulatorRuntime
         if (_program is { } program)
         {
             ClearButtons(program);
-            ApplyShiftSafety(program);
+            ApplyStoppedOutputs(program);
         }
     }
 
@@ -839,6 +855,8 @@ public sealed class SimulatorRuntime
         var instruction = source.Instruction;
         if (source.ShiftRegister is { } register) return register.Stage(power, _system);
         if (source.ShiftInput is { } input) return input.Capture(power);
+        if (source.LeadLag is { } controller)
+            return controller.Scan(project, source.Routine, _system, power, firstScan, _runTime.Ticks / TimeSpan.TicksPerMillisecond);
         if (source.Sequence is { } sequence)
         {
             sequence.Scan(power, firstScan);
@@ -865,7 +883,8 @@ public sealed class SimulatorRuntime
         }
         if (op == ScanOp.OneShotFalling)
             return ScanFallingOneShot(project, source, power, initialize: firstScan);
-        if (op is >= ScanOp.Add and <= ScanOp.Move or ScanOp.Limit or ScanOp.Absolute or ScanOp.Modulo or ScanOp.Scale)
+        if (op is >= ScanOp.Add and <= ScanOp.Move or ScanOp.Limit or ScanOp.Absolute or ScanOp.Modulo or ScanOp.Scale
+            or ScanOp.Minimum or ScanOp.Maximum or ScanOp.Clamp or ScanOp.Hysteresis)
             return NumericInstructions.Execute(project, source, op, _system, ref power);
         if (op is ScanOp.PopCount or ScanOp.ShiftLeft or ScanOp.ShiftRight or ScanOp.BitAnd or ScanOp.BitOr or ScanOp.BitXor or ScanOp.BitNot)
             return BitInstructions.Execute(project, source, op, _system, power);
@@ -953,10 +972,11 @@ public sealed class SimulatorRuntime
         return null;
     }
 
-    private void ApplyShiftSafety(SimulatorProgram program)
+    private void ApplyStoppedOutputs(SimulatorProgram program)
     {
         foreach (var register in program.ShiftRegisters.Values) register.ApplySafeState(_mode);
         foreach (var register in program.ShiftInputs) register.SetIdle();
+        foreach (var controller in program.LeadLags.Values) controller.ClearOutputs();
     }
 
     private static void ClearButtons(SimulatorProgram program)

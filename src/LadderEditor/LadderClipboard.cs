@@ -86,6 +86,8 @@ internal static class LadderClipboard
         {
             Definition = source.Definition,
             Sequencer = source.Sequencer,
+            LeadLag = source.LeadLag,
+            Hysteresis = source.Hysteresis,
             ShiftRegisterOutput = source.ShiftRegisterOutput,
             ShiftRegisterInput = source.ShiftRegisterInput
         };

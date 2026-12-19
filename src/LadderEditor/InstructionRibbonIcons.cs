@@ -56,6 +56,9 @@ internal static class InstructionRibbonIcons
         ["MOD"] = "M5 18 L17 4 M6 4 A2.5 2.5 0 1 1 6 9 A2.5 2.5 0 1 1 6 4 Z " +
             "M16 13 A2.5 2.5 0 1 1 16 18 A2.5 2.5 0 1 1 16 13 Z",
         ["ABS"] = "M3 3 V19 M19 3 V19 M7 7 L15 15 M15 7 L7 15",
+        ["MIN"] = "M4 5 L11 14 L18 5 M4 18 H18",
+        ["MAX"] = "M4 17 L11 8 L18 17 M4 4 H18",
+        ["CLAMP"] = "M2 17 H7 L15 5 H20 M3 5 H9 M13 17 H19",
         ["SCP"] = "M3 3 V19 H20 M6 15 L18 5 M3 5 H5 M18 17 V19",
         ["MOV"] = "M2.5 11 H19 M13.5 5.5 L19 11 L13.5 16.5",
         ["CLR"] = "M6 4.5 C3.8 4.5 3 7 3 11 C3 15 3.8 17.5 6 17.5 C8.2 17.5 9 15 9 11 C9 7 8.2 4.5 6 4.5 Z " +
@@ -76,6 +79,8 @@ internal static class InstructionRibbonIcons
         ["RES"] = "M4 5 V10 H9 M4.5 10 A7 7 0 1 1 6 17",
         ["PID"] = "M3 3 V18 H20 M6 15 H9 L12 8 L15 11 H20 M6 6 H20",
         ["SEQ"] = "M2 13 H6 V17 H2 Z M9 13 H13 V17 H9 Z M16 13 H20 V17 H16 Z M3 7 H18 M15 4 L18 7 L15 10",
+        ["LLC"] = "M2 12 V18 H6 V12 Z M9 12 V18 H13 V12 Z M16 12 V18 H20 V12 Z M4 9 V7 Q4 4 7 4 H15 Q18 4 18 7 V9 M15 6 L18 9 L21 6",
+        ["HYS"] = "M2 17 H16 V5 H6 V17 M16 5 H20 M3 10 L6 13 L9 10 M13 12 L16 9 L19 12",
         ["SRO"] = ShiftRegisterChip + " M8.5 8.5 H13.5 V13.5 H8.5 Z",
         ["SRI"] = ShiftRegisterChip + " M8 11 H14 M11 8 L14 11 L11 14"
     }.ToDictionary(entry => entry.Key, entry => Geometry.Parse(entry.Value));

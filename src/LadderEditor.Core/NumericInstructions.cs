@@ -92,9 +92,30 @@ internal static class NumericInstructions
 
     public static string? Execute(LadderProject project, ScanInstruction source, ScanOp op, Tag system, ref bool power)
     {
-        if (!power) return null;
+        if (!power && op != ScanOp.Hysteresis) return null;
         var instruction = source.Instruction;
         var operands = Catalog.Instruction(instruction.Definition)!.Operands;
+        if (op == ScanOp.Hysteresis)
+        {
+            var output = BooleanOperandValue.For(project, source.Routine, instruction, system, out var outputError, operands[^1]);
+            if (output is null) return outputError ?? "The HYS output is unavailable.";
+            if (!power)
+            {
+                output.SetCurrent(false);
+                return null;
+            }
+            if (Read(0, out var input) is { } inputError) return inputError;
+            if (Read(1, out var high) is { } highError) return highError;
+            if (Read(2, out var low) is { } lowError) return lowError;
+            if (BoundsError(hysteresis: true, low, high) is { } boundsError) return boundsError;
+
+            // The output itself holds the state between thresholds, including any live write.
+            var reverse = instruction.Hysteresis?.Reverse == true;
+            if (input.CompareTo(high) >= 0) output.SetCurrent(!reverse);
+            else if (input.CompareTo(low) <= 0) output.SetCurrent(reverse);
+            return null;
+        }
+
         var first = default(NumericValue);
         if (instruction.Definition != "CLR" && Read(0, out first) is { } firstError) return firstError;
         var second = default(NumericValue);
@@ -139,6 +160,12 @@ internal static class NumericInstructions
             if (Read(4, out var scaledMax) is { } highError) return highError;
             if (second.CompareTo(inputMax) == 0) return "SCP Input Min and Input Max must be different.";
             value = Scale(first, second, inputMax, scaledMin, scaledMax);
+        }
+        else if (op == ScanOp.Clamp)
+        {
+            if (Read(2, out var high) is { } highError) return highError;
+            if (BoundsError(hysteresis: false, second, high) is { } boundsError) return boundsError;
+            value = Clamp(first, second, high);
         }
         else value = op == ScanOp.Move ? first : Calculate(op, first, second, type);
         var result = value.FormatFor(type, project.Arithmetic);
@@ -198,8 +225,21 @@ internal static class NumericInstructions
         return new(default, Decimal: NumericFraction.Calculate(ScanOp.Add, start, delta));
     }
 
+    internal static string? BoundsError(bool hysteresis, NumericValue low, NumericValue high)
+    {
+        // CLAMP can collapse to a single value. HYS needs distinct switching thresholds.
+        var order = low.CompareTo(high);
+        if (hysteresis) return order >= 0 ? "HYS High must be greater than Low." : null;
+        return order > 0 ? "CLAMP Low Limit cannot exceed High Limit." : null;
+    }
+
+    internal static NumericValue Clamp(NumericValue input, NumericValue low, NumericValue high) =>
+        input.CompareTo(low) < 0 ? low : input.CompareTo(high) > 0 ? high : input;
+
     internal static NumericValue Calculate(ScanOp op, NumericValue first, NumericValue second, ScalarType destination)
     {
+        if (op == ScanOp.Minimum) return first.CompareTo(second) <= 0 ? first : second;
+        if (op == ScanOp.Maximum) return first.CompareTo(second) >= 0 ? first : second;
         if (op == ScanOp.Absolute)
         {
             if (first.Real is double value) return new(default, Real: Math.Abs(value));

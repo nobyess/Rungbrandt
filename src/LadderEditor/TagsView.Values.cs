@@ -26,6 +26,8 @@ internal sealed partial class TagsView
         var text = Ui.Text(row.InitialValue ?? "—");
         // Cover the entire cell so clicking its padding never falls through to the live editor.
         var cell = new Border { Child = text, Background = Brushes.Transparent };
+        // Hover and double-click use the same explanation for a dash. A physical
+        // input gets its own message because its value comes from the board.
         var help = row.InitialValue is not null ? $"{row.InitialValue}\n{InitialValueHelp}" :
             HardwareInput(_host.Project, row.Tag.IoScope) ? InputValueHelp : ManagedValueHelp;
         if (row.InitialValue is null) ShellStyle.Muted(text);

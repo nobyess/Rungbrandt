@@ -6,11 +6,13 @@ internal enum ScanOp : byte
     OneShot, Add, Subtract, Multiply, Divide, Equal, NotEqual, Greater, Less, GreaterOrEqual, LessOrEqual, Move,
     ShiftRegisterOutput, Toggle, MomentaryButton, ShiftRegisterInput,
     CountUp, CountDown, Reset, RetentiveOnDelay, Limit, Pid, PopCount, ShiftLeft, ShiftRight,
-    BitAnd, BitOr, BitXor, BitNot, OneShotFalling, Modulo, Absolute, Scale, Sequencer
+    BitAnd, BitOr, BitXor, BitNot, OneShotFalling, Modulo, Absolute, Scale, Sequencer, LeadLag,
+    Minimum, Maximum, Clamp, Hysteresis
 }
 
 internal sealed record ScanInstruction(Routine Routine, Rung Rung, Instruction Instruction,
-    SimulatedShiftRegister? ShiftRegister, SimulatedShiftRegisterInput? ShiftInput, SimulatedSequencer? Sequence);
+    SimulatedShiftRegister? ShiftRegister, SimulatedShiftRegisterInput? ShiftInput, SimulatedSequencer? Sequence,
+    SimulatedLeadLag? LeadLag);
 
 internal sealed class SimulatorProgram
 {
@@ -25,6 +27,8 @@ internal sealed class SimulatorProgram
         ShiftInputs = instructions.Select(source => source.ShiftInput).OfType<SimulatedShiftRegisterInput>().ToArray();
         Sequencers = instructions.Select(source => source.Sequence).OfType<SimulatedSequencer>()
             .ToDictionary(sequence => sequence.InstanceId);
+        LeadLags = instructions.Select(source => source.LeadLag).OfType<SimulatedLeadLag>()
+            .ToDictionary(controller => controller.Ownership);
         ShiftSignalTags = ShiftRegisters.Values.SelectMany(register => register.SignalTags)
             .Concat(ShiftInputs.SelectMany(register => register.OutputTags)).ToHashSet();
         MomentaryButtons = instructions.Where(source => MomentaryButton.Target(source.Instruction).HasValue)
@@ -44,6 +48,7 @@ internal sealed class SimulatorProgram
     public IReadOnlyDictionary<Guid, SimulatedShiftRegister> ShiftRegisters { get; }
     public IReadOnlyList<SimulatedShiftRegisterInput> ShiftInputs { get; }
     public IReadOnlyDictionary<Guid, SimulatedSequencer> Sequencers { get; }
+    public IReadOnlyDictionary<(Guid Controller, Guid Units), SimulatedLeadLag> LeadLags { get; }
     public IReadOnlySet<Guid> ShiftSignalTags { get; }
     public IReadOnlyDictionary<Guid, SimulatedMomentaryButton> MomentaryButtons { get; }
     public IReadOnlySet<Guid> ButtonTags { get; }
@@ -106,6 +111,7 @@ internal sealed class SimulatorProgram
                         "RES" => ScanOp.Reset,
                         PidLoop.Name => ScanOp.Pid,
                         Sequencer.Name => ScanOp.Sequencer,
+                        LeadLag.Name => ScanOp.LeadLag,
                         "ADD" => ScanOp.Add,
                         "SUB" => ScanOp.Subtract,
                         "MUL" => ScanOp.Multiply,
@@ -113,6 +119,10 @@ internal sealed class SimulatorProgram
                         "MOD" => ScanOp.Modulo,
                         "ABS" => ScanOp.Absolute,
                         "SCP" => ScanOp.Scale,
+                        "MIN" => ScanOp.Minimum,
+                        "MAX" => ScanOp.Maximum,
+                        "CLAMP" => ScanOp.Clamp,
+                        "HYS" => ScanOp.Hysteresis,
                         "EQU" => ScanOp.Equal,
                         "NEQ" => ScanOp.NotEqual,
                         "GRT" => ScanOp.Greater,
@@ -139,7 +149,9 @@ internal sealed class SimulatorProgram
                         ? new SimulatedShiftRegisterInput(project, routine, instruction) : null;
                     var sequence = instruction.Definition == Sequencer.Name
                         ? new SimulatedSequencer(project, routine, instruction) : null;
-                    instructions.Add(new(routine, rung, instruction, shiftRegister, shiftInput, sequence));
+                    var leadLag = instruction.Definition == LeadLag.Name
+                        ? new SimulatedLeadLag(project, routine, instruction) : null;
+                    instructions.Add(new(routine, rung, instruction, shiftRegister, shiftInput, sequence, leadLag));
                 }
             }
         }

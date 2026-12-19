@@ -34,10 +34,11 @@ internal sealed class InstructionRibbon : UserControl
             new("Control", ["ONS", "OSF", MomentaryButton.Name, MaintainedSwitch.Name])]),
         new("Data", [new("Move", ["MOV", "CLR"]), new("Bitwise", ["POPCNT", "SHL", "SHR", "AND", "OR", "XOR", "NOT"])]),
         new("Compare", [new("Comparisons", ["EQU", "NEQ", "LES", "LEQ", "GRT", "GEQ", "LIM"])]),
-        new("Math", [new("Arithmetic", ["ADD", "SUB", "MUL", "DIV", "MOD", "ABS"]), new("Scaling", ["SCP"])]),
+        new("Math", [new("Arithmetic", ["ADD", "SUB", "MUL", "DIV", "MOD", "ABS"]),
+            new("Limits", ["MIN", "MAX", "CLAMP"]), new("Scaling", ["SCP"])]),
         new("Timers", [new("Timing", ["TON", "TOFF", "RTO", "RES"])]),
         new("Counters", [new("Counting", ["CTU", "CTD", "RES"])]),
-        new("Process", [new("Control", [PidLoop.Name, Sequencer.Name])]),
+        new("Process", [new("Control", [PidLoop.Name, Sequencer.Name, LeadLag.Name, "HYS"])]),
         new("Interface", [new("Shift register", [ShiftRegisterOutput.Name, ShiftRegisterInput.Name])])
     ];
     private static readonly int RungIndex = Array.FindIndex(Categories, category => category.Name == "Rung");
