@@ -1,10 +1,12 @@
 # RBP Explorer
 
-RBP Explorer discovers and reads global tags from the simulator or a board running RBP firmware. **Explorer is always read-only.** The ladder editor also offers [USB controls](#usb-controls-in-the-editor) on all supported Arduino AVR and ESP32 boards, plus [paired Secure TCP controls](#secure-tcp-on-esp32) on ESP32, ESP32-C3 and ESP32-S3. The editor, Explorer and [console client](../tools/RbpClient/) share the [Rbp.Client](../src/Rbp.Client/) library. These features are available in [source builds](../README.md#run-from-source). The released beta predates this preview.
+RBP Explorer discovers and reads global tags from the simulator or a board running RBP firmware. **Explorer is always read-only.** The ladder editor also offers [USB controls](#usb-controls-in-the-editor) on all supported Arduino AVR and ESP32 boards, plus [paired Secure TCP controls](#secure-tcp-on-esp32) on ESP32, ESP32-C3 and ESP32-S3. The editor, Explorer and [console client](../tools/RbpClient/) share the [Rbp.Client](../src/Rbp.Client/) library.
+
+The Windows beta includes RBP in the editor. To use the separate Explorer window shown below, [run it from source](#try-it-with-traffic-light-sequencer).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="screenshots/rbp-explorer-dark.png">
-  <img alt="RBP Explorer connected to the Traffic Light Sequencer simulator, with eight live tags and timing diagnostics." src="screenshots/rbp-explorer-light.png" width="100%">
+  <img alt="RBP Explorer monitoring the Traffic Light Sequencer. All eight tags report Good quality, with the cycle timer selected and no communication errors." src="screenshots/rbp-explorer-light.png" width="100%">
 </picture>
 
 ## Try it with Traffic Light Sequencer

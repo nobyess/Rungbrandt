@@ -42,6 +42,30 @@ dotnet run --project src/LadderEditor
 3. When the download finishes, choose **OK** to start the simulator. Open **Main** to watch green, amber and red repeat every ten seconds.
 4. Try **Room Controls**, **Lead Lag Pumps**, **Car Wash Sequencer**, **Batch Counter**, or **Supply Fan** from **Help → Examples**. Choose **File → Save As** to keep an editable copy.
 
+<details>
+<summary>Room Controls — why cooling can be on or off at 74</summary>
+
+Run **Room Controls** and change `RoomB` from 76 to 74. Cooling stays on. Lower it to 72, then raise it to 74 again. This time cooling stays off. The `HYS` instruction switches cooling on at 75 and off at 72.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/room-controls-dark.png">
+  <img alt="Room Controls with Room A at 70 and Room B at 74. HYS shows cooling on, and CLAMP limits the requested fan speed of 90 to 80." src="docs/screenshots/room-controls-light.png" width="100%">
+</picture>
+
+</details>
+
+<details>
+<summary>Lead Lag Pumps — watch a standby pump take over</summary>
+
+Run **Lead Lag Pumps** and set `Group.Demand` to 2 on the `LLC` block. Once pumps 0 and 1 are running, switch off `Proof_0`. After two seconds without feedback, the controller starts pump 2 to replace pump 0.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/lead-lag-pumps-dark.png">
+  <img alt="Lead Lag Pumps with Proof_0 off. Pumps 1 and 2 are running to meet the demand for two pumps." src="docs/screenshots/lead-lag-pumps-light.png" width="100%">
+</picture>
+
+</details>
+
 ### Explore live tags with RBP Explorer
 
 In a source build, go online with the Traffic Light Sequencer and choose **Simulator → RBP sharing → Start sharing**. Run [RBP Explorer](docs/rbp-preview.md) from the repository root. Select **Simulator → Connect** to see the lights and timer, inspect tag keys and track response times.
